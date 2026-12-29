@@ -1,0 +1,14 @@
+---
+interface Props {
+  number?: string | number;
+  label: string;
+  roomOverlay?: boolean;
+}
+
+const { number, label, roomOverlay = false } = Astro.props;
+---
+
+<span class={`brass-sign ${roomOverlay ? "brass-sign--room" : ""}`}>
+  {number !== undefined && <span class="brass-sign__num">{number}</span>}
+  <span>{label}</span>
+</span>

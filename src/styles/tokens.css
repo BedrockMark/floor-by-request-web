@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "monogram";
+  src: url("/assets/fonts/monogram.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Core palette lifted verbatim from core/ui/theme.gd & core/view/shift_view.gd */
+  --ink: #2c2a42;
+  --ink-deep: #201e33;
+  --ink-hover: #3a3753;
+  --edge: #3e3a55;
+  --edge-light: #5a5577;
+  --cornice-hi: #8f8ba6;
+  --shaft: #34324a;
+  --rail: #54526e;
+  --sky: #74aad6;
+  --sky-deep: #6298c6;
+  --grass: #6f9a5b;
+  --grass-top: #8ab86f;
+  --grass-dark: #4f7340;
+
+  /* Brass hardware & plaques */
+  --brass: #ecc860;
+  --brass-hi: #fbe6a0;
+  --brass-mid: #b8934a;
+  --brass-rivet: #8a6a30;
+  --brass-ink: #5c4a2a;
+
+  /* Text & status */
+  --paper: #ffecaa;
+  --white: #ffffff;
+  --dim: #a9a5c4;
+  --good: #7be08a;
+  --warn: #ffc84a;
+  --bad: #eb5046;
+
+  /* Rider traits verbatim from core/traits.json */
+  --trait-plain: #f4f1ff;
+  --trait-rush: #f08a3c;
+  --trait-sweaty: #8fae3e;
+  --trait-vip: #9a62d8;
+  --trait-fragile: #4fb0dc;
+  --trait-chatty: #e8699c;
+  --trait-robber: #5d6478;
+
+  /* Typography */
+  --font-pixel: "monogram", monospace;
+  --font-body: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Structural metrics */
+  --panel-w: 236px;
+  --shaft-trim-w: 28px;
+  --tower-max-w: 1200px;
+  --slab-h: 4px;
+}

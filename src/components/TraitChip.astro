@@ -1,0 +1,34 @@
+---
+import { TRAIT_LABELS, inkOnHex, wiki } from "../lib/wikiData";
+
+interface Props {
+  trait: string;
+  signIcon?: string | null;
+  label?: string;
+}
+
+const { trait, signIcon, label } = Astro.props;
+const def = wiki.traits.traits[trait];
+const bgHex = def ? `#${def.color}` : "#a9a5c4";
+const ink = inkOnHex(bgHex);
+const text = label ?? TRAIT_LABELS[trait] ?? trait;
+const resolvedIcon =
+  signIcon !== undefined
+    ? signIcon
+    : trait !== "plain"
+      ? `/assets/made/traits/${trait}.png`
+      : null;
+---
+
+<span class="trait-chip" style={`background:${bgHex}; color:${ink};`}>
+  {
+    resolvedIcon && (
+      <span
+        class="trait-chip__icon"
+        aria-hidden="true"
+        style={`background-color:${ink}; mask-image:url('${resolvedIcon}'); -webkit-mask-image:url('${resolvedIcon}');`}
+      />
+    )
+  }
+  <span>{text}</span>
+</span>

@@ -1,0 +1,61 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import PixelFrame from "../components/PixelFrame.astro";
+import { SLOT_LABELS, itemsById, releases, wiki } from "../lib/wikiData";
+
+function formatDate(iso: string | null): string {
+  if (!iso) return "Unpublished";
+  return iso.slice(0, 10);
+}
+---
+
+<TowerLayout
+  title="Release Changelog — Floor by Request"
+  description="Version history and every floor, rider, part, event, and rule added in each release of Floor by Request."
+  roofLabel="CHANGELOG"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">GENERATED FROM RELEASES/*/MANIFEST.JSON</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">HOTEL LOGBOOK</h1>
+      </div>
+      <BrassSignPlate label={`v${wiki.meta.latestVersion}`} />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      {releases.map((rel) => (
+        <PixelFrame title={`VERSION ${rel.version} — ${formatDate(rel.published ?? rel.prepared)} (${rel.itemCount} ITEMS LIVE)`}>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+            <span class="body-dim" style="font-size:12px;">
+              Prepared {formatDate(rel.prepared)} · {rel.published ? `Published ${formatDate(rel.published)}` : "Prepared locally"}
+            </span>
+            <span class="slot-pill" style="color: var(--good); border-color: var(--good);">
+              +{rel.addedItems.length} ADDED IN v{rel.version}
+            </span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            {rel.addedItems.map((id) => {
+              const item = itemsById[id];
+              return item ? (
+                <a
+                  href={`/item/${item.id}`}
+                  class="brass-sign"
+                  style="font-size:18px; text-decoration:none;"
+                  title={`${item.name} (${SLOT_LABELS[item.slot]}): ${item.rule}`}
+                >
+                  <span class="brass-sign__num">{item.id}</span>
+                  <span>{item.name}</span>
+                </a>
+              ) : (
+                <span class="slot-pill">{id}</span>
+              );
+            })}
+          </div>
+        </PixelFrame>
+      ))}
+    </div>
+  </section>
+</TowerLayout>

@@ -1,0 +1,34 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassPlaque from "../components/BrassPlaque.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+---
+
+<TowerLayout
+  title="Floor Not Found (404) — Floor by Request"
+  description="The elevator stopped between floors. Return to the Lobby or search the hotel catalogue."
+  roofLabel="OUT OF SERVICE"
+>
+  <section class="tower-floor" style="min-height: 55vh; display:flex; flex-direction:column; justify-content:center; gap:18px;">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label" style="color:var(--bad);">ERROR 404 · LIFT STOPPED BETWEEN FLOORS</span>
+        <h1 class="px-headline px-headline--xl" style="margin-top: 6px;">FLOOR NOT FOUND</h1>
+      </div>
+      <BrassSignPlate number="?" label="OUT OF SERVICE" />
+    </div>
+
+    <BrassPlaque
+      id="404"
+      name="Shaft Gap"
+      summary="The doors opened onto bare concrete. Either this suggestion has not been built yet, or you typed the wrong floor code."
+      credit="hotel maintenance"
+    />
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <a class="px-btn px-btn--brass" href="/">RETURN TO LOBBY</a>
+      <a class="px-btn" href="/#desk">FRONT DESK LOOKUP</a>
+      <a class="px-btn" href="/wiki">BROWSE ALL ITEMS</a>
+    </div>
+  </section>
+</TowerLayout>

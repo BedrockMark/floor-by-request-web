@@ -1,0 +1,30 @@
+---
+import { wiki } from "../lib/wikiData";
+
+const targets = wiki.tuning.run.targets;
+const lengthSec = Math.round(wiki.tuning.shift.length);
+---
+
+<div class="px-panel--deep" style="padding: 14px; margin-top: 16px;">
+  <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom: 10px;">
+    <span class="px-font" style="font-size: 22px; color: var(--brass);">5-SHIFT RUN LOOP ({lengthSec}s EACH)</span>
+    <span class="body-dim" style="font-size: 12px;">Reach target -> draft 1 of 3 new floors -> spend leftovers in The Office</span>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px;">
+    {
+      targets.map((target, idx) => (
+        <div style="background: var(--ink); border: 2px solid var(--edge); padding: 8px 10px; display:flex; flex-direction:column; gap:3px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="px-label" style="color: var(--dim);">SHIFT {idx + 1}</span>
+            <span class="px-font" style="font-size: 22px; color: var(--good);">${target}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--white);">
+            {idx < targets.length - 1
+              ? "Draft +1 floor & visit Office"
+              : "Final shift -> Blank Plaque"}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>

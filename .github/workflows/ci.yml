@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test, Typecheck, and Build
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run Astro and TypeScript checks
+        run: npm run check
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Smoke-check built routes and privacy boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Verify required static routes and root assets were generated.
+          required_files=(
+            "dist/index.html"
+            "dist/wiki/index.html"
+            "dist/item/F06/index.html"
+            "dist/guide/index.html"
+            "dist/suggest/index.html"
+            "dist/changelog/index.html"
+            "dist/privacy/index.html"
+            "dist/404.html"
+            "dist/og-cover.png"
+            "dist/robots.txt"
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty build artifact: $file" >&2
+              exit 1
+            fi
+          done
+
+          # Ensure exported data contains no private paths or local machine leaks.
+          if grep -E -i "(private/|SOURCE_ASSETS_DIR|godot_ai|C:/Users/|E:/GameDev/)" src/data/*.json; then
+            echo "Forbidden internal path detected in src/data/*.json" >&2
+            exit 1
+          fi

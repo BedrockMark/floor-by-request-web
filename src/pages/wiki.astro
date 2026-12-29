@@ -1,0 +1,27 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import WikiCatalogue from "../islands/WikiCatalogue";
+import { wiki } from "../lib/wikiData";
+---
+
+<TowerLayout
+  title={`Hotel Wiki — All ${wiki.meta.totalItems} Items | Floor by Request`}
+  description={`Searchable living catalogue of all ${wiki.meta.totalItems} enabled floors, riders, luggage, lift parts, shift events, house rules, looks, sounds, and fixes in Floor by Request v${wiki.meta.latestVersion}.`}
+  roofLabel="HOTEL WIKI"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">AUTO-SYNCED FROM GAME DATA · v{wiki.meta.latestVersion}</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">HOTEL CATALOGUE</h1>
+      </div>
+      <BrassSignPlate label={`${wiki.meta.totalItems} ITEMS`} />
+    </div>
+    <p class="body-copy" style="margin: 0 0 18px;">
+      Every floor, guest, luggage piece, lift part, shift event, and house rule exported directly from{" "}
+      <code>content/*/card.json</code>. Click any entry to open its riveted brass dossier and Front Desk summon code.
+    </p>
+    <WikiCatalogue client:load />
+  </section>
+</TowerLayout>

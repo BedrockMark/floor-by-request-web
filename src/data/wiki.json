@@ -1,0 +1,1638 @@
+{
+  "meta": {
+    "latestVersion": "0.1",
+    "exportedAt": "2026-12-29T21:23:15+00:00",
+    "totalItems": 33,
+    "slotCounts": {
+      "floor": 11,
+      "rider": 8,
+      "luggage": 2,
+      "part": 3,
+      "event": 4,
+      "rule": 2,
+      "look": 1,
+      "sound": 1,
+      "fix": 1
+    },
+    "gameUrl": "https://bigjoybig.itch.io/floor-by-request",
+    "discordUrl": "https://discord.gg/BcQUSeUQaV"
+  },
+  "traits": {
+    "traits": {
+      "plain": {
+        "color": "f4f1ff",
+        "pay": 3,
+        "speed_bonus": 3,
+        "spoilt": 0
+      },
+      "rush": {
+        "color": "f08a3c",
+        "pay": 18,
+        "within": 14.0,
+        "late": 0,
+        "spoilt": 0
+      },
+      "sweaty": {
+        "color": "8fae3e",
+        "pay": 4,
+        "spoilt": 4
+      },
+      "vip": {
+        "color": "9a62d8",
+        "pay": 22,
+        "spoilt": -4
+      },
+      "fragile": {
+        "color": "4fb0dc",
+        "pay": 13,
+        "spoilt": -4
+      },
+      "chatty": {
+        "color": "e8699c",
+        "pay": 3,
+        "spoilt": 3,
+        "per_friend": 5,
+        "friend": "chatty"
+      },
+      "robber": {
+        "color": "5d6478",
+        "pay": 3,
+        "spoilt": 0
+      }
+    },
+    "spoils": {
+      "sweaty": [
+        "plain",
+        "rush",
+        "fragile"
+      ],
+      "anybody": [
+        "vip"
+      ]
+    }
+  },
+  "tuning": {
+    "tick": 0.008333333333333333,
+    "floor_px": 64,
+    "lift": {
+      "speed": 1.6,
+      "accel": 3.4,
+      "coast": 2.6,
+      "brake": 5.2,
+      "overrun": 0.2,
+      "creep": 0.55,
+      "creep_accel": 8.0
+    },
+    "stop": {
+      "perfect_px": 3.0,
+      "catch_px": 0.0,
+      "catch_switch_px": 3.0
+    },
+    "doors": {
+      "open": 0.6,
+      "snap": 0.12,
+      "close": 0.14
+    },
+    "riders": {
+      "capacity": 4,
+      "step": 0.35,
+      "patience": 16.0,
+      "patience_rate": 1.0,
+      "give_up_cost": 6,
+      "every": 3.0,
+      "lobby_share": 0.45,
+      "queue_max": 6,
+      "mix": {
+        "rush": 0.15,
+        "sweaty": 0.15,
+        "vip": 0.12,
+        "fragile": 0.13,
+        "chatty": 0.2,
+        "robber": 0.08
+      }
+    },
+    "pay": {
+      "factor": 1.0,
+      "speed_span": 40.0,
+      "sweep_max": 5,
+      "perfect": 2
+    },
+    "shift": {
+      "length": 75.0
+    },
+    "run": {
+      "shifts": 5,
+      "start": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "kinds": 6,
+      "targets": [
+        80,
+        110,
+        130,
+        150,
+        170
+      ],
+      "bought_event_pay": 1.15
+    },
+    "presets": {
+      "heavy": {
+        "lift": {
+          "accel": 2.4,
+          "coast": 1.7,
+          "brake": 3.6
+        }
+      },
+      "standard": {},
+      "nimble": {
+        "lift": {
+          "accel": 5.0,
+          "coast": 4.2,
+          "brake": 7.0
+        }
+      }
+    }
+  },
+  "limits": {
+    "times": {
+      "lift.speed": [
+        0.5,
+        1.8
+      ],
+      "lift.accel": [
+        0.5,
+        2.0
+      ],
+      "lift.coast": [
+        0.4,
+        2.5
+      ],
+      "lift.brake": [
+        0.5,
+        2.0
+      ],
+      "stop.perfect_px": [
+        0.5,
+        2.5
+      ],
+      "doors.open": [
+        0.25,
+        3.0
+      ],
+      "doors.snap": [
+        0.25,
+        3.0
+      ],
+      "doors.close": [
+        0.5,
+        2.0
+      ],
+      "riders.step": [
+        0.5,
+        2.0
+      ],
+      "riders.patience": [
+        0.6,
+        2.0
+      ],
+      "riders.patience_rate": [
+        0.0,
+        2.0
+      ],
+      "riders.every": [
+        0.6,
+        2.0
+      ],
+      "riders.give_up_cost": [
+        0.0,
+        2.0
+      ],
+      "shift.length": [
+        0.5,
+        2.0
+      ],
+      "pay.factor": [
+        0.5,
+        2.0
+      ],
+      "pay.perfect": [
+        0.0,
+        4.0
+      ],
+      "pay.sweep_max": [
+        0.0,
+        2.0
+      ]
+    },
+    "plus": {
+      "riders.capacity": [
+        -1,
+        2
+      ],
+      "stop.catch_px": [
+        0,
+        3
+      ]
+    },
+    "card_only": [
+      "riders.capacity",
+      "riders.every",
+      "shift.length",
+      "stop.catch_px"
+    ],
+    "seconds": 20.0,
+    "tip": 20,
+    "tips_per_shift": 80,
+    "promise": 15,
+    "patience": 10.0,
+    "send": 8,
+    "send_away": 8,
+    "show": 6,
+    "say": 40,
+    "calls_per_hook": 120,
+    "strikes": 3
+  },
+  "items": [
+    {
+      "id": "F01",
+      "slot": "floor",
+      "name": "Lobby",
+      "version": "0.1",
+      "summary": "Everybody comes in through here. Few wipe their feet.",
+      "rule": "About half of all riders start here. Come back often.",
+      "want": "A front door where most guests arrive.",
+      "leftOut": null,
+      "gossip": [
+        "Mind the doors. They mind you.",
+        "The fern is plastic. We checked.",
+        "Whose nine suitcases are those?"
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 0,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F01.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F02",
+      "slot": "floor",
+      "name": "Ice Cream Parlour",
+      "version": "0.1",
+      "summary": "Ten flavours. One spoon.",
+      "rule": "Stop here: everybody who waits, on any floor, gets 2 s more patience.",
+      "want": "Somewhere sweet to stop on the way.",
+      "leftOut": null,
+      "gossip": [
+        "One scoop for the ride, please.",
+        "It melts faster upstairs.",
+        "I said small. They heard tall."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "seconds": 2
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 1,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F02.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F03",
+      "slot": "floor",
+      "name": "Museum",
+      "version": "0.1",
+      "summary": "Nothing here has moved for 300 years. Keep it so.",
+      "rule": "A perfect stop here pays $4 extra, if somebody gets in or out.",
+      "want": "Old things behind a rope.",
+      "leftOut": null,
+      "gossip": [
+        "That vase survived two wars and a school trip.",
+        "Please breathe quietly.",
+        "The dinosaur looked at me first."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 4
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 2,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F03.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F04",
+      "slot": "floor",
+      "name": "Gym",
+      "version": "0.1",
+      "summary": "Heavy things, picked up and put down again.",
+      "rule": "Half the riders from here are Sweaty, but pay $3 more. Take them together.",
+      "want": "A place to get sweaty.",
+      "leftOut": null,
+      "gossip": [
+        "Leg day. Every day.",
+        "I take the lift to the gym. So?",
+        "The mirror works harder than I do."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "share": 0.5,
+        "extra": 3
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 3,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F04.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F05",
+      "slot": "floor",
+      "name": "Haunted Library",
+      "version": "0.1",
+      "summary": "Books that read you.",
+      "rule": "Whoever boards here pays $3 more, but shivers: 4 s less patience.",
+      "want": "Books at night, and somebody is moving them.",
+      "leftOut": null,
+      "gossip": [
+        "Page 13 was warm.",
+        "Somebody shushed me. Nobody was there.",
+        "The ghosts are strict about late returns."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 3,
+        "shiver": 4
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 4,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F05.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F06",
+      "slot": "floor",
+      "name": "Jail",
+      "version": "0.1",
+      "summary": "Free rooms with a view. Of bars.",
+      "rule": "Robbers turn up. Stop here with them in the car: locked up, $12 each.",
+      "want": "Lock up the robbers who ride the lift.",
+      "leftOut": null,
+      "gossip": [
+        "The soup is criminal.",
+        "He only stole the show.",
+        "They have a lift? I had a spoon."
+      ],
+      "links": [
+        "F17"
+      ],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "reward": 12,
+        "quiet": 12
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 5,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F06.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F07",
+      "slot": "floor",
+      "name": "Hospital",
+      "version": "0.1",
+      "summary": "Plasters for bad rides.",
+      "rule": "Stop here: spoilt rides are mended for $5 each and pay in full again.",
+      "want": "A place that makes everybody well again.",
+      "leftOut": null,
+      "gossip": [
+        "They bandaged my umbrella.",
+        "The waiting room has its own waiting room.",
+        "The jelly is worth a broken toe."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "bill": 5,
+        "well": 3
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 6,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F07.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F08",
+      "slot": "floor",
+      "name": "Music Room",
+      "version": "0.1",
+      "summary": "The band knows one song. Loudly.",
+      "rule": "Each stop here adds 1 to the Sweep, even if nobody gets out.",
+      "want": "Make some noise between two floors.",
+      "leftOut": null,
+      "gossip": [
+        "The drummer counts to four. Mostly.",
+        "The lift hums in B flat.",
+        "That was no solo. He fell."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 7,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F08.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F09",
+      "slot": "floor",
+      "name": "TV Studio",
+      "version": "0.1",
+      "summary": "Live every day. The lift is always in the shot.",
+      "rule": "Most riders from here are VIPs. A perfect stop for one: $5 applause.",
+      "want": "A real studio with cameras, where the stars step into my lift.",
+      "leftOut": null,
+      "gossip": [
+        "I was third tree from the left. Two seasons.",
+        "The weather is painted. So is my tan.",
+        "They laugh when the sign says so."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "share": 0.7,
+        "applause": 5
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 8,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F09.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F10",
+      "slot": "floor",
+      "name": "Japanese Bath",
+      "version": "0.1",
+      "summary": "Hot water, cold milk, no hurry.",
+      "rule": "Stop here: the Sweaty get clean and spoilt rides are mended. Not a VIP's.",
+      "want": "A warm wooden bath to stop at when the lift smells of sport.",
+      "leftOut": null,
+      "gossip": [
+        "I only came for the slippers.",
+        "The duck was here first.",
+        "Nobody has ever been stressed in a towel."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 9,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F10.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F11",
+      "slot": "floor",
+      "name": "Grocery",
+      "version": "0.1",
+      "summary": "Fresh fruit, fair prices, far too many bags.",
+      "rule": "Whoever boards here pays $4 more, but heavy bags take twice the time.",
+      "want": "Shoppers who squeeze into the lift with far too many bags.",
+      "leftOut": null,
+      "gossip": [
+        "I came in for one lemon.",
+        "The good bag tore. It is always the good bag.",
+        "My trolley only turns left. I live here now."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 4,
+        "slow": 2
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": 10,
+      "media": {
+        "kind": "room",
+        "src": "/assets/rooms/F11.webp",
+        "width": 768,
+        "height": 128
+      }
+    },
+    {
+      "id": "F12",
+      "slot": "rider",
+      "name": "Courier",
+      "version": "0.1",
+      "summary": "Rain, hail, or the wrong floor: he delivers.",
+      "rule": "Rush: $18 within 14 s of calling, else $0. While aboard: boarding speed x2.",
+      "want": "Somebody who is always in a hurry and infects everybody with it.",
+      "leftOut": null,
+      "gossip": [
+        "He once delivered a letter before it was written.",
+        "Never offer him coffee. He has eleven seconds.",
+        "I signed for a parcel. I still wonder whose."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [
+        "rush"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "within": 14,
+        "step": 0.5
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F12.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/rush.png"
+      }
+    },
+    {
+      "id": "F13",
+      "slot": "rider",
+      "name": "Jogger",
+      "version": "0.1",
+      "summary": "Ten kilometres before breakfast. You can tell.",
+      "rule": "Sweaty: spoils plain, Rush, Fragile. Waits 8 s, then leaves for free.",
+      "want": "Somebody sweaty who cannot stand still.",
+      "leftOut": null,
+      "gossip": [
+        "He calls the stairs 'the real lift'.",
+        "He raced the lift once. He still talks about it.",
+        "He is stretching. Stand back."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [
+        "sweaty"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": 0.5,
+      "giveUpCost": 0,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F13.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/sweaty.png"
+      }
+    },
+    {
+      "id": "F14",
+      "slot": "rider",
+      "name": "Film Star",
+      "version": "0.1",
+      "summary": "She travels alone. With nine suitcases.",
+      "rule": "VIP: alone $22, +$3 for a perfect arrival. With company: costs $4.",
+      "want": "A diva who wants the whole lift and a grand entrance.",
+      "leftOut": null,
+      "gossip": [
+        "She cried at my joke. On cue.",
+        "She did her own stunts. Mostly falling.",
+        "I said hello. Her lawyer said hello back."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [
+        "vip"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 3
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F14.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/vip.png"
+      }
+    },
+    {
+      "id": "F15",
+      "slot": "rider",
+      "name": "Collector",
+      "version": "0.1",
+      "summary": "The vase has its own insurance. He does not.",
+      "rule": "Fragile: $13, +$3 for a ride without a stop. Beside Sweaty: costs $4.",
+      "want": "An old gentleman with something that must not break.",
+      "leftOut": null,
+      "gossip": [
+        "He waves with his elbows. His hands are busy.",
+        "The vase is older than the building. And better kept.",
+        "I sneezed. He has written to my family."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [
+        "fragile"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 3
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F15.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/fragile.png"
+      }
+    },
+    {
+      "id": "F16",
+      "slot": "rider",
+      "name": "Gossip",
+      "version": "0.1",
+      "summary": "She does not spread rumours. She hands them out.",
+      "rule": "Chatty: $5 more per other Chatty. Every 2 s all beside her pay +$1.",
+      "want": "Somebody who never stops talking, and is rather useful for it.",
+      "leftOut": null,
+      "gossip": [
+        "I told her nothing. By floor three everybody knew it.",
+        "She knows who pressed all the buttons.",
+        "Ask her nothing. She will answer."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [
+        "chatty"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "every": 2,
+        "extra": 1
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F16.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/chatty.png"
+      }
+    },
+    {
+      "id": "F17",
+      "slot": "rider",
+      "name": "Robber",
+      "version": "0.1",
+      "summary": "Wanted on nine floors. Popular on none.",
+      "rule": "Steals $3 every 2 s. Pays $8 on arrival. Leaving them behind is free.",
+      "want": "A cartoon thief: do you let him in or not?",
+      "leftOut": null,
+      "gossip": [
+        "He says he is in banking. At night.",
+        "My watch was here when I got in.",
+        "He held the door for me. And my wallet."
+      ],
+      "links": [
+        "F06"
+      ],
+      "price": null,
+      "traits": [
+        "robber"
+      ],
+      "easier": null,
+      "share": null,
+      "patience": 0.7,
+      "giveUpCost": 0,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "every": 2,
+        "loot": 3,
+        "extra": 5
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F17.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/robber.png"
+      }
+    },
+    {
+      "id": "F18",
+      "slot": "rider",
+      "name": "Inspector",
+      "version": "0.1",
+      "summary": "He has a form for everything. This is form 7b.",
+      "rule": "Aboard, he marks each floor once: a perfect stop pays $5, others cost $2.",
+      "want": "Somebody who judges how well you drive.",
+      "leftOut": null,
+      "gossip": [
+        "He measured the gap with a spoon.",
+        "He gave the carpet four out of ten.",
+        "He once failed his own front door."
+      ],
+      "links": [],
+      "price": 50,
+      "traits": [
+        "plain"
+      ],
+      "easier": null,
+      "share": 0.08,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "perfect": 5,
+        "bad": 2
+      },
+      "tune": null,
+      "sign": "inspector",
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F18.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/inspector.png"
+      }
+    },
+    {
+      "id": "F19",
+      "slot": "rider",
+      "name": "Lost Tourist",
+      "version": "0.1",
+      "summary": "She has a map. It is of another town.",
+      "rule": "Once the lift moves she wants another floor, and pays $9 more for it.",
+      "want": "Somebody who is sure of the floor, until the doors close.",
+      "leftOut": null,
+      "gossip": [
+        "She took a photo of every button.",
+        "She has been on holiday here since Tuesday.",
+        "She asked me the way. To up."
+      ],
+      "links": [],
+      "price": 60,
+      "traits": [
+        "plain"
+      ],
+      "easier": null,
+      "share": 0.08,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 9
+      },
+      "tune": null,
+      "sign": "tourist",
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F19.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": "/assets/made/traits/tourist.png"
+      }
+    },
+    {
+      "id": "F20",
+      "slot": "luggage",
+      "name": "Egg",
+      "version": "0.1",
+      "summary": "Keep warm. Do not shake.",
+      "rule": "Carry it for 7 s and it hatches: then its owner pays $12 more.",
+      "want": "An egg that hatches if you carry it around long enough.",
+      "leftOut": null,
+      "gossip": [
+        "It kicked. I felt it kick.",
+        "The shop said it was a paperweight.",
+        "If it is a crocodile, I was never here."
+      ],
+      "links": [],
+      "price": 50,
+      "traits": [],
+      "easier": null,
+      "share": 0.2,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "wobble": 4,
+        "hatch": 7,
+        "extra": 12
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/egg_cracking.png",
+        "frame": [
+          14,
+          14
+        ],
+        "ms": 110,
+        "first": 0,
+        "count": 4,
+        "sheetWidth": 56,
+        "sheetHeight": 14
+      }
+    },
+    {
+      "id": "F21",
+      "slot": "luggage",
+      "name": "Cat Basket",
+      "version": "0.1",
+      "summary": "Miso. Do not wake him. He bills by the hour.",
+      "rule": "Mix whom you like: while the cat rides, nobody in the car is spoilt.",
+      "want": "My cat Miso rides along, and everybody is happier for it.",
+      "leftOut": null,
+      "gossip": [
+        "Miso does not take the lift. The lift takes Miso.",
+        "He only likes odd floors.",
+        "I came for the view. I stayed for the cat."
+      ],
+      "links": [],
+      "price": 90,
+      "traits": [],
+      "easier": null,
+      "share": 0.12,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": true,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/cat_basket.png",
+        "frame": [
+          14,
+          14
+        ],
+        "ms": 420,
+        "first": 0,
+        "count": 12,
+        "sheetWidth": 168,
+        "sheetHeight": 14
+      }
+    },
+    {
+      "id": "F22",
+      "slot": "part",
+      "name": "Turbo",
+      "version": "0.1",
+      "summary": "Bolted to the roof. Mostly bolted.",
+      "rule": "40% faster, but from full speed it rolls over twice as far. Let go early.",
+      "want": "A lift that goes much faster and is harder to stop.",
+      "leftOut": null,
+      "gossip": [
+        "My ears arrived a floor later.",
+        "Is that fire supposed to be there?",
+        "I left my stomach on the ground floor."
+      ],
+      "links": [],
+      "price": 60,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {
+        "lift.speed": 1.4,
+        "lift.accel": 1.6,
+        "lift.coast": 0.9
+      },
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/turbo.png",
+        "frame": [
+          29,
+          84
+        ],
+        "ms": 70,
+        "first": 2,
+        "count": 4,
+        "sheetWidth": 174,
+        "sheetHeight": 84
+      }
+    },
+    {
+      "id": "F23",
+      "slot": "part",
+      "name": "Tip Jar",
+      "version": "0.1",
+      "summary": "Thank you for noticing the jar.",
+      "rule": "A perfect stop adds $2. Miss by over 12 px and it breaks for this shift.",
+      "want": "A jar that fills up when I drive well.",
+      "leftOut": null,
+      "gossip": [
+        "I put in a button. It looked like a coin.",
+        "It clinks when you drive nicely.",
+        "Who tips a lift? I do, apparently."
+      ],
+      "links": [],
+      "price": 130,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "extra": 2,
+        "breaks": 12,
+        "wobbles": 7
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/tip_jar.png",
+        "frame": [
+          13,
+          14
+        ],
+        "ms": 1000,
+        "first": 3,
+        "count": 1,
+        "sheetWidth": 78,
+        "sheetHeight": 14
+      }
+    },
+    {
+      "id": "F24",
+      "slot": "part",
+      "name": "Fifth Place",
+      "version": "0.1",
+      "summary": "Fits five, if nobody had lunch.",
+      "rule": "Five can ride at once, but the car pulls away 10% slower.",
+      "want": "Room for one more person in the car.",
+      "leftOut": null,
+      "gossip": [
+        "That is my foot. No, that one is mine.",
+        "Breathe in, everybody. Now stay like that.",
+        "Plenty of room, if we are all friends."
+      ],
+      "links": [],
+      "price": 50,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {
+        "riders.capacity": 1,
+        "lift.accel": 0.9
+      },
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/fifth_place.png",
+        "frame": [
+          24,
+          74
+        ],
+        "ms": 1000,
+        "first": 5,
+        "count": 1,
+        "sheetWidth": 144,
+        "sheetHeight": 74
+      }
+    },
+    {
+      "id": "F25",
+      "slot": "event",
+      "name": "Power Cut",
+      "version": "0.1",
+      "summary": "Somebody plugged in two toasters.",
+      "rule": "Every 22 s it goes dark for 8 s. Slow doors, but riders pay half more.",
+      "want": "The light goes out in the middle of the work, and it gets exciting.",
+      "leftOut": null,
+      "gossip": [
+        "I do own a torch. It is at home.",
+        "In the dark we are all tall.",
+        "I found the switch. It was not the switch."
+      ],
+      "links": [],
+      "price": 50,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "first": 9,
+        "every": 22,
+        "seconds": 8,
+        "doors": 2.5,
+        "pay": 1.5
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/sign_power.png",
+        "frame": [
+          58,
+          86
+        ],
+        "ms": 1000,
+        "first": 3,
+        "count": 1,
+        "sheetWidth": 406,
+        "sheetHeight": 86
+      }
+    },
+    {
+      "id": "F26",
+      "slot": "event",
+      "name": "Upside Down",
+      "version": "0.1",
+      "summary": "The lift has read its manual upside down.",
+      "rule": "Every 22 s Up and Down swap for 7 s. Perfect stops then pay $8, not $2.",
+      "want": "Everything I know about this lift should suddenly be the wrong way round.",
+      "leftOut": "Only the controls turn over. The tower itself stays the right way up.",
+      "gossip": [
+        "My tea is on the ceiling again.",
+        "I came in on my hands, just in case.",
+        "Down is the new up."
+      ],
+      "links": [],
+      "price": 45,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "first": 9,
+        "late": 20,
+        "every": 22,
+        "seconds": 7,
+        "perfect": 4
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/sign_flip.png",
+        "frame": [
+          58,
+          86
+        ],
+        "ms": 1000,
+        "first": 3,
+        "count": 1,
+        "sheetWidth": 406,
+        "sheetHeight": 86
+      }
+    },
+    {
+      "id": "F27",
+      "slot": "event",
+      "name": "Secret Floors",
+      "version": "0.1",
+      "summary": "The numbers have gone for a walk.",
+      "rule": "Every 22 s all destinations turn to ? for 8 s. Deliveries then pay $3 more.",
+      "want": "Hide the floor numbers, so that remembering them is a skill.",
+      "leftOut": null,
+      "gossip": [
+        "My floor? On the tip of my tongue.",
+        "I told the lift. The lift will know.",
+        "Question mark, please. No, the other one."
+      ],
+      "links": [],
+      "price": 50,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {
+        "first": 9,
+        "late": 20,
+        "every": 22,
+        "seconds": 8,
+        "extra": 3
+      },
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/sign_secret.png",
+        "frame": [
+          58,
+          86
+        ],
+        "ms": 1000,
+        "first": 3,
+        "count": 1,
+        "sheetWidth": 406,
+        "sheetHeight": 86
+      }
+    },
+    {
+      "id": "F28",
+      "slot": "event",
+      "name": "Happy Hour",
+      "version": "0.1",
+      "summary": "Tiny umbrellas in every glass.",
+      "rule": "A third more guests. They wait a quarter less, but all pay 15% more.",
+      "want": "One wild, crowded, well-paid shift.",
+      "leftOut": null,
+      "gossip": [
+        "The peanuts are free. I had dinner.",
+        "It is five o'clock on some floor.",
+        "The ice cubes are singing."
+      ],
+      "links": [],
+      "price": 70,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {
+        "riders.every": 0.75,
+        "riders.patience": 0.75,
+        "pay.factor": 1.15
+      },
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/neon_happy.png",
+        "frame": [
+          66,
+          61
+        ],
+        "ms": 450,
+        "first": 0,
+        "count": 2,
+        "sheetWidth": 132,
+        "sheetHeight": 61
+      }
+    },
+    {
+      "id": "F29",
+      "slot": "rule",
+      "name": "No Hurry",
+      "version": "0.1",
+      "summary": "The clock has the day off.",
+      "rule": "Riders wait twice as long and giving up costs nothing. Pay is 15% less.",
+      "want": "Let me drive the lift without a clock breathing down my neck.",
+      "leftOut": null,
+      "gossip": [
+        "I brought a book. And the sequel.",
+        "The cat has been waiting since May.",
+        "Take the long way up."
+      ],
+      "links": [],
+      "price": 30,
+      "traits": [],
+      "easier": true,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {
+        "riders.patience": 2.0,
+        "riders.give_up_cost": 0.0,
+        "pay.factor": 0.85
+      },
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/props/sign_no_hurry.png",
+        "frame": [
+          52,
+          61
+        ],
+        "ms": 1000,
+        "first": 0,
+        "count": 1,
+        "sheetWidth": 52,
+        "sheetHeight": 61
+      }
+    },
+    {
+      "id": "F30",
+      "slot": "rule",
+      "name": "Night Shift",
+      "version": "0.1",
+      "summary": "The moon does overtime too.",
+      "rule": "Riders wait 40% less and giving up costs $9, but all pay a third more.",
+      "want": "Make it harder, and pay me for it.",
+      "leftOut": null,
+      "gossip": [
+        "Breakfast is my dinner.",
+        "Shh. The plants are asleep.",
+        "I am a morning person. Is 3 am a morning?"
+      ],
+      "links": [],
+      "price": 60,
+      "traits": [],
+      "easier": false,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {
+        "riders.patience": 0.6,
+        "riders.give_up_cost": 1.5,
+        "pay.factor": 1.333
+      },
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "strip",
+        "src": "/assets/made/strips/neon_night.png",
+        "frame": [
+          78,
+          61
+        ],
+        "ms": 1000,
+        "first": 0,
+        "count": 1,
+        "sheetWidth": 78,
+        "sheetHeight": 61
+      }
+    },
+    {
+      "id": "F31",
+      "slot": "look",
+      "name": "Christmas Lift",
+      "version": "0.1",
+      "summary": "Trees in the Lobby, a garland in the lift, snow on its floor.",
+      "rule": "Only looks change. See the Lobby, the car, and what a perfect stop does.",
+      "want": "The whole house dressed up for Christmas.",
+      "leftOut": null,
+      "gossip": [
+        "Santa took the lift. The chimney was occupied.",
+        "I shook the globe. Now it snows in the lift.",
+        "That big present is mine. I licked it."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "look",
+        "roomSrc": "/assets/rooms/F31_lobby.webp",
+        "carSrc": "/assets/made/car/christmas.png"
+      }
+    },
+    {
+      "id": "F32",
+      "slot": "sound",
+      "name": "Night Tune",
+      "version": "0.1",
+      "summary": "A slow blues for lifts that work late.",
+      "rule": "Only the music changes: a slow blues on the vibes, all shift long.",
+      "want": "Calm lift music for late hours, when most of the building sleeps.",
+      "leftOut": null,
+      "gossip": [
+        "I tapped my foot. The lift tapped back.",
+        "Is there a band in the shaft? Feed them.",
+        "I missed my floor on purpose. Good chorus."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": "tune_night",
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "sound",
+        "audioSrc": "/assets/audio/tune_night.wav"
+      }
+    },
+    {
+      "id": "F33",
+      "slot": "fix",
+      "name": "Smooth Boarding",
+      "version": "0.1",
+      "summary": "The first repair. Its finder stands in the Lobby in a hard hat.",
+      "rule": "Whoever is across the door is aboard. Drive off, they stay in.",
+      "want": "Riders who stepped into the lift must not jump back out when it leaves.",
+      "leftOut": null,
+      "gossip": [
+        "I used to board twice. Per ride.",
+        "One step, and I was in. Suspicious.",
+        "The one in the hard hat? Fixed the door."
+      ],
+      "links": [],
+      "price": null,
+      "traits": [],
+      "easier": null,
+      "share": null,
+      "patience": null,
+      "giveUpCost": null,
+      "calms": false,
+      "change": {},
+      "numbers": {},
+      "tune": null,
+      "sign": null,
+      "credit": "a founding item",
+      "isFounding": true,
+      "chimeIndex": null,
+      "media": {
+        "kind": "portrait",
+        "src": "/assets/riders/F33.webp",
+        "width": 96,
+        "height": 128,
+        "signIcon": null
+      }
+    }
+  ]
+}

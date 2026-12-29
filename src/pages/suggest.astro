@@ -1,0 +1,132 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassPlaque from "../components/BrassPlaque.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import PixelFrame from "../components/PixelFrame.astro";
+import { SLOT_LABELS, SLOT_ORDER, publicTexts, wiki } from "../lib/wikiData";
+
+const SLOT_DESCRIPTIONS: Record<string, string> = {
+  floor: "A new room added to the tower draft pool with its own cutaway art, chime, and stop rule.",
+  rider: "A new guest archetype with custom portrait, trait tag, gossip, and fare mechanics.",
+  luggage: "An item carried aboard by a rider that changes mood or pays a bonus.",
+  part: "A permanent lift upgrade bought in The Office (speed, capacity, tip jar).",
+  event: "A one-shift twist bought in The Office (power cut, flipped controls, happy hour).",
+  rule: "A House Rule toggle from the Title screen (up to two easier rules per run).",
+  look: "A purely visual hotel & elevator makeover (rooms, car, perfect-stop confetti).",
+  sound: "A procedural hotel soundtrack loop synthesized by script.",
+  fix: "A player-reported bug fix or quality-of-life tweak honored with a Lobby crew NPC.",
+};
+
+const DECLINE_LABELS: Record<string, string> = {
+  different_game: "Different game",
+  too_unclear: "Too unclear",
+  not_an_idea: "Not an idea",
+  hate: "Hate speech",
+  sexual: "Sexual content",
+  gore: "Blood & gore",
+  real_person: "Real private people",
+  brand: "Other brands / IP",
+  advert: "Adverts & links",
+  instructions: "Orders to the AI",
+};
+---
+
+<TowerLayout
+  title="Suggest a Floor — Community Handbook | Floor by Request"
+  description="How Discord #suggestions turn into real floors, riders, rules, and tunes inside Floor by Request. Guidelines, slots, credit tags, and decline rules."
+  roofLabel="ROOFTOP"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">COMMUNITY PIPELINE · DISCORD #SUGGESTIONS</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">SUGGEST A FLOOR</h1>
+      </div>
+      <BrassSignPlate label="ROOF" />
+    </div>
+
+    <div style="margin-bottom: 18px;">
+      <BrassPlaque
+        name="This floor is empty"
+        summary="What should be here? Suggest it on Discord, and every safe idea gets built at the size we can manage."
+        credit="idea by you?"
+      />
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+      <a class="px-btn px-btn--brass" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
+        POST IN DISCORD #SUGGESTIONS
+      </a>
+      <a class="px-btn" href="/privacy">READ PRIVACY NOTICE</a>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px;">
+      <PixelFrame title="HOW TO WRITE A GREAT WISH">
+        <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px;">
+          <li><strong>One idea per post:</strong> Describe in one or two clear sentences what happens in the lift or on the floor.</li>
+          <li><strong>Words only:</strong> Pictures are not read — write the idea in plain text.</li>
+          <li><strong>Name on the plaque:</strong> Reply inside your own post with <code>credit: your name</code> (or leave it off for “a guest”; reply <code>credit: none</code> to remove it).</li>
+          <li><strong>Built small:</strong> Huge ideas may ship in a smaller lift-sized version, and we always say what we left out.</li>
+          <li><strong>Removal anytime:</strong> Delete your post while it waits, or ask in the thread at any time to erase it from our files.</li>
+        </ul>
+      </PixelFrame>
+
+      <PixelFrame title="CHANNEL GUIDELINES (VERBATIM)">
+        <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          {publicTexts.suggestions.guidelines.map((line) => {
+            if (!line.trim()) return <div style="height:4px;" />;
+            if (line.startsWith("**") && line.endsWith("**")) {
+              return (
+                <div class="px-font" style="font-size:20px; color:var(--brass); margin-top:4px;">
+                  {line.slice(2, -2)}
+                </div>
+              );
+            }
+            return <p style="margin:0;">{line.replace(/^\-\s*/, "• ")}</p>;
+          })}
+        </div>
+      </PixelFrame>
+    </div>
+
+    <PixelFrame title="THE 9 ITEM SLOTS IN THE HOTEL">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
+        {SLOT_ORDER.map((slot) => (
+          <a href={`/wiki?slot=${slot}`} class="px-panel--deep" style="padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="px-font" style="font-size:20px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
+              <span class="slot-pill">{wiki.meta.slotCounts[slot] ?? 0} live</span>
+            </div>
+            <span class="body-dim" style="font-size:12px;">{SLOT_DESCRIPTIONS[slot]}</span>
+          </a>
+        ))}
+      </div>
+    </PixelFrame>
+  </section>
+
+  <section class="tower-floor tower-floor--alt">
+    <div class="tower-floor__head">
+      <h2 class="px-headline px-headline--md">WHAT WE TURN DOWN</h2>
+      <BrassSignPlate label="RULES" />
+    </div>
+    <div class="px-table-wrap">
+      <table class="px-table">
+        <thead>
+          <tr>
+            <th>REASON</th>
+            <th>OFFICIAL ANSWER</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(publicTexts.declines).map(([key, msg]) => (
+            <tr>
+              <td class="px-font" style="font-size:18px; color:var(--bad); white-space:nowrap;">
+                {DECLINE_LABELS[key] ?? key}
+              </td>
+              <td class="body-copy">{msg}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</TowerLayout>

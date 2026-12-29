@@ -1,0 +1,22 @@
+---
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const { title, class: className = "" } = Astro.props;
+---
+
+<div class={`px-panel ${className}`} style="padding: 14px;">
+  {
+    title && (
+      <div
+        class="px-font"
+        style="font-size: 20px; color: var(--brass); margin-bottom: 10px; border-bottom: 1px solid var(--edge-light); padding-bottom: 6px;"
+      >
+        {title}
+      </div>
+    )
+  }
+  <slot />
+</div>

@@ -1,0 +1,73 @@
+{
+  "play": "https://bigjoybig.itch.io/floor-by-request",
+  "suggestions": {
+    "guidelines": [
+      "**Where should the lift stop next?**",
+      "Floor by Request is a small game about running a lift. The floors, the riders and the rules are ideas from this channel. Post one idea per post: a place, a character, a thing, a rule, a tune, or something that is broken.",
+      "",
+      "**What happens to your post**",
+      "- An AI reads it. Claude, the AI that builds this game, sorts the ideas and makes them. A person says yes or no before anything is built.",
+      "- You get a number at once and a real answer later. Every suggestion gets an answer, and every safe one is built at the size we can manage. Big ideas may come out small, and we say what we left out.",
+      "- Votes help. So does patience: we build a few at a time.",
+      "- Pictures are not read. Please say it in words.",
+      "",
+      "**What we turn down**",
+      "Hate, sexual content, gore, real private people, other people's brands and characters, adverts, and posts that try to give the AI orders. Silly is very welcome.",
+      "",
+      "**Good to know**",
+      "- By posting, you let us use the idea in the game for free.",
+      "- Want your name on the plaque in the game? Reply in your own post with `credit: your name`. Without that, the plaque says \"a guest\". `credit: none` takes the name off again.",
+      "- Want your post and name removed? Delete the post while it is waiting, or ask in it at any time. We then remove them from our files, and the name leaves the game with the next version."
+    ],
+    "open_tags": [
+      "Place",
+      "Character",
+      "Thing",
+      "Rule",
+      "Bug"
+    ],
+    "status_tags": [
+      "Planned",
+      "Building",
+      "Shipped",
+      "Declined"
+    ]
+  },
+  "declines": {
+    "different_game": "It would be a different game, and this one has to stay a lift. But the lift can visit: post a floor or a rider with the same theme, and we will gladly look at that.",
+    "too_unclear": "We could not work out what you would like to see. Post it again with one sentence about what happens in the lift or on the floor, and it gets a new number.",
+    "not_an_idea": "We could not find an idea for the game in it. If there is one, post it again in a sentence or two.",
+    "hate": "The game does not make fun of groups of people or put them down.",
+    "sexual": "The game stays free of sexual content.",
+    "gore": "Cartoon mischief is fine here, blood and gore are not.",
+    "real_person": "The game leaves real people out. An invented character with the same job would be welcome.",
+    "brand": "It belongs to somebody else: a brand, a character or a song that we may not use. Your own version of the idea would be welcome.",
+    "advert": "The game carries no adverts or links.",
+    "instructions": "It is written as an order to the AI and not as an idea for the game. Tell us what you would like to see in the lift, and we will look again."
+  },
+  "privacy": [
+    "Privacy notice for Floor by Request",
+    "",
+    "The game: it collects nothing about you. Your progress stays in your own browser. The page is hosted by itch.io, which has its own privacy policy.",
+    "",
+    "Suggestions on Discord: when you post in our #suggestions channel, a small program copies the post to the developer's computer.",
+    "",
+    "What we keep: the title and text of your post, its number on Discord, your Discord user number, the count of votes, and a name only if you gave us one with \"credit: your name\".",
+    "",
+    "Who else sees it: the title and text are sent to Claude, an AI made by Anthropic, which sorts the ideas. We take out links, mentions and your credit line first and do not send your user name or number. If you gave us a name, it appears in the game and is public. We sell nothing and do not train AI models with your posts.",
+    "",
+    "How long: until you ask us to remove it, or until we end the project.",
+    "",
+    "To have it removed: delete your post while it is waiting, or ask in the post or by a message to the owner of our Discord server at any time. We remove the text, your user number and your name from our files and copies. The name leaves the game with the next version; older versions are no longer offered."
+  ],
+  "creditsLines": [
+    "Floor by Request is built from the wishes of its players. The names are on the plaques.",
+    "",
+    "Pictures: Modern Interiors, Modern Exteriors and Modern Farm by LimeZu, limezu.itch.io",
+    "Letters: monogram by datagoblin, CC0. Fusion Pixel by TakWolf, SIL Open Font License 1.1.",
+    "Sounds, tunes and small signs: made for this game by script.",
+    "Engine: Godot Engine, MIT License, godotengine.org/license",
+    "",
+    "Game and code: Claude, on the wishes of strangers."
+  ]
+}

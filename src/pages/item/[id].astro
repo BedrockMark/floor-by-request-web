@@ -1,0 +1,376 @@
+---
+import TowerLayout from "../../layouts/TowerLayout.astro";
+import BrassPlaque from "../../components/BrassPlaque.astro";
+import BrassSignPlate from "../../components/BrassSignPlate.astro";
+import SpeechBubble from "../../components/SpeechBubble.astro";
+import TraitChip from "../../components/TraitChip.astro";
+import PixelFrame from "../../components/PixelFrame.astro";
+import SpriteStrip from "../../islands/SpriteStrip";
+import CopyCodeButton from "../../islands/CopyCodeButton";
+import ChimeButton from "../../islands/ChimeButton";
+import JukeboxPlayer from "../../islands/JukeboxPlayer";
+import {
+  SLOT_LABELS,
+  formatChangeEntry,
+  formatMoney,
+  getSynergyItems,
+  wiki,
+} from "../../lib/wikiData";
+import type { WikiItem } from "../../lib/types";
+
+export function getStaticPaths() {
+  return wiki.items.map((item, index) => ({
+    params: { id: item.id },
+    props: {
+      item,
+      prevItem: index > 0 ? wiki.items[index - 1] : null,
+      nextItem: index < wiki.items.length - 1 ? wiki.items[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  item: WikiItem;
+  prevItem: WikiItem | null;
+  nextItem: WikiItem | null;
+}
+
+const { item, prevItem, nextItem } = Astro.props;
+const slotLabel = SLOT_LABELS[item.slot];
+const { outgoing, incoming } = getSynergyItems(item.id);
+const allSynergies = [...outgoing, ...incoming.filter((inc) => !outgoing.some((o) => o.id === inc.id))];
+const changeEntries = Object.entries(item.change ?? {});
+const numberEntries = Object.entries(item.numbers ?? {});
+const primaryTrait = item.traits[0];
+const traitInfo = primaryTrait ? wiki.traits.traits[primaryTrait] : null;
+const ogImage =
+  item.media?.kind === "room"
+    ? item.media.src
+    : item.media?.kind === "look" && item.media.roomSrc
+      ? item.media.roomSrc
+      : "/og-cover.png";
+---
+
+<TowerLayout
+  title={`No. ${item.id} ${item.name} (${slotLabel}) — Floor by Request Wiki`}
+  description={`${item.summary} ${item.rule}`}
+  ogImage={ogImage}
+  roofLabel={`NO. ${item.id}`}
+>
+  <section class="tower-floor">
+    {/* Breadcrumb */}
+    <nav aria-label="Breadcrumb" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;">
+      <a class="call-panel__sublink" href="/">Hotel</a>
+      <span class="body-dim">/</span>
+      <a class="call-panel__sublink" href="/wiki">Wiki</a>
+      <span class="body-dim">/</span>
+      <a class="call-panel__sublink" href={`/wiki?slot=${item.slot}`}>{slotLabel}</a>
+      <span class="body-dim">/</span>
+      <span class="px-label" style="color: var(--brass);">No. {item.id}</span>
+    </nav>
+
+    {/* Dossier Header */}
+    <div class="tower-floor__head">
+      <div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
+          <span class="slot-pill">{slotLabel}</span>
+          <span class="px-label">v{item.version}</span>
+          {item.easier && <span class="slot-pill" style="color: var(--good); border-color: var(--good);">HOUSE RULE · EASIER</span>}
+          {item.calms && <span class="slot-pill" style="color: var(--good); border-color: var(--good);">CALMS CAR</span>}
+        </div>
+        <h1 class="px-headline px-headline--lg">No. {item.id} — {item.name}</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        {item.price !== null && <span class="price-tag" style="font-size: 32px;">${item.price}</span>}
+        <BrassSignPlate number={item.id} label={slotLabel.toUpperCase()} />
+      </div>
+    </div>
+
+    {/* Hero Visual tailored by slot */}
+    <div style="margin-bottom: 18px;">
+      {
+        item.media?.kind === "room" && (
+          <div class="px-panel--deep" style="padding: 12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="position:relative; border:2px solid var(--edge);">
+              <img
+                src={item.media.src}
+                alt={`${item.name} room diorama`}
+                width={item.media.width}
+                height={item.media.height}
+                class="pixel-art"
+                style="width:100%; height:auto; aspect-ratio:6/1;"
+              />
+              <div style="position:absolute; top:6px; right:6px;">
+                <BrassSignPlate number={(item.chimeIndex ?? 0) + 1} label={item.name} roomOverlay={true} />
+              </div>
+            </div>
+            {item.chimeIndex !== null && (
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="body-dim" style="font-size:12px;">
+                  Floor chime pitch #{item.chimeIndex + 1} on the hotel pentatonic scale.
+                </span>
+                <ChimeButton client:load chimeIndex={item.chimeIndex} floorName={item.name} />
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      {
+        item.media?.kind === "portrait" && (
+          <div class="px-panel--deep" style="padding: 14px; display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <img
+              src={item.media.src}
+              alt={`${item.name} portrait card`}
+              width={item.media.width}
+              height={item.media.height}
+              class="pixel-art"
+              style="width:96px; height:128px; border:2px solid var(--brass);"
+            />
+            <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px;">
+              {item.traits.length > 0 && (
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  {item.traits.map((t) => (
+                    <TraitChip trait={t} signIcon={item.media?.kind === "portrait" ? item.media.signIcon : null} />
+                  ))}
+                </div>
+              )}
+              {traitInfo ? (
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:8px;">
+                  <div class="px-panel" style="padding:8px 10px;">
+                    <div class="px-label">BASE PAY</div>
+                    <div class="px-font" style="font-size:24px; color:var(--good);">{formatMoney(traitInfo.pay)}</div>
+                  </div>
+                  <div class="px-panel" style="padding:8px 10px;">
+                    <div class="px-label">IF SPOILT</div>
+                    <div class="px-font" style={`font-size:24px; color:${traitInfo.spoilt < 0 ? "var(--bad)" : "var(--paper)"};`}>
+                      {formatMoney(traitInfo.spoilt)}
+                    </div>
+                  </div>
+                  {item.patience !== null && (
+                    <div class="px-panel" style="padding:8px 10px;">
+                      <div class="px-label">PATIENCE</div>
+                      <div class="px-font" style="font-size:24px; color:var(--paper);">×{item.patience}</div>
+                    </div>
+                  )}
+                  {item.giveUpCost !== null && (
+                    <div class="px-panel" style="padding:8px 10px;">
+                      <div class="px-label">GIVE-UP PENALTY</div>
+                      <div class="px-font" style="font-size:24px; color:var(--paper);">{formatMoney(-item.giveUpCost)}</div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p class="body-dim" style="margin:0; font-size:13px;">
+                  Lobby hard-hat crew member standing by to mark this fix inside the tower.
+                </p>
+              )}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        item.media?.kind === "strip" && (
+          <div class="px-panel--deep" style="padding: 18px; display:flex; flex-wrap:wrap; align-items:center; gap:18px;">
+            <div style="padding:14px 20px; background:var(--ink); border:2px solid var(--brass); display:flex; align-items:center; justify-content:center;">
+              <SpriteStrip
+                client:load
+                src={item.media.src}
+                frame={item.media.frame}
+                ms={item.media.ms}
+                first={item.media.first}
+                count={item.media.count}
+                sheetWidth={item.media.sheetWidth}
+                sheetHeight={item.media.sheetHeight}
+                scale={item.media.frame[1] <= 24 ? 4 : 2}
+                alt={`${item.name} sprite preview`}
+              />
+            </div>
+            <div style="flex:1; min-width:220px;">
+              <div class="px-label" style="color:var(--brass); margin-bottom:6px;">IN-GAME SIGN / PROP</div>
+              <p class="body-copy" style="margin:0;">{item.rule}</p>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        item.media?.kind === "look" && (
+          <div class="px-panel--deep" style="padding: 14px; display:flex; flex-direction:column; gap:14px;">
+            <div style="display:grid; gap:10px;">
+              <div>
+                <div class="px-label" style="margin-bottom:4px;">BEFORE — STANDARD LOBBY (F01)</div>
+                <img src="/assets/rooms/F01.webp" alt="Standard Lobby before look" width="768" height="128" class="pixel-art" style="width:100%; height:auto; border:2px solid var(--edge);" />
+              </div>
+              {item.media.roomSrc && (
+                <div>
+                  <div class="px-label" style="color:var(--brass); margin-bottom:4px;">AFTER — {item.name.toUpperCase()}</div>
+                  <img src={item.media.roomSrc} alt={`${item.name} dressed Lobby`} width="768" height="128" class="pixel-art" style="width:100%; height:auto; border:2px solid var(--brass);" />
+                </div>
+              )}
+            </div>
+            {item.media.carSrc && (
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:18px; padding-top:8px; border-top:1px solid var(--edge);">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                  <span class="px-label">WOOD CAR</span>
+                  <img src="/assets/made/car/wood.png" alt="Standard wooden lift car" class="pixel-art" style="height:116px; width:auto; border:2px solid var(--edge); background:var(--shaft); padding:4px;" />
+                </div>
+                <span class="px-font" style="font-size:32px; color:var(--brass);">-></span>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                  <span class="px-label" style="color:var(--brass);">{item.name.toUpperCase()} CAR</span>
+                  <img src={item.media.carSrc} alt={`${item.name} lift car`} class="pixel-art" style="height:116px; width:auto; border:2px solid var(--brass); background:var(--shaft); padding:4px;" />
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      {
+        item.media?.kind === "sound" && (
+          <JukeboxPlayer
+            client:load
+            tunes={[
+              { key: "tune_night", label: `${item.name} (${item.id})`, note: item.summary },
+              { key: "tune_lift", label: "Standard Lift Tune", note: "Default daytime hotel loop" },
+            ]}
+          />
+        )
+      }
+    </div>
+
+    {/* Official Riveted Brass Plaque */}
+    <div style="margin-bottom: 18px;">
+      <BrassPlaque id={item.id} name={item.name} summary={item.summary} credit={item.credit} slot={slotLabel} />
+    </div>
+
+    {/* Two-column Details Grid */}
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px;">
+      <PixelFrame title="GAMEPLAY RULE & MECHANICS">
+        <p class="body-copy" style="margin: 0 0 12px; font-weight: 600;">{item.rule}</p>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          {changeEntries.length > 0 && (
+            <div>
+              <div class="px-label" style="color: var(--brass); margin-bottom: 4px;">TUNING MODIFIERS</div>
+              <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px;">
+                {changeEntries.map(([k, v]) => {
+                  const formatted = formatChangeEntry(k, v);
+                  return (
+                    <li>
+                      <strong>{formatted.label}</strong>: <code>{k}</code> -> <span style="color:var(--good);">{formatted.detail}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          {numberEntries.length > 0 && (
+            <div>
+              <div class="px-label" style="color: var(--brass); margin-bottom: 4px;">CARD NUMBERS</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                {numberEntries.map(([k, v]) => (
+                  <span class="slot-pill" style="color: var(--paper);">
+                    {k}: {v}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {item.share !== null && (
+            <div class="body-dim">
+              Spawn share: <strong style="color:var(--paper);">{Math.round(item.share * 100)}%</strong>
+            </div>
+          )}
+        </div>
+      </PixelFrame>
+
+      {/* Front Desk Summon Box */}
+      <PixelFrame title="FRONT DESK SUMMON CODE">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--ink-deep); border:2px solid var(--brass); padding:12px 14px; margin-bottom:10px;">
+          <span class="px-headline px-headline--lg" style="color: var(--brass);">{item.id}</span>
+          <CopyCodeButton client:load code={item.id} />
+        </div>
+        <p class="body-dim" style="margin:0 0 10px; font-size:13px;">
+          In-game: <strong>Title -> Front Desk -> type {item.id}</strong> to guarantee this item from Shift 1.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a class="px-btn px-btn--sm" href="/#desk">TRY ON WEB KEYPAD</a>
+          <a class="px-btn px-btn--sm px-btn--brass" href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">PLAY ON ITCH.IO</a>
+        </div>
+      </PixelFrame>
+    </div>
+
+    {/* Synergies & Bidirectional Links */}
+    {
+      allSynergies.length > 0 && (
+        <div style="margin-bottom: 18px;">
+          <PixelFrame title="SYNERGIES & LINKED ITEMS">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+              {allSynergies.map((linked) => (
+                <a
+                  href={`/item/${linked.id}`}
+                  class="px-panel--deep"
+                  style="padding:10px 12px; display:flex; flex-direction:column; gap:4px; border-color:var(--brass);"
+                >
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="px-font" style="font-size:20px; color:var(--paper);">
+                      No. {linked.id} {linked.name}
+                    </span>
+                    <span class="slot-pill">{SLOT_LABELS[linked.slot]}</span>
+                  </div>
+                  <span class="body-dim" style="font-size:12px;">{linked.rule}</span>
+                </a>
+              ))}
+            </div>
+          </PixelFrame>
+        </div>
+      )
+    }
+
+    {/* Rider Gossip Speech Bubbles */}
+    {
+      item.gossip.length > 0 && (
+        <div style="margin-bottom: 18px;">
+          <div class="px-label" style="color: var(--brass); margin-bottom: 10px;">OVERHEARD IN THE LIFT</div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px;">
+            {item.gossip.map((quote) => <SpeechBubble quote={quote} />)}
+          </div>
+        </div>
+      )
+    }
+
+    {/* Origin Wish */}
+    <PixelFrame title="ORIGIN WISH">
+      <p class="body-copy" style="margin:0;">
+        “{item.want}”
+      </p>
+      {
+        item.leftOut && (
+          <p class="body-dim" style="margin:8px 0 0; font-size:13px; border-top:1px solid var(--edge); padding-top:8px;">
+            <strong style="color:var(--warn);">Built small — left out:</strong> {item.leftOut}
+          </p>
+        )
+      }
+    </PixelFrame>
+
+    {/* Prev / Next Pagination */}
+    <nav aria-label="Item navigation" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:20px; padding-top:14px; border-top:2px solid var(--edge);">
+      {prevItem ? (
+        <a class="px-btn px-btn--sm" href={`/item/${prevItem.id}`}>
+          ← No. {prevItem.id} {prevItem.name}
+        </a>
+      ) : (
+        <a class="px-btn px-btn--sm" href="/wiki">← ALL ITEMS</a>
+      )}
+      <a class="px-btn px-btn--sm" href="/wiki">CATALOGUE</a>
+      {nextItem ? (
+        <a class="px-btn px-btn--sm" href={`/item/${nextItem.id}`}>
+          No. {nextItem.id} {nextItem.name} →
+        </a>
+      ) : (
+        <a class="px-btn px-btn--sm" href="/suggest">SUGGEST NEXT →</a>
+      )}
+    </nav>
+  </section>
+</TowerLayout>

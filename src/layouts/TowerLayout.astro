@@ -1,0 +1,84 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+import "../styles/tower.css";
+import CallPanel from "../islands/CallPanel";
+import FooterCredits from "../components/FooterCredits.astro";
+import { wiki } from "../lib/wikiData";
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  isHome?: boolean;
+  roofLabel?: string;
+}
+
+const {
+  title,
+  description = "Drive the only lift in a hotel where every floor is somebody's idea. Interactive 30-second training shaft, living item wiki, clash lab, and Front Desk lookup.",
+  ogImage = "/og-cover.png",
+  isHome = false,
+  roofLabel = `TOWER v${wiki.meta.latestVersion}`,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, Astro.site ?? "https://floor-by-request.vercel.app").toString();
+const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.vercel.app").toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </head>
+  <body>
+    <div class="sky-stage">
+      <div class="sky-clouds" aria-hidden="true">
+        <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--1" width="144" height="48" />
+        <img src="/assets/made/sky/cloud_2.png" alt="" class="sky-cloud sky-cloud--2" width="176" height="54" />
+        <img src="/assets/made/sky/cloud_3.png" alt="" class="sky-cloud sky-cloud--3" width="128" height="44" />
+        <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--4" width="156" height="52" />
+      </div>
+
+      <div class="elevation-wrap">
+        <CallPanel client:load currentPath={currentPath} isHome={isHome} />
+
+        <div class="shaft-divider" aria-hidden="true">
+          <div class="shaft-divider__house"></div>
+          <div class="shaft-divider__cornice"></div>
+          <div class="shaft-divider__well">
+            <div class="shaft-divider__rail"></div>
+          </div>
+        </div>
+
+        <div class="tower-column">
+          <div class="tower-roof" aria-hidden="true">
+            <div class="tower-roof__house">{roofLabel}</div>
+            <div class="tower-roof__cornice"></div>
+          </div>
+
+          <main class="tower-body">
+            <slot />
+          </main>
+        </div>
+      </div>
+
+      <FooterCredits />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,565 @@
+/* Architectural Hotel Tower Shell & Sky Backdrop */
+
+.sky-stage {
+  position: relative;
+  min-height: 100vh;
+  background: var(--sky);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Drifting pixel clouds (pure CSS, disabled under prefers-reduced-motion) */
+.sky-clouds {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.sky-cloud {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0.92;
+  will-change: transform;
+  animation: cloud-drift linear infinite;
+}
+
+.sky-cloud--1 {
+  top: 44px;
+  left: -180px;
+  width: 144px;
+  animation-duration: 78s;
+  animation-delay: -14s;
+}
+
+.sky-cloud--2 {
+  top: 196px;
+  left: -200px;
+  width: 176px;
+  animation-duration: 102s;
+  animation-delay: -52s;
+}
+
+.sky-cloud--3 {
+  top: 390px;
+  left: -160px;
+  width: 128px;
+  animation-duration: 88s;
+  animation-delay: -26s;
+}
+
+.sky-cloud--4 {
+  top: 580px;
+  left: -190px;
+  width: 156px;
+  animation-duration: 116s;
+  animation-delay: -70s;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 260px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud {
+    animation: none;
+  }
+  .sky-cloud--1 { left: 6%; }
+  .sky-cloud--2 { left: 74%; }
+  .sky-cloud--3 { left: 18%; }
+  .sky-cloud--4 { left: 82%; }
+}
+
+/* Mobile sticky top console (< 1024px) */
+.mobile-console {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: calc(100% + 24px);
+  margin: -14px -12px 12px;
+  height: 52px;
+  padding: 0 10px;
+  background: var(--ink);
+  border-bottom: 2px solid var(--brass);
+  box-shadow: 0 2px 0 var(--edge);
+}
+
+.mobile-console__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mobile-console__title {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-console__floor {
+  padding: 2px 6px;
+  background: var(--brass);
+  color: var(--edge);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.mobile-console__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .mobile-console {
+    display: none;
+  }
+}
+
+/* Mobile slide-over drawer */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 19, 34, 0.72);
+  z-index: 80;
+  display: flex;
+}
+
+.mobile-drawer-panel {
+  width: min(296px, 88vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  background: var(--ink);
+  border-right: 2px solid var(--brass);
+  padding: 12px;
+}
+
+/* Centered architectural elevation grid */
+.elevation-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--tower-max-w);
+  margin: 0 auto;
+  padding: 14px 12px 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .elevation-wrap {
+    padding: 20px 18px 0;
+    grid-template-columns: var(--panel-w) var(--shaft-trim-w) minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Left CallPanel Column */
+.call-panel-slot {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .call-panel-slot {
+    display: block;
+    position: sticky;
+    top: 16px;
+    margin-right: 12px;
+    z-index: 20;
+  }
+}
+
+.call-panel {
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.call-panel__hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid var(--edge-light);
+  padding-bottom: 8px;
+}
+
+.call-panel__brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.call-panel__brand {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.call-panel__ver {
+  padding: 2px 5px;
+  background: var(--ink-deep);
+  border: 1px solid var(--edge-light);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--dim);
+}
+
+.call-panel__controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.call-panel__sound-btn {
+  grid-column: span 2;
+  justify-content: space-between;
+}
+
+/* Floor Rail matching CallPanel._row() + brass car indicator */
+.floor-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+}
+
+.floor-rail__track {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  background: var(--shaft);
+  border: 1px solid var(--edge);
+}
+
+.floor-rail__car {
+  position: absolute;
+  left: 0;
+  width: 4px;
+  height: 24px;
+  background: var(--brass);
+  transition: transform 0.16s steps(4);
+}
+
+.floor-rail__btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: var(--dim);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.floor-rail__btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--edge-light);
+  color: var(--paper);
+}
+
+.floor-rail__btn--active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--brass);
+  color: var(--paper);
+}
+
+.floor-rail__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  background: var(--ink-deep);
+  border: 1px solid var(--edge-light);
+  color: var(--dim);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.floor-rail__btn--active .floor-rail__code {
+  background: var(--brass);
+  border-color: var(--edge);
+  color: var(--edge);
+}
+
+.call-panel__subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-top: 1px solid var(--edge);
+  padding-top: 8px;
+}
+
+.call-panel__sublink {
+  padding: 3px 6px;
+  background: var(--ink-deep);
+  border: 1px solid var(--edge);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--dim);
+}
+
+.call-panel__sublink:hover,
+.call-panel__sublink--active {
+  border-color: var(--brass);
+  color: var(--paper);
+}
+
+/* Bottom Live Inspector Box (matches lobby.png bottom-left) */
+.call-panel__inspector {
+  border-top: 1px solid var(--edge-light);
+  padding-top: 8px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.call-panel__inspector-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--brass);
+}
+
+.call-panel__inspector-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--edge);
+  flex-shrink: 0;
+}
+
+.call-panel__inspector-rule {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+/* Structural steel shaft column between CallPanel and Tower */
+.shaft-divider {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .shaft-divider {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    position: relative;
+  }
+}
+
+.shaft-divider__house {
+  height: 28px;
+  margin: 0 3px;
+  background: var(--edge);
+  border-top: 3px solid var(--cornice-hi);
+  border-left: 2px solid var(--ink-deep);
+  border-right: 2px solid var(--ink-deep);
+}
+
+.shaft-divider__cornice {
+  height: 8px;
+  background: var(--edge);
+  border-top: 2px solid var(--cornice-hi);
+}
+
+.shaft-divider__well {
+  flex: 1;
+  background: var(--shaft);
+  border-left: 2px solid var(--edge);
+  border-right: 2px solid var(--edge);
+  position: relative;
+}
+
+.shaft-divider__well::before,
+.shaft-divider__well::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #141320;
+}
+
+.shaft-divider__well::before {
+  left: 7px;
+}
+
+.shaft-divider__well::after {
+  right: 7px;
+}
+
+.shaft-divider__rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  background: var(--rail);
+}
+
+/* Main Hotel Tower Column */
+.tower-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tower-roof {
+  position: relative;
+}
+
+.tower-roof__house {
+  height: 28px;
+  width: 132px;
+  background: var(--edge);
+  border-top: 3px solid var(--cornice-hi);
+  border-left: 2px solid var(--ink-deep);
+  border-right: 2px solid var(--ink-deep);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--dim);
+}
+
+.tower-roof__cornice {
+  height: 8px;
+  background: var(--edge);
+  border-top: 2px solid var(--cornice-hi);
+  border-right: 6px solid var(--edge);
+}
+
+.tower-body {
+  background: var(--ink);
+  border-left: 2px solid var(--edge);
+  border-right: 8px solid var(--edge);
+  box-shadow: inset -2px 0 0 #6a6684;
+}
+
+/* Individual floor sections separated by 4px dark steel girder slabs */
+.tower-floor {
+  padding: 20px 18px 24px;
+  border-bottom: var(--slab-h) solid var(--edge);
+  position: relative;
+  scroll-margin-top: 64px;
+}
+
+@media (min-width: 1024px) {
+  .tower-floor {
+    padding: 24px 24px 28px;
+    scroll-margin-top: 16px;
+  }
+}
+
+.tower-floor:last-child {
+  border-bottom: none;
+}
+
+.tower-floor--alt {
+  background: #27253b;
+}
+
+.tower-floor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--edge);
+}
+
+/* Ground Lawn Footer matching ShiftView._draw_tower() */
+.lawn-footer {
+  position: relative;
+  z-index: 2;
+  background: var(--grass);
+  border-top: 4px solid var(--grass-top);
+  color: var(--ink-deep);
+  padding: 24px 16px 32px;
+}
+
+.lawn-footer__inner {
+  max-width: var(--tower-max-w);
+  margin: 0 auto;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  padding: 18px 20px;
+  color: var(--dim);
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .lawn-footer__inner {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.lawn-footer__credits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lawn-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+  .lawn-footer__links {
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,54 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import PixelFrame from "../components/PixelFrame.astro";
+import { publicTexts, wiki } from "../lib/wikiData";
+
+const paragraphs = publicTexts.privacy.filter((line) => line.trim().length > 0);
+const [heading, ...bodyLines] = paragraphs;
+---
+
+<TowerLayout
+  title="Privacy Notice — Floor by Request"
+  description="Official public privacy notice for Floor by Request (game & Discord #suggestions)."
+  roofLabel="PRIVACY"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">OFFICIAL PUBLIC NOTICE · SYNCED FROM BRIDGE/TEXTS.JSON</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">{heading || "PRIVACY NOTICE"}</h1>
+      </div>
+      <BrassSignPlate label="PUBLIC" />
+    </div>
+
+    <PixelFrame title="PLAIN-ENGLISH DATA & SUGGESTION POLICY">
+      <div class="body-copy" style="display:flex; flex-direction:column; gap:14px; max-width:74ch;">
+        {bodyLines.map((line) => {
+          const colon = line.indexOf(":");
+          if (colon > 0 && colon < 28) {
+            const lead = line.slice(0, colon + 1);
+            const rest = line.slice(colon + 1);
+            return (
+              <p style="margin:0;">
+                <strong style="color:var(--paper);">{lead}</strong>
+                {rest}
+              </p>
+            );
+          }
+          return <p style="margin:0;">{line}</p>;
+        })}
+      </div>
+    </PixelFrame>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+      <a class="px-btn px-btn--sm px-btn--brass" href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">
+        PLAY ON ITCH.IO
+      </a>
+      <a class="px-btn px-btn--sm" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
+        DISCORD SERVER (REMOVAL REQUESTS)
+      </a>
+      <a class="px-btn px-btn--sm" href="/suggest">SUGGESTION GUIDELINES</a>
+    </div>
+  </section>
+</TowerLayout>
