@@ -3,7 +3,8 @@
   display: flex;
   align-items: center;
 }
-.register-title { justify-content: space-between; margin-bottom: 20px; }
+.register-title { justify-content: space-between; margin-bottom: 20px; gap: 12px 20px; }
+.register-subtitle { margin-top: 4px; font-size: 15px; color: #d4cde3; }
 .register-title nav { gap: 1.5em; }
 .register {
   --binding: clamp(8px, 1.4vw, 16px);

@@ -150,3 +150,12 @@
   color: #211e36;
   border: 2px solid #803938;
 }
+.trait-chip--link {
+  text-decoration: none;
+  border: 2px solid transparent;
+}
+.trait-chip--link:hover,
+.trait-chip--link:focus-visible {
+  border-color: var(--gold);
+  filter: brightness(1.06);
+}

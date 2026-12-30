@@ -1,0 +1,57 @@
+---
+import type { WikiIconSpec } from "../lib/encyclopedia";
+import { PIXEL_SYMBOL_PATHS } from "../lib/wikiIcons";
+import { inkOnHex, wiki } from "../lib/wikiData";
+
+interface Props {
+  icon: WikiIconSpec;
+  size?: "sm" | "md" | "lg";
+}
+
+const { icon, size = "md" } = Astro.props;
+const px = size === "sm" ? 20 : size === "lg" ? 44 : 28;
+const traitDef = icon.kind === "trait" ? wiki.traits.traits[icon.trait] : undefined;
+const traitBg = traitDef ? `#${traitDef.color}` : "#f4f1ff";
+const traitInk = inkOnHex(traitBg);
+const hasTraitSprite = icon.kind === "trait" && icon.trait !== "plain";
+---
+
+<span class={`wiki-icon wiki-icon--${size}`} aria-hidden="true">
+  {icon.kind === "trait" && (
+    <span class="wiki-icon__trait" style={`background:${traitBg}; color:${traitInk};`}>
+      {hasTraitSprite ? (
+        <span
+          class="wiki-icon__trait-glyph"
+          style={`background-color:${traitInk}; mask-image:url('/assets/made/traits/${icon.trait}.png'); -webkit-mask-image:url('/assets/made/traits/${icon.trait}.png');`}
+        />
+      ) : (
+        <span class="wiki-icon__trait-dot" style={`background:${traitInk};`} />
+      )}
+    </span>
+  )}
+  {icon.kind === "image" && (
+    <img class="wiki-icon__img" src={icon.src} alt="" loading="lazy" />
+  )}
+  {icon.kind === "strip" && (
+    <span
+      class="wiki-icon__strip"
+      style={(() => {
+        const [fw, fh] = icon.frame;
+        const scale = Math.max(1, Math.min(3, Math.floor((px * 0.9) / Math.max(fw, fh)) || 1));
+        const first = icon.first ?? 0;
+        return `width:${fw * scale}px; height:${fh * scale}px; background-image:url('${icon.src}'); background-size:${icon.sheetWidth * scale}px ${icon.sheetHeight * scale}px; background-position:${-(first * fw * scale)}px 0;`;
+      })()}
+    />
+  )}
+  {icon.kind === "symbol" && (
+    <svg
+      class="wiki-icon__svg"
+      viewBox="0 0 16 16"
+      width={px}
+      height={px}
+      fill={icon.color ?? "currentColor"}
+    >
+      <path d={PIXEL_SYMBOL_PATHS[icon.symbol]} />
+    </svg>
+  )}
+</span>

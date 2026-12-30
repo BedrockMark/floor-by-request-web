@@ -2,8 +2,17 @@
 import TowerLayout from "../../layouts/TowerLayout.astro";
 import ItemArt from "../../components/ItemArt.astro";
 import TraitChip from "../../components/TraitChip.astro";
+import WikiIcon from "../../components/WikiIcon.astro";
+import WikiNavbox from "../../components/WikiNavbox.astro";
 import CopyCodeButton from "../../islands/CopyCodeButton";
 import ChimeButton from "../../islands/ChimeButton";
+import {
+  CHANGE_KEY_ARTICLES,
+  SLOT_ARTICLE_SLUGS,
+  getItemMechanics,
+  getItemNumberMeta,
+  traitArticleSlug,
+} from "../../lib/encyclopedia";
 import {
   SLOT_LABELS,
   formatChangeEntry,
@@ -14,6 +23,7 @@ import {
 } from "../../lib/wikiData";
 import type { WikiItem } from "../../lib/types";
 import "../../styles/item.css";
+import "../../styles/encyclopedia.css";
 
 export function getStaticPaths() {
   return wiki.items.map((item, index) => ({
@@ -32,21 +42,68 @@ interface Props {
   nextItem: WikiItem | null;
 }
 
+interface DetailRow {
+  label: string;
+  value: string;
+  href?: string;
+}
+
 const { item, prevItem, nextItem } = Astro.props;
 const slotLabel = SLOT_LABELS[item.slot];
+const slotSlug = SLOT_ARTICLE_SLUGS[item.slot];
 const related = linkedItems(item.id);
+const mechanics = getItemMechanics(item);
 const trait = wiki.traits.traits[item.traits[0]];
-const details = [
-  ...(trait ? [["Base fare", formatMoney(trait.pay)], ["If spoilt", formatMoney(trait.spoilt)]] : []),
-  ...(item.patience !== null ? [["Patience", "×" + item.patience]] : []),
-  ...(item.giveUpCost !== null ? [["Cost if they leave", formatMoney(-item.giveUpCost)]] : []),
-  ...(item.share !== null ? [["Share of arrivals", Math.round(item.share * 100) + "%"]] : []),
+
+const details: DetailRow[] = [
+  ...(trait
+    ? [
+        { label: "Base fare", value: formatMoney(trait.pay), href: "/wiki/fares-and-tips" },
+        { label: "If spoilt", value: formatMoney(trait.spoilt), href: "/wiki/spoilt-and-clashes" },
+      ]
+    : []),
+  ...(item.patience !== null
+    ? [
+        {
+          label: "Patience",
+          value: `×${item.patience} (${(wiki.tuning.riders.patience * item.patience).toFixed(1)} s)`,
+          href: "/wiki/patience",
+        },
+      ]
+    : []),
+  ...(item.giveUpCost !== null
+    ? [
+        {
+          label: "Cost if they leave",
+          value: item.giveUpCost === 0 ? "$0 (free)" : formatMoney(-item.giveUpCost),
+          href: "/wiki/give-up-penalty",
+        },
+      ]
+    : []),
+  ...(item.share !== null
+    ? [
+        {
+          label: "Share of arrivals",
+          value: Math.round(item.share * 100) + "%",
+          href: "/wiki/spawning-and-queues",
+        },
+      ]
+    : []),
   ...Object.entries(item.change).map(([key, value]) => {
     const { label, detail } = formatChangeEntry(key, value);
-    return [label, detail];
+    const slug = CHANGE_KEY_ARTICLES[key];
+    return { label, value: detail, href: slug ? `/wiki/${slug}` : undefined };
   }),
-  ...Object.entries(item.numbers).map(([key, value]) => [key.replaceAll("_", " "), value]),
+  ...Object.entries(item.numbers).map(([key, value]) => {
+    const metaInfo = getItemNumberMeta(item.id, key, value);
+    return {
+      label: metaInfo.label,
+      value: metaInfo.formatted,
+      href: metaInfo.articleSlug ? `/wiki/${metaInfo.articleSlug}` : undefined,
+    };
+  }),
 ];
+
 const ogImage =
   item.media?.kind === "room"
     ? item.media.src
@@ -63,7 +120,7 @@ const ogImage =
 >
   <article class="item">
     <div class="item-top">
-      <a class="text-link" href="/wiki">← Hotel register</a>
+      <a class="text-link" href="/wiki">← Hotel Wiki</a>
       {item.chimeIndex !== null && (
         <ChimeButton client:load chimeIndex={item.chimeIndex} floorName={item.name} />
       )}
@@ -72,7 +129,7 @@ const ogImage =
       <ItemArt item={item} />
       <header class="item-plaque">
         <div>
-          <a href={`/wiki?slot=${item.slot}`}>{slotLabel}</a>
+          <a href={`/wiki/${slotSlug}`}>{slotLabel}</a>
           {item.price !== null && <strong>{formatMoney(item.price)}</strong>}
         </div>
         <h1>{item.name}</h1>
@@ -90,11 +147,32 @@ const ogImage =
             <span>{other.id} →</span>
           </a>
         ))}
-        {item.traits.map((t) => (
-          <TraitChip trait={t} signIcon={item.media?.kind === "portrait" ? item.media.signIcon : null} />
-        ))}
-        {item.easier && <span class="item-note">Easier house rule</span>}
-        {item.calms && <span class="item-note">Calms the car</span>}
+        <div class="item-tags">
+          {item.traits.map((t) => (
+            <TraitChip
+              trait={t}
+              href={`/wiki/${traitArticleSlug(t)}`}
+              signIcon={item.media?.kind === "portrait" ? item.media.signIcon : null}
+            />
+          ))}
+          {item.easier && (
+            <a class="item-note-link" href="/wiki/house-rules">Easier house rule</a>
+          )}
+          {item.calms && (
+            <a class="item-note-link" href="/wiki/spoilt-and-clashes">Calms the car</a>
+          )}
+        </div>
+        {mechanics.length > 0 && (
+          <div class="item-mechanics" aria-label="Mechanics involved">
+            <span class="item-mechanics__label">Mechanics:</span>
+            {mechanics.map((article) => (
+              <a class="item-mech-pill" href={`/wiki/${article.slug}`}>
+                <WikiIcon icon={article.icon} size="sm" />
+                <span>{article.shortTitle}</span>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
       <div class="item-code">
         <div>
@@ -117,7 +195,12 @@ const ogImage =
         <section>
           <h2>By the numbers</h2>
           <dl>
-            {details.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+            {details.map((row) => (
+              <div>
+                <dt>{row.href ? <a class="detail-link" href={row.href}>{row.label}</a> : row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
           </dl>
         </section>
       )}
@@ -131,10 +214,13 @@ const ogImage =
     <nav aria-label="Item navigation" class="item-neighbours">
       {prevItem
         ? <a class="text-link" href={`/item/${prevItem.id}`} rel="prev">← {prevItem.name}</a>
-        : <a class="text-link" href="/wiki">← Hotel register</a>}
+        : <a class="text-link" href="/wiki">← Hotel Wiki</a>}
       {nextItem
         ? <a class="text-link" href={`/item/${nextItem.id}`} rel="next">{nextItem.name} →</a>
         : <a class="text-link" href="/suggest">Suggest an item →</a>}
     </nav>
+    <div class="item-navbox-wrap">
+      <WikiNavbox />
+    </div>
   </article>
 </TowerLayout>

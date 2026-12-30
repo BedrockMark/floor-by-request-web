@@ -5,9 +5,10 @@ interface Props {
   trait: string;
   signIcon?: string | null;
   label?: string;
+  href?: string;
 }
 
-const { trait, signIcon, label } = Astro.props;
+const { trait, signIcon, label, href } = Astro.props;
 const def = wiki.traits.traits[trait];
 const bgHex = def ? `#${def.color}` : "#a9a5c4";
 const ink = inkOnHex(bgHex);
@@ -20,15 +21,30 @@ const resolvedIcon =
       : null;
 ---
 
-<span class="trait-chip" style={`background:${bgHex}; color:${ink};`}>
-  {
-    resolvedIcon && (
-      <span
-        class="trait-chip__icon"
-        aria-hidden="true"
-        style={`background-color:${ink}; mask-image:url('${resolvedIcon}'); -webkit-mask-image:url('${resolvedIcon}');`}
-      />
-    )
-  }
-  <span>{text}</span>
-</span>
+{href ? (
+  <a class="trait-chip trait-chip--link" href={href} style={`background:${bgHex}; color:${ink};`}>
+    {
+      resolvedIcon && (
+        <span
+          class="trait-chip__icon"
+          aria-hidden="true"
+          style={`background-color:${ink}; mask-image:url('${resolvedIcon}'); -webkit-mask-image:url('${resolvedIcon}');`}
+        />
+      )
+    }
+    <span>{text}</span>
+  </a>
+) : (
+  <span class="trait-chip" style={`background:${bgHex}; color:${ink};`}>
+    {
+      resolvedIcon && (
+        <span
+          class="trait-chip__icon"
+          aria-hidden="true"
+          style={`background-color:${ink}; mask-image:url('${resolvedIcon}'); -webkit-mask-image:url('${resolvedIcon}');`}
+        />
+      )
+    }
+    <span>{text}</span>
+  </span>
+)}

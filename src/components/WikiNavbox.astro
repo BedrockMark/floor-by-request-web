@@ -1,0 +1,37 @@
+---
+import { WIKI_CATEGORIES, getArticlesByCategory } from "../lib/encyclopedia";
+
+interface Props {
+  currentSlug?: string;
+}
+
+const { currentSlug } = Astro.props;
+---
+
+<nav class="wiki-navbox" aria-label="Hotel Encyclopedia Directory">
+  <div class="wiki-navbox__head">
+    <strong>Hotel Encyclopedia Index</strong>
+    <a href="/wiki">All categories &amp; register →</a>
+  </div>
+  <div class="wiki-navbox__rows">
+    {WIKI_CATEGORIES.map((cat) => {
+      const articles = getArticlesByCategory(cat.id);
+      return (
+        <div class="wiki-navbox__row" style={`--cat-accent:${cat.accent};`}>
+          <div class="wiki-navbox__cat">{cat.title}</div>
+          <div class="wiki-navbox__links">
+            {articles.map((article) => (
+              <a
+                href={`/wiki/${article.slug}`}
+                aria-current={article.slug === currentSlug ? "page" : undefined}
+                class={article.slug === currentSlug ? "is-current" : undefined}
+              >
+                {article.shortTitle}
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</nav>

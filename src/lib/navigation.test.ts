@@ -31,6 +31,9 @@ describe("Navigation directory & route matching", () => {
     expect(getActiveNavItem("/guide")?.label).toBe("Guide");
 
     expect(getActiveNavItem("/wiki")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/wiki/patience")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/wiki/trait-vip")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/wiki/floors")?.label).toBe("Wiki");
     expect(getActiveNavItem("/item/F06")?.label).toBe("Wiki");
     expect(getActiveNavItem("/item/F06/")?.label).toBe("Wiki");
     expect(getActiveNavItem("/floors")?.label).toBe("Wiki");

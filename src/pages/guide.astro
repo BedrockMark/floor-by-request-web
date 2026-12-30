@@ -2,6 +2,7 @@
 import TowerLayout from "../layouts/TowerLayout.astro";
 import TraitChip from "../components/TraitChip.astro";
 import SectionTabs from "../components/SectionTabs.astro";
+import { traitArticleSlug } from "../lib/encyclopedia";
 import { TRAIT_LABELS, formatMoney, itemsById, wiki } from "../lib/wikiData";
 import "../styles/guide.css";
 
@@ -79,6 +80,14 @@ const shiftGoals: number[] = tuning.run.targets;
               Doors snap open in <strong>{tuning.doors.snap} s</strong> instead of {tuning.doors.open} s.
             </p>
             <a class="brass-action" href="/training">Try it in the Training Shaft →</a>
+            <p class="manual-wiki-links">
+              Wiki deep dives:{" "}
+              <a class="inline-link" href="/wiki/controls">Controls</a> ·{" "}
+              <a class="inline-link" href="/wiki/hud-and-tags">Tags &amp; HUD</a> ·{" "}
+              <a class="inline-link" href="/wiki/coasting">Coasting</a> ·{" "}
+              <a class="inline-link" href="/wiki/perfect-stops">Perfect Stops</a> ·{" "}
+              <a class="inline-link" href="/wiki/handling-and-assists">Handling</a>
+            </p>
           </div>
         </div>
 
@@ -170,7 +179,11 @@ const shiftGoals: number[] = tuning.run.targets;
               <li><strong>Walk-outs:</strong> waiting guests have {tuning.riders.patience} s before leaving for −${tuning.riders.give_up_cost} (Robbers leave free).</li>
             </ul>
             <p>
-              Try combinations live in the <a class="inline-link" href="/clash">Clash lab</a>.
+              Try combinations live in the <a class="inline-link" href="/clash">Clash lab</a>, or read full formulas on{" "}
+              <a class="inline-link" href="/wiki/fares-and-tips">Fares &amp; Tips</a>,{" "}
+              <a class="inline-link" href="/wiki/sweep">Sweep Combo</a>,{" "}
+              <a class="inline-link" href="/wiki/patience">Patience</a>, and{" "}
+              <a class="inline-link" href="/wiki/give-up-penalty">Give-Up Cost</a>.
             </p>
           </div>
         </div>
@@ -188,7 +201,7 @@ const shiftGoals: number[] = tuning.run.targets;
                 <tr>
                   <th class="sticky-col">Shares car with</th>
                   {traitIds.map((t) => (
-                    <th>{TRAIT_LABELS[t] ?? t}</th>
+                    <th><a class="inline-link" href={`/wiki/${traitArticleSlug(t)}`}>{TRAIT_LABELS[t] ?? t}</a></th>
                   ))}
                 </tr>
               </thead>
@@ -199,7 +212,7 @@ const shiftGoals: number[] = tuning.run.targets;
                     <tr>
                       <th class="sticky-col" scope="row">
                         <div class="matrix-row-head">
-                          <TraitChip trait={actor} />
+                          <TraitChip trait={actor} href={`/wiki/${traitArticleSlug(actor)}`} />
                           <small>{formatMoney(def.pay)} / {formatMoney(def.spoilt)}</small>
                         </div>
                       </th>
@@ -244,6 +257,14 @@ const shiftGoals: number[] = tuning.run.targets;
             <li>Safari forgets embedded iframe storage when it quits, and private browsing windows do not keep saves.</li>
             <li>To move a save, open <strong>Settings → Save code: take it with you</strong> in the game to copy your code or download a file, then paste it into <strong>Save code: load one</strong> elsewhere.</li>
           </ul>
+          <p>
+            Full system entries in the Wiki:{" "}
+            <a class="inline-link" href="/wiki/shifts-and-runs">Shifts &amp; Runs</a> ·{" "}
+            <a class="inline-link" href="/wiki/the-office">The Office &amp; Bank</a> ·{" "}
+            <a class="inline-link" href="/wiki/shift-events">Shift Events</a> ·{" "}
+            <a class="inline-link" href="/wiki/limits-and-caps">Caps &amp; Limits</a> ·{" "}
+            <a class="inline-link" href="/wiki/save-codes">Save Codes</a>
+          </p>
         </div>
       </div>
     </SectionTabs>

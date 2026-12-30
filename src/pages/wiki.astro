@@ -1,18 +1,25 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
 import WikiCatalogue from "../islands/WikiCatalogue";
+import { WIKI_ARTICLES, WIKI_CATEGORIES } from "../lib/encyclopedia";
 import { WIKI_SUBVIEWS } from "../lib/navigation";
 import { wiki } from "../lib/wikiData";
 import "../styles/register.css";
+import "../styles/encyclopedia.css";
 ---
 
 <TowerLayout
   interior
-  title={`Hotel Wiki — All ${wiki.meta.totalItems} Items | Floor by Request`}
-  description="Look up a room, find a guest or check a house rule. Take the code beside each entry to the Front Desk."
+  title={`Hotel Wiki — ${WIKI_ARTICLES.length} Guides & ${wiki.meta.totalItems} Items | Floor by Request`}
+  description="Browse every Floor by Request mechanic, lift attribute, scoring formula, rider trait, and hotel item — organized by category with instant search and Front Desk codes."
 >
   <div class="register-title">
-    <h1 class="sign">Hotel register</h1>
+    <div>
+      <h1 class="sign">Hotel Wiki</h1>
+      <p class="register-subtitle">
+        {WIKI_CATEGORIES.length} categories · {WIKI_ARTICLES.length} mechanic &amp; trait guides · {wiki.meta.totalItems} register items
+      </p>
+    </div>
     <nav aria-label="Wiki views">
       {WIKI_SUBVIEWS.map((view) => <a class="text-link" href={view.href}>{view.label}</a>)}
     </nav>

@@ -97,8 +97,78 @@
 }
 .item-related span:first-of-type { text-decoration: underline; text-underline-offset: .22em; }
 .item-related span:last-child { color: var(--gold); font: 26px/1 var(--pixel); }
-.item-note, .item-story .trait-chip { display: inline-flex; margin-top: 14px; border-radius: 0; font-size: 14px; }
-.item-note { color: var(--gold); }
+.item-note, .item-story .trait-chip { display: inline-flex; border-radius: 0; font-size: 14px; }
+.item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+.trait-chip--link {
+  text-decoration: none;
+  border: 2px solid transparent;
+}
+.trait-chip--link:hover,
+.trait-chip--link:focus-visible {
+  border-color: var(--gold);
+  filter: brightness(1.06);
+}
+.item-note,
+.item-note-link {
+  color: var(--gold);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.item-note-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.item-mechanics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #3c3657;
+}
+.item-mechanics__label {
+  font-size: 13.5px;
+  color: #c5bdd6;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.item-mech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 3px 9px 3px 5px;
+  background: #2c2745;
+  border: 1px solid #524b72;
+  color: var(--cream);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.item-mech-pill:hover,
+.item-mech-pill:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.item-notes .detail-link {
+  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #ffcf6580;
+}
+.item-notes .detail-link:hover {
+  color: var(--gold);
+}
+.item-navbox-wrap {
+  margin-top: 18px;
+}
 .item-code { display: grid; gap: 16px; }
 .item-code > div > span { color: var(--gold); font: 48px/.9 var(--pixel); user-select: all; }
 .item-code .copy-control { color: var(--cream); }
