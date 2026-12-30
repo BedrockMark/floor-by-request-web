@@ -1,28 +1,31 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import FrontDeskKeypad from "../islands/FrontDeskKeypad";
+import { itemsById, wiki } from "../lib/wikiData";
+import "../styles/front-desk.css";
+
+const lobby = itemsById.F01?.media;
 ---
 
 <TowerLayout
-  title="Front Desk Lookup Keypad | Floor by Request"
-  description="Enter any Front Desk summon code (F01–F33 or player suggestion numbers) to view its brass plaque, gameplay rule, and synergy links."
-  roofLabel="FRONT DESK"
+  interior
+  title="Front Desk | Floor by Request"
+  description="Preview a hotel item and copy its code. Enter the code at the Front Desk in the game."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">HOTEL WIKI · SUMMON ANY ITEM FROM SHIFT 1</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Front Desk Lookup</h1>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
-        <BrassSignPlate label="Front Desk" />
-      </div>
+  <section class="desk">
+    <div class="desk-heading">
+      <h1 class="sign">Front Desk</h1>
+      <a href="/wiki" class="text-link">Hotel register</a>
     </div>
-    <p class="body-copy" style="margin: 0 0 18px;">
-      Tap the keypad or type directly on your keyboard (<code>0–9</code>, <code>F</code>, <code>Backspace</code>) to look up any founding or community item code.
-    </p>
+    {lobby?.kind === "room" && (
+      <img class="desk-lobby" src={lobby.src} alt="" width={lobby.width} height={lobby.height} />
+    )}
     <FrontDeskKeypad client:load />
+    <noscript>
+      <div class="desk-directory">
+        <p>On the game's title screen, choose Front Desk and enter the code beside an item.</p>
+        {wiki.items.map(({ id, name }) => <a class="text-link" href={"/item/" + id}>{id} · {name}</a>)}
+      </div>
+    </noscript>
   </section>
 </TowerLayout>

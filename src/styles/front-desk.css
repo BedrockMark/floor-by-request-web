@@ -1,0 +1,160 @@
+.desk { width: min(100%, 900px); margin: auto; }
+.desk-heading, .ticket-head, .ticket-tear, .keypad-display, .desk-examples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desk-heading { margin-bottom: 20px; }
+.desk-lobby { width: 100%; height: auto; box-shadow: 0 -4px #a3898e, 0 -7px var(--night); }
+.counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(254px, 38%);
+  grid-template-areas: "ticket keys" "note examples";
+  align-items: start;
+  gap: 16px 5%;
+  padding: clamp(24px, 3.5vw, 44px) 5% 18px;
+  background: repeating-linear-gradient(90deg, #603841 0 3px, #925249 3px 6px, #774044 6px 94px, #65353a 94px 96px);
+  border-top: 12px solid #a45c43;
+  box-shadow: 0 -4px #e39759, 0 -7px #482837, inset 0 5px #4e2b37, 0 4px #b96749, 0 8px #40273a;
+}
+.counter button { color: inherit; border: none; background: transparent; padding: 0; min-height: 44px; }
+.ticket-slot {
+  grid-area: ticket;
+  background: #472a37;
+  border-top: 8px solid #211b31;
+  box-shadow: 0 -4px #bd7357, 0 3px #a35e49;
+  padding: 0 clamp(8px, 1.6vw, 20px) 16px;
+}
+.ticket {
+  color: #322039;
+  background: #fff0c7;
+  position: relative;
+  padding: 18px clamp(14px, 2vw, 26px);
+  box-shadow: inset 0 6px #e4bb8f;
+  animation: print-ticket .22s steps(6);
+}
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #fff0c7 0 8px, transparent 8px 12px);
+}
+@keyframes print-ticket {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0 0 -8px); }
+}
+@media (prefers-reduced-motion: reduce) { .ticket { animation: none; } }
+.ticket-head { margin-bottom: 10px; }
+.ticket-head a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .15em;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.15;
+  font-weight: 700;
+}
+.ticket-head strong { font: 42px/.95 var(--pixel); color: #8b3628; user-select: all; }
+.ticket-tear {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 2px dashed #be896b;
+  flex-wrap: wrap;
+}
+.ticket-tear p { flex: 1 0 160px; }
+.ticket .copy-control { align-items: flex-start; }
+.ticket .copy-control button {
+  color: var(--cream);
+  font-weight: 700;
+  background: #803938;
+  padding: 0 12px;
+  box-shadow: 0 3px #492539;
+}
+.ticket :focus-visible { outline-color: #702d2e; }
+.desk-prompt { padding: 22px 8px 0; }
+.desk-prompt h2 { font: 36px/1 var(--pixel); margin-bottom: 6px; }
+.desk-prompt button, .desk-note button {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  color: #ffdc86;
+  font-weight: 600;
+}
+.keypad {
+  grid-area: keys;
+  padding: 14px;
+  margin-top: -4px;
+  background: #37324b;
+  box-shadow: inset 0 4px #756680, 0 5px #231f37, 0 0 0 3px #291e32;
+}
+.keypad-display { color: var(--gold); background: #17172f; padding: 4px 10px; gap: 6px; }
+.keypad-display input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  height: 46px;
+  text-align: center;
+  background: transparent;
+  color: #ffdf94;
+  border: 0;
+  padding: 0;
+  font: 38px/1 var(--pixel);
+}
+.keypad-display button { text-decoration: underline; text-underline-offset: .2em; }
+.desk-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; padding: 12px 0 5px; }
+.desk-keys button {
+  min-height: 48px;
+  box-shadow: inset 0 3px #fff4c8, 0 4px #a25c40, 0 6px #221c35;
+  font: 32px/1 var(--pixel);
+  background: #ffd278;
+  color: #352136;
+}
+.desk-keys button:last-child { font: 22px/1 var(--font-sans); }
+.desk-keys button:is(:hover, :focus-visible) { background: #fff2b2; }
+.desk-keys button:active { transform: translateY(3px); box-shadow: 0 2px #27162d; }
+.desk-examples { grid-area: examples; gap: 0; font-size: 16px; }
+.desk-examples button { min-width: 44px; }
+.desk-examples button:is(:hover, [aria-pressed="true"]) {
+  color: #ffe798;
+  text-decoration: underline 2px;
+  text-underline-offset: .25em;
+}
+.desk-note { grid-area: note; font-size: 16px; }
+.desk-directory { padding: 20px; background: var(--night); display: grid; }
+@media (max-width: 700px) {
+  .desk { max-width: 460px; }
+  .desk-heading { margin-bottom: 14px; }
+  .counter {
+    padding: 18px clamp(12px, 4.6vw, 24px) 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "ticket" "keys" "examples" "note";
+    gap: 12px;
+  }
+  .ticket-slot { margin-bottom: 4px; }
+  .ticket { padding: 10px 12px; line-height: 1.35; }
+  .ticket-head { margin-bottom: 4px; }
+  .ticket-tear { padding-top: 8px; margin-top: 8px; gap: 8px; }
+  .desk-prompt { padding: 10px 6px 0; }
+  .keypad { padding: 10px; }
+  .keypad-display { padding-block: 0; }
+  .desk-keys { padding-top: 8px; gap: 8px; }
+  .desk-keys button { min-height: 44px; }
+  .desk-note { text-align: center; }
+}
+@media (max-width: 365px) {
+  .desk-heading .sign { font-size: 36px; }
+  .keypad-display input { font-size: 30px; }
+  .desk-examples { font-size: 15px; }
+  .desk-keys { gap: 8px 6px; }
+}
+@media (max-height: 450px) and (min-width: 701px) {
+  .desk-heading { margin-bottom: 4px; }
+  .desk-heading .sign { font-size: 36px; }
+  .desk-lobby { display: none; }
+  .counter { padding-block: 12px; }
+  .keypad { padding: 8px; }
+  .keypad-display { padding-block: 0; }
+  .desk-keys { gap: 7px; padding-top: 6px; }
+  .desk-keys button { min-height: 40px; }
+}
