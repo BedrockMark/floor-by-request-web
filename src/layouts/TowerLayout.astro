@@ -3,6 +3,7 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/tower.css";
 import CallPanel from "../islands/CallPanel";
+import FloorPager from "../components/FloorPager.astro";
 import FooterCredits from "../components/FooterCredits.astro";
 import { wiki } from "../lib/wikiData";
 
@@ -10,16 +11,16 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
-  isHome?: boolean;
   roofLabel?: string;
+  showPager?: boolean;
 }
 
 const {
   title,
   description = "Drive the only lift in a hotel where every floor is somebody's idea. Interactive 30-second training shaft, living item wiki, clash lab, and Front Desk lookup.",
   ogImage = "/og-cover.png",
-  isHome = false,
   roofLabel = `TOWER v${wiki.meta.latestVersion}`,
+  showPager = true,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -56,7 +57,9 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
       </div>
 
       <div class="elevation-wrap">
-        <CallPanel client:load currentPath={currentPath} isHome={isHome} />
+        <div class="call-panel-rail">
+          <CallPanel client:load currentPath={currentPath} />
+        </div>
 
         <div class="shaft-divider" aria-hidden="true">
           <div class="shaft-divider__house"></div>
@@ -74,6 +77,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
 
           <main class="tower-body">
             <slot />
+            {showPager && <FloorPager currentPath={currentPath} />}
           </main>
         </div>
       </div>

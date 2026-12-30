@@ -4,6 +4,7 @@ import BrassSignPlate from "../components/BrassSignPlate.astro";
 import PixelFrame from "../components/PixelFrame.astro";
 import TraitChip from "../components/TraitChip.astro";
 import ShiftLoopStrip from "../components/ShiftLoopStrip.astro";
+import SectionTabs from "../components/SectionTabs.astro";
 import { TRAIT_LABELS, formatMoney, wiki } from "../lib/wikiData";
 
 const { tuning, traits } = wiki;
@@ -12,6 +13,12 @@ const presets: Array<{ id: "heavy" | "standard" | "nimble"; name: string; note: 
   { id: "heavy", name: "Heavy", note: "Longer glide, weightier momentum — let go early." },
   { id: "standard", name: "Standard", note: "Default hotel cab balance." },
   { id: "nimble", name: "Nimble", note: "Crisper acceleration and shorter coast distance." },
+];
+
+const GUIDE_SECTIONS = [
+  { id: "controls", label: "Controls & Physics" },
+  { id: "scoring", label: "Scoring & Trait Matrix" },
+  { id: "saves", label: "5-Shift Run & Saves" },
 ];
 
 function getPresetValue(presetId: "heavy" | "standard" | "nimble", key: "accel" | "coast" | "brake"): number {
@@ -40,173 +47,173 @@ function spoilsCell(actor: string, victim: string): "SPOILS" | "FRIEND" | "OK" {
       <BrassSignPlate label="GUIDE" />
     </div>
 
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px;">
-      <PixelFrame title="DESKTOP CONTROLS">
-        <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
-          <li><strong>Drive Up / Down:</strong> Hold <code>↑ / ↓</code> or <code>W / S</code>. Release early — the car coasts to a stop.</li>
-          <li><strong>Refuse riders:</strong> Drive off before the queue finishes boarding (no penalty for leaving Robbers behind!).</li>
-          <li><strong>Pause / Tower Inspect:</strong> Press <code>Esc</code> or <code>P</code>.</li>
-        </ul>
-      </PixelFrame>
-      <PixelFrame title="MOBILE / TOUCH CONTROLS">
-        <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
-          <li><strong>Play in landscape</strong> for full tower cutaway + Call Panel visibility.</li>
-          <li><strong>Hold upper half</strong> of the screen to drive Up; <strong>hold lower half</strong> to drive Down.</li>
-          <li><strong>Release early</strong> to glide onto the brass floor band. Try the <a href="/#shaft" style="text-decoration:underline;">Training Shaft</a> first!</li>
-        </ul>
-      </PixelFrame>
-    </div>
+    <SectionTabs groupId="guide" sections={GUIDE_SECTIONS} defaultSection="controls">
+      {/* SECTION 1 — CONTROLS & LIFT PHYSICS */}
+      <div data-tab-panel="controls" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+          <PixelFrame title="DESKTOP CONTROLS">
+            <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+              <li><strong>Drive Up / Down:</strong> Hold <code>↑ / ↓</code> or <code>W / S</code>. Release early — the car coasts to a stop.</li>
+              <li><strong>Refuse riders:</strong> Drive off before the queue finishes boarding (no penalty for leaving Robbers behind!).</li>
+              <li><strong>Pause / Tower Inspect:</strong> Press <code>Esc</code> or <code>P</code>.</li>
+            </ul>
+          </PixelFrame>
+          <PixelFrame title="MOBILE / TOUCH CONTROLS">
+            <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+              <li><strong>Play in landscape</strong> for full tower cutaway + Call Panel visibility.</li>
+              <li><strong>Hold upper half</strong> of the screen to drive Up; <strong>hold lower half</strong> to drive Down.</li>
+              <li><strong>Release early</strong> to glide onto the brass floor band. Try the <a href="/training" style="text-decoration:underline;">Training Shaft</a> first!</li>
+            </ul>
+          </PixelFrame>
+        </div>
 
-    <PixelFrame title="LIFT PHYSICS & HANDLING PRESETS">
-      <p class="body-copy" style="margin: 0 0 12px;">
-        Top speed is <strong>{tuning.lift.speed} floors/s</strong> ({tuning.floor_px} px per floor). Stopping within{" "}
-        <strong style="color:var(--good);">±{tuning.stop.perfect_px} px</strong> of a floor line triggers a{" "}
-        <strong style="color:var(--good);">PERFECT</strong> stop: instant{" "}
-        <strong>{tuning.doors.snap} s</strong> door snap (vs <strong>{tuning.doors.open} s</strong> slow open after a miss) and{" "}
-        <strong style="color:var(--good);">+${tuning.pay.perfect}</strong> once you serve a rider.
-        Turning on <strong>Help with stopping</strong> in Settings adds a <strong>+{tuning.stop.catch_switch_px} px</strong>{" "}
-        catch window; <strong>Stop Marker</strong> draws the live coast-stop line.
-      </p>
-      <div class="px-table-wrap">
-        <table class="px-table">
-          <thead>
-            <tr>
-              <th>PRESET</th>
-              <th>ACCEL (fl/s²)</th>
-              <th>COAST DRAG (fl/s²)</th>
-              <th>REVERSE BRAKE</th>
-              <th>GLIDE FROM FULL SPEED</th>
-              <th>FEEL</th>
-            </tr>
-          </thead>
-          <tbody>
-            {presets.map((p) => {
-              const accel = getPresetValue(p.id, "accel");
-              const coast = getPresetValue(p.id, "coast");
-              const brake = getPresetValue(p.id, "brake");
-              const glideFloors = ((tuning.lift.speed * tuning.lift.speed) / (2 * coast)).toFixed(2);
-              return (
+        <PixelFrame title="LIFT PHYSICS & HANDLING PRESETS">
+          <p class="body-copy" style="margin: 0 0 12px;">
+            Top speed is <strong>{tuning.lift.speed} floors/s</strong> ({tuning.floor_px} px per floor). Stopping within{" "}
+            <strong style="color:var(--good);">±{tuning.stop.perfect_px} px</strong> of a floor line triggers a{" "}
+            <strong style="color:var(--good);">PERFECT</strong> stop: instant{" "}
+            <strong>{tuning.doors.snap} s</strong> door snap (vs <strong>{tuning.doors.open} s</strong> slow open after a miss) and{" "}
+            <strong style="color:var(--good);">+${tuning.pay.perfect}</strong> once you serve a rider.
+            Turning on <strong>Help with stopping</strong> in Settings adds a <strong>+{tuning.stop.catch_switch_px} px</strong>{" "}
+            catch window; <strong>Stop Marker</strong> draws the live coast-stop line.
+          </p>
+          <div class="px-table-wrap">
+            <table class="px-table">
+              <thead>
                 <tr>
-                  <td class="px-font" style="font-size:20px; color:var(--paper);">{p.name}</td>
-                  <td>{accel}</td>
-                  <td>{coast}</td>
-                  <td>{brake}</td>
-                  <td style="color:var(--brass);">{glideFloors} floors</td>
-                  <td class="body-dim">{p.note}</td>
+                  <th>PRESET</th>
+                  <th>ACCEL (fl/s²)</th>
+                  <th>COAST DRAG (fl/s²)</th>
+                  <th>REVERSE BRAKE</th>
+                  <th>GLIDE FROM FULL SPEED</th>
+                  <th>FEEL</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {presets.map((p) => {
+                  const accel = getPresetValue(p.id, "accel");
+                  const coast = getPresetValue(p.id, "coast");
+                  const brake = getPresetValue(p.id, "brake");
+                  const glideFloors = ((tuning.lift.speed * tuning.lift.speed) / (2 * coast)).toFixed(2);
+                  return (
+                    <tr>
+                      <td class="px-font" style="font-size:20px; color:var(--paper);">{p.name}</td>
+                      <td>{accel}</td>
+                      <td>{coast}</td>
+                      <td>{brake}</td>
+                      <td style="color:var(--brass);">{glideFloors} floors</td>
+                      <td class="body-dim">{p.note}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </PixelFrame>
       </div>
-    </PixelFrame>
-  </section>
 
-  <section class="tower-floor tower-floor--alt">
-    <div class="tower-floor__head">
-      <h2 class="px-headline px-headline--md">SCORING, SWEEP COMBOS &amp; ECONOMY</h2>
-      <BrassSignPlate label="TIPS" />
-    </div>
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px;">
-      <PixelFrame title="PERFECT STOP">
-        <p class="body-copy" style="margin:0;">
-          Land within <strong>±{tuning.stop.perfect_px} px</strong> ->{" "}
-          <strong style="color:var(--good);">+${tuning.pay.perfect}</strong> bonus + fast{" "}
-          <strong>{tuning.doors.snap} s</strong> door snap. Nudging a missed stop back to level does not earn a second chance.
-        </p>
-      </PixelFrame>
-      <PixelFrame title="SWEEP COMBO">
-        <p class="body-copy" style="margin:0;">
-          Every delivery in the same direction adds <strong>+0, +1, +2, +3, +4, up to +${tuning.pay.sweep_max}</strong> per rider!
-          Reversing direction resets Sweep to 0.
-        </p>
-      </PixelFrame>
-      <PixelFrame title="PATIENCE & GIVE-UPS">
-        <p class="body-copy" style="margin:0;">
-          Waiting riders start with <strong>{tuning.riders.patience} s</strong> patience (flashing bar on their tag).
-          If someone walks out, you lose <strong style="color:var(--bad);">-${tuning.riders.give_up_cost}</strong> (except Robbers: $0!).
-        </p>
-      </PixelFrame>
-      <PixelFrame title="SPEED DECAY">
-        <p class="body-copy" style="margin:0;">
-          Plain riders add up to <strong>+$3</strong> speed bonus that melts over{" "}
-          <strong>{tuning.pay.speed_span} s</strong> from their call. Rush Couriers pay <strong>$18</strong> within <strong>14 s</strong>, then $0.
-        </p>
-      </PixelFrame>
-    </div>
+      {/* SECTION 2 — SCORING & TRAIT INTERACTION MATRIX */}
+      <div data-tab-panel="scoring" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <PixelFrame title="PERFECT STOP">
+            <p class="body-copy" style="margin:0;">
+              Land within <strong>±{tuning.stop.perfect_px} px</strong> ->{" "}
+              <strong style="color:var(--good);">+${tuning.pay.perfect}</strong> bonus + fast{" "}
+              <strong>{tuning.doors.snap} s</strong> door snap. Nudging a missed stop back to level does not earn a second chance.
+            </p>
+          </PixelFrame>
+          <PixelFrame title="SWEEP COMBO">
+            <p class="body-copy" style="margin:0;">
+              Every delivery in the same direction adds <strong>+0, +1, +2, +3, +4, up to +${tuning.pay.sweep_max}</strong> per rider!
+              Reversing direction resets Sweep to 0.
+            </p>
+          </PixelFrame>
+          <PixelFrame title="PATIENCE & GIVE-UPS">
+            <p class="body-copy" style="margin:0;">
+              Waiting riders start with <strong>{tuning.riders.patience} s</strong> patience (flashing bar on their tag).
+              If someone walks out, you lose <strong style="color:var(--bad);">-${tuning.riders.give_up_cost}</strong> (except Robbers: $0!).
+            </p>
+          </PixelFrame>
+          <PixelFrame title="SPEED DECAY">
+            <p class="body-copy" style="margin:0;">
+              Plain riders add up to <strong>+$3</strong> speed bonus that melts over{" "}
+              <strong>{tuning.pay.speed_span} s</strong> from their call. Rush Couriers pay <strong>$18</strong> within <strong>14 s</strong>, then $0.
+            </p>
+          </PixelFrame>
+        </div>
 
-    <PixelFrame title="7×7 TRAIT INTERACTION MATRIX (ROW RIDER SHARES CAR WITH COLUMN RIDER)">
-      <p class="body-dim" style="margin:0 0 10px; font-size:12px;">
-        Read left-to-right: does the <strong>row rider</strong> spoil or boost the <strong>column rider</strong>?
-        Holding <a href="/item/F21" style="text-decoration:underline;">F21 Cat Basket</a> cancels every red clash!
-      </p>
-      <div class="px-table-wrap">
-        <table class="px-table">
-          <thead>
-            <tr>
-              <th>CO-RIDER \ AFFECTS</th>
-              {traitIds.map((t) => (
-                <th>{TRAIT_LABELS[t] ?? t}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {traitIds.map((actor) => {
-              const def = traits.traits[actor];
-              return (
+        <PixelFrame title="7×7 TRAIT INTERACTION MATRIX (ROW RIDER SHARES CAR WITH COLUMN RIDER)">
+          <p class="body-dim" style="margin:0 0 10px; font-size:12px;">
+            Read left-to-right: does the <strong>row rider</strong> spoil or boost the <strong>column rider</strong>?
+            Holding <a href="/item/F21" style="text-decoration:underline;">F21 Cat Basket</a> cancels every red clash, or test live in the{" "}
+            <a href="/clash" style="text-decoration:underline;">Clash Lab</a>!
+          </p>
+          <div class="px-table-wrap">
+            <table class="px-table">
+              <thead>
                 <tr>
-                  <td>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                      <TraitChip trait={actor} />
-                      <span class="body-dim" style="font-size:11px;">
-                        {formatMoney(def.pay)} / {formatMoney(def.spoilt)}
-                      </span>
-                    </div>
-                  </td>
-                  {traitIds.map((victim) => {
-                    const cell = spoilsCell(actor, victim);
-                    return (
-                      <td
-                        style={
-                          cell === "SPOILS"
-                            ? "background: rgba(235, 80, 70, 0.22); color: var(--bad); font-weight: 700;"
-                            : cell === "FRIEND"
-                              ? "background: rgba(123, 224, 138, 0.2); color: var(--good); font-weight: 700;"
-                              : "color: var(--dim);"
-                        }
-                      >
-                        {cell === "SPOILS" ? "SPOILS!" : cell === "FRIEND" ? "+$5 FRIEND" : "—"}
+                  <th>CO-RIDER \ AFFECTS</th>
+                  {traitIds.map((t) => (
+                    <th>{TRAIT_LABELS[t] ?? t}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {traitIds.map((actor) => {
+                  const def = traits.traits[actor];
+                  return (
+                    <tr>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <TraitChip trait={actor} />
+                          <span class="body-dim" style="font-size:11px;">
+                            {formatMoney(def.pay)} / {formatMoney(def.spoilt)}
+                          </span>
+                        </div>
                       </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      {traitIds.map((victim) => {
+                        const cell = spoilsCell(actor, victim);
+                        return (
+                          <td
+                            style={
+                              cell === "SPOILS"
+                                ? "background: rgba(235, 80, 70, 0.22); color: var(--bad); font-weight: 700;"
+                                : cell === "FRIEND"
+                                  ? "background: rgba(123, 224, 138, 0.2); color: var(--good); font-weight: 700;"
+                                  : "color: var(--dim);"
+                            }
+                          >
+                            {cell === "SPOILS" ? "SPOILS!" : cell === "FRIEND" ? "+$5 FRIEND" : "—"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </PixelFrame>
       </div>
-    </PixelFrame>
 
-    <ShiftLoopStrip />
-  </section>
+      {/* SECTION 3 — 5-SHIFT RUN & SAVE CODES */}
+      <div data-tab-panel="saves" style="display:flex; flex-direction:column; gap:16px;">
+        <ShiftLoopStrip />
 
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <h2 class="px-headline px-headline--md">SAVE CODES &amp; BROWSER NOTES</h2>
-      <BrassSignPlate label="SAVES" />
-    </div>
-    <PixelFrame title="KEEPING YOUR PROGRESS ACROSS BROWSERS">
-      <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
-        <li>
-          Your best run, unlocked settings, and Front Desk picks stay strictly in your own browser storage (zero accounts or servers).
-        </li>
-        <li>
-          <strong style="color:var(--warn);">Safari &amp; Private Windows caveat:</strong> Safari forgets embedded iframe storage when it quits, and private browsing windows never keep saves.
-        </li>
-        <li>
-          <strong>Take your save with you:</strong> Open <strong>Settings -> Save code: take it with you</strong> inside the game to copy your portable save string (or download a save file), then paste it into <strong>Save code: load one</strong> on another browser or device.
-        </li>
-      </ul>
-    </PixelFrame>
+        <PixelFrame title="SAVE CODES & BROWSER NOTES">
+          <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+            <li>
+              Your best run, unlocked settings, and Front Desk picks stay strictly in your own browser storage (zero accounts or servers).
+            </li>
+            <li>
+              <strong style="color:var(--warn);">Safari &amp; Private Windows caveat:</strong> Safari forgets embedded iframe storage when it quits, and private browsing windows never keep saves.
+            </li>
+            <li>
+              <strong>Take your save with you:</strong> Open <strong>Settings -> Save code: take it with you</strong> inside the game to copy your portable save string (or download a save file), then paste it into <strong>Save code: load one</strong> on another browser or device.
+            </li>
+          </ul>
+        </PixelFrame>
+      </div>
+    </SectionTabs>
   </section>
 </TowerLayout>

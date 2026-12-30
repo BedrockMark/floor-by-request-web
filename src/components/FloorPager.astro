@@ -1,0 +1,53 @@
+---
+import { getAdjacentNavItems } from "../lib/navigation";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const { current, index, total, prev, next } = getAdjacentNavItems(currentPath);
+---
+
+<nav class="floor-pager" aria-label="Hotel floor pagination">
+  <div class="floor-pager__slot">
+    {
+      prev ? (
+        <a class="px-btn px-btn--sm floor-pager__link" href={prev.href}>
+          <span class="floor-pager__dir">← PREV</span>
+          <span class="floor-pager__code">{prev.code}</span>
+          <span>{prev.label}</span>
+        </a>
+      ) : (
+        <span class="px-label floor-pager__edge">FLOOR 1 · START OF TOUR</span>
+      )
+    }
+  </div>
+
+  <div class="floor-pager__meta">
+    {current && index >= 0 ? (
+      <span class="px-label">
+        PAGE <strong style="color: var(--brass);">{index + 1} / {total}</strong> · {current.label.toUpperCase()}
+      </span>
+    ) : (
+      <a class="px-btn px-btn--sm" href="/">HOTEL DIRECTORY</a>
+    )}
+  </div>
+
+  <div class="floor-pager__slot floor-pager__slot--right">
+    {
+      next ? (
+        <a class="px-btn px-btn--sm px-btn--brass floor-pager__link" href={next.href}>
+          <span>{next.label}</span>
+          <span class="floor-pager__code floor-pager__code--brass">{next.code}</span>
+          <span class="floor-pager__dir">NEXT →</span>
+        </a>
+      ) : (
+        <a class="px-btn px-btn--sm floor-pager__link" href="/">
+          <span>BACK TO LOBBY</span>
+          <span class="floor-pager__dir">↑</span>
+        </a>
+      )
+    }
+  </div>
+</nav>

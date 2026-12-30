@@ -1,0 +1,22 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import OfficeShowcase from "../islands/OfficeShowcase";
+---
+
+<TowerLayout
+  title="The Office & Hotel Jukebox | Floor by Request"
+  description="Browse lift parts, luggage, shift events, house rules, looks, fixes, and stream procedural hotel tunes from the Jukebox."
+  roofLabel="THE OFFICE"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">FLOOR 6 · UPGRADES, SHIFT TWISTS, HOUSE RULES &amp; TUNES</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">THE OFFICE</h1>
+      </div>
+      <BrassSignPlate number="6" label="The Office" />
+    </div>
+    <OfficeShowcase client:load />
+  </section>
+</TowerLayout>

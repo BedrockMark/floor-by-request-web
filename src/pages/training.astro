@@ -1,0 +1,24 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import ShiftLoopStrip from "../components/ShiftLoopStrip.astro";
+import TrainingShaft from "../islands/TrainingShaft";
+---
+
+<TowerLayout
+  title="Training Shaft — 30-Second Lift Onboarding | Floor by Request"
+  description="Practice exact Floor by Request lift coasting physics, +/-3 px perfect stops, rider tag reading, and handling presets right in your browser."
+  roofLabel="TRAINING SHAFT"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">FLOOR 2 · 30-SECOND INTERACTIVE ONBOARDING</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">TRAINING SHAFT</h1>
+      </div>
+      <BrassSignPlate number="2" label="Training Shaft" />
+    </div>
+    <TrainingShaft client:load />
+    <ShiftLoopStrip />
+  </section>
+</TowerLayout>

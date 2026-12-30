@@ -53,6 +53,11 @@ jobs:
           # Verify required static routes and root assets were generated.
           required_files=(
             "dist/index.html"
+            "dist/training/index.html"
+            "dist/clash/index.html"
+            "dist/front-desk/index.html"
+            "dist/floors/index.html"
+            "dist/office/index.html"
             "dist/wiki/index.html"
             "dist/item/F06/index.html"
             "dist/guide/index.html"

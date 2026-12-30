@@ -1,0 +1,25 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import FrontDeskKeypad from "../islands/FrontDeskKeypad";
+---
+
+<TowerLayout
+  title="Front Desk Lookup Keypad | Floor by Request"
+  description="Enter any Front Desk summon code (F01–F33 or player suggestion numbers) to view its brass plaque, gameplay rule, and synergy links."
+  roofLabel="FRONT DESK"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">FLOOR 4 · SUMMON ANY ITEM FROM SHIFT 1</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">FRONT DESK LOOKUP</h1>
+      </div>
+      <BrassSignPlate number="4" label="Front Desk" />
+    </div>
+    <p class="body-copy" style="margin: 0 0 16px;">
+      Tap the pixel keypad or type directly on your keyboard (<code>0–9</code>, <code>F</code>, <code>Backspace</code>) to look up any founding or community item code.
+    </p>
+    <FrontDeskKeypad client:load />
+  </section>
+</TowerLayout>

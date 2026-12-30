@@ -8,6 +8,7 @@ import BrassSignPlate from "../components/BrassSignPlate.astro";
   title="Floor Not Found (404) — Floor by Request"
   description="The elevator stopped between floors. Return to the Lobby or search the hotel catalogue."
   roofLabel="OUT OF SERVICE"
+  showPager={false}
 >
   <section class="tower-floor" style="min-height: 55vh; display:flex; flex-direction:column; justify-content:center; gap:18px;">
     <div class="tower-floor__head">
@@ -27,7 +28,7 @@ import BrassSignPlate from "../components/BrassSignPlate.astro";
 
     <div style="display:flex; flex-wrap:wrap; gap:10px;">
       <a class="px-btn px-btn--brass" href="/">RETURN TO LOBBY</a>
-      <a class="px-btn" href="/#desk">FRONT DESK LOOKUP</a>
+      <a class="px-btn" href="/front-desk">FRONT DESK LOOKUP</a>
       <a class="px-btn" href="/wiki">BROWSE ALL ITEMS</a>
     </div>
   </section>

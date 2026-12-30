@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
 import { publishInspect } from "../lib/inspectBus";
+import { paginateItems } from "../lib/pagination";
 import type { ItemSlot, WikiItem } from "../lib/types";
 import { SLOT_LABELS, SLOT_ORDER, TRAIT_LABELS, formatCredit, inkOnHex, wiki } from "../lib/wikiData";
+import PaginationBar from "./PaginationBar";
 import SpriteStrip from "./SpriteStrip";
 
 type SortMode = "order" | "price-asc" | "price-desc" | "name";
 
 const ALL_TRAITS = Object.keys(wiki.traits.traits);
 const ALL_VERSIONS = Array.from(new Set(wiki.items.map((i) => i.version)));
+const PAGE_SIZE = 8;
 
 export default function WikiCatalogue() {
   const [query, setQuery] = useState("");
@@ -16,14 +19,21 @@ export default function WikiCatalogue() {
   const [trait, setTrait] = useState<string>("all");
   const [version, setVersion] = useState<string>("all");
   const [sort, setSort] = useState<SortMode>("order");
+  const [page, setPage] = useState<number>(1);
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const [hydrated, setHydrated] = useState<boolean>(false);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync initial filters from URL query params (?slot=floor&trait=vip&q=jail)
+  // Sync initial filters and page state from URL query params (?slot=floor&trait=vip&q=jail&page=2)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const pSlot = params.get("slot");
     const pTrait = params.get("trait");
     const pQ = params.get("q");
     const pVer = params.get("version");
+    const pPage = Number.parseInt(params.get("page") ?? "", 10);
+    const pView = params.get("view");
+
     if (pSlot && (pSlot === "all" || SLOT_ORDER.includes(pSlot as ItemSlot))) {
       setSlot(pSlot as "all" | ItemSlot);
     }
@@ -34,19 +44,13 @@ export default function WikiCatalogue() {
     if (pVer && (pVer === "all" || ALL_VERSIONS.includes(pVer))) {
       setVersion(pVer);
     }
+    if (pView === "all") {
+      setShowAll(true);
+    } else if (Number.isFinite(pPage) && pPage > 1) {
+      setPage(pPage);
+    }
+    setHydrated(true);
   }, []);
-
-  // Push current filter state back to URL cleanly without adding noisy history entries
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (slot !== "all") params.set("slot", slot);
-    if (trait !== "all") params.set("trait", trait);
-    if (version !== "all") params.set("version", version);
-    if (query.trim()) params.set("q", query.trim());
-    const qs = params.toString();
-    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-    window.history.replaceState(null, "", nextUrl);
-  }, [slot, trait, version, query]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -84,6 +88,29 @@ export default function WikiCatalogue() {
     return list;
   }, [query, slot, trait, version, sort]);
 
+  const slice = useMemo(
+    () => paginateItems(filtered, page, PAGE_SIZE, showAll),
+    [filtered, page, showAll],
+  );
+
+  // Push active filters & page state back to URL cleanly
+  useEffect(() => {
+    if (!hydrated) return;
+    const params = new URLSearchParams();
+    if (slot !== "all") params.set("slot", slot);
+    if (trait !== "all") params.set("trait", trait);
+    if (version !== "all") params.set("version", version);
+    if (query.trim()) params.set("q", query.trim());
+    if (showAll) {
+      params.set("view", "all");
+    } else if (slice.page > 1) {
+      params.set("page", String(slice.page));
+    }
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [hydrated, slot, trait, version, query, showAll, slice.page]);
+
   const inspectItem = (item: WikiItem) => {
     const firstTrait = item.traits[0];
     const traitColor = firstTrait ? `#${wiki.traits.traits[firstTrait]?.color ?? "ecc860"}` : undefined;
@@ -106,10 +133,19 @@ export default function WikiCatalogue() {
     setTrait("all");
     setVersion("all");
     setSort("order");
+    setPage(1);
+    setShowAll(false);
+  };
+
+  const goToPage = (nextPage: number, scrollTop = false) => {
+    setPage(nextPage);
+    if (scrollTop) {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+    <div ref={topRef} style={{ display: "flex", flexDirection: "column", gap: "16px", scrollMarginTop: "96px" }}>
       {/* Search & Controls */}
       <div class="px-panel--deep" style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
@@ -119,7 +155,10 @@ export default function WikiCatalogue() {
               type="search"
               class="px-input"
               value={query}
-              onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+              onInput={(e) => {
+                setQuery((e.target as HTMLInputElement).value);
+                setPage(1);
+              }}
               placeholder="Try F06, Jail, VIP, Miso, Turbo..."
             />
           </label>
@@ -128,7 +167,10 @@ export default function WikiCatalogue() {
             <select
               class="px-select"
               value={version}
-              onChange={(e) => setVersion((e.target as HTMLSelectElement).value)}
+              onChange={(e) => {
+                setVersion((e.target as HTMLSelectElement).value);
+                setPage(1);
+              }}
             >
               <option value="all">All versions</option>
               {ALL_VERSIONS.map((v) => (
@@ -143,7 +185,10 @@ export default function WikiCatalogue() {
             <select
               class="px-select"
               value={sort}
-              onChange={(e) => setSort((e.target as HTMLSelectElement).value as SortMode)}
+              onChange={(e) => {
+                setSort((e.target as HTMLSelectElement).value as SortMode);
+                setPage(1);
+              }}
             >
               <option value="order">Catalogue Order</option>
               <option value="price-asc">Price: Low to High</option>
@@ -161,6 +206,7 @@ export default function WikiCatalogue() {
             onClick={() => {
               audio.play("choose");
               setSlot("all");
+              setPage(1);
             }}
           >
             All ({wiki.items.length})
@@ -175,6 +221,7 @@ export default function WikiCatalogue() {
                 onClick={() => {
                   audio.play("choose");
                   setSlot(s);
+                  setPage(1);
                 }}
               >
                 {SLOT_LABELS[s]} ({count})
@@ -189,7 +236,10 @@ export default function WikiCatalogue() {
           <button
             type="button"
             class={`px-btn px-btn--sm ${trait === "all" ? "px-btn--active" : ""}`}
-            onClick={() => setTrait("all")}
+            onClick={() => {
+              setTrait("all");
+              setPage(1);
+            }}
           >
             Any
           </button>
@@ -213,6 +263,7 @@ export default function WikiCatalogue() {
                 onClick={() => {
                   audio.play("choose");
                   setTrait(active ? "all" : t);
+                  setPage(1);
                 }}
               >
                 {t !== "plain" && (
@@ -232,10 +283,10 @@ export default function WikiCatalogue() {
         </div>
       </div>
 
-      {/* Results Header */}
+      {/* Results Header + Top Pagination */}
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
         <span class="px-font" style={{ fontSize: "20px", color: "var(--paper)" }}>
-          SHOWING {filtered.length} OF {wiki.items.length} ITEMS
+          MATCHED {filtered.length} OF {wiki.items.length} ITEMS
         </span>
         {(query || slot !== "all" || trait !== "all" || version !== "all") && (
           <button type="button" class="px-btn px-btn--sm" onClick={resetFilters}>
@@ -244,8 +295,23 @@ export default function WikiCatalogue() {
         )}
       </div>
 
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="items"
+        onPageChange={(p) => goToPage(p, false)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
+
       {/* Results Grid */}
-      {filtered.length === 0 ? (
+      {slice.items.length === 0 ? (
         <div class="px-panel--deep" style={{ padding: "24px", textAlign: "center" }}>
           <p class="px-headline px-headline--sm" style={{ marginBottom: "8px" }}>
             No hotel items match those filters.
@@ -259,7 +325,7 @@ export default function WikiCatalogue() {
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "12px" }}>
-          {filtered.map((item) => {
+          {slice.items.map((item) => {
             const isFloor = item.slot === "floor" && item.media?.kind === "room";
             const isPortrait = item.media?.kind === "portrait";
             const isStrip = item.media?.kind === "strip";
@@ -430,6 +496,21 @@ export default function WikiCatalogue() {
           })}
         </div>
       )}
+
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="items"
+        onPageChange={(p) => goToPage(p, true)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

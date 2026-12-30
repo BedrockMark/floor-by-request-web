@@ -12,6 +12,16 @@ export default function FrontDeskKeypad() {
   const [typed, setTyped] = useState("F06");
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
+  // Preload ?code=F06 when arriving from an item dossier or floor cutaway
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("code");
+    if (!raw) return;
+    const cleaned = raw.trim().toUpperCase().replace(/[^0-9F]/g, "").slice(0, 5);
+    if (cleaned) {
+      setTyped(cleaned);
+    }
+  }, []);
+
   const matched = typed ? itemsById[typed] ?? null : null;
   const synergies = matched ? getSynergyItems(matched.id) : { outgoing: [], incoming: [] };
   const linked = matched

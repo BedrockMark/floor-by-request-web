@@ -56,6 +56,7 @@ const ogImage =
   description={`${item.summary} ${item.rule}`}
   ogImage={ogImage}
   roofLabel={`NO. ${item.id}`}
+  showPager={false}
 >
   <section class="tower-floor">
     {/* Breadcrumb */}
@@ -295,7 +296,7 @@ const ogImage =
           In-game: <strong>Title -> Front Desk -> type {item.id}</strong> to guarantee this item from Shift 1.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <a class="px-btn px-btn--sm" href="/#desk">TRY ON WEB KEYPAD</a>
+          <a class="px-btn px-btn--sm" href={`/front-desk?code=${item.id}`}>TRY ON WEB KEYPAD</a>
           <a class="px-btn px-btn--sm px-btn--brass" href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">PLAY ON ITCH.IO</a>
         </div>
       </PixelFrame>

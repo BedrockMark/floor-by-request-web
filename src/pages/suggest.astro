@@ -3,7 +3,22 @@ import TowerLayout from "../layouts/TowerLayout.astro";
 import BrassPlaque from "../components/BrassPlaque.astro";
 import BrassSignPlate from "../components/BrassSignPlate.astro";
 import PixelFrame from "../components/PixelFrame.astro";
+import SectionTabs from "../components/SectionTabs.astro";
 import { SLOT_LABELS, SLOT_ORDER, publicTexts, wiki } from "../lib/wikiData";
+
+const PIPELINE = [
+  { step: "1", title: "Post in #suggestions", note: "One idea per post in plain words." },
+  { step: "2", title: "Logged as No. N", note: "Instant number & queue position." },
+  { step: "3", title: "Human approves", note: "A real person says yes or no." },
+  { step: "4", title: "Claude builds & tests", note: "Art, code, sound & automated checks." },
+  { step: "5", title: "Human plays & ships", note: "Every version is played before upload." },
+];
+
+const SUGGEST_SECTIONS = [
+  { id: "pitch", label: "Pipeline & How to Pitch" },
+  { id: "slots", label: "The 9 Item Slots" },
+  { id: "rules", label: "Full Rules & Declines" },
+];
 
 const SLOT_DESCRIPTIONS: Record<string, string> = {
   floor: "A new room added to the tower draft pool with its own cutaway art, chime, and stop rule.",
@@ -45,88 +60,122 @@ const DECLINE_LABELS: Record<string, string> = {
       <BrassSignPlate label="ROOF" />
     </div>
 
-    <div style="margin-bottom: 18px;">
+    <div style="margin-bottom: 16px;">
       <BrassPlaque
         name="This floor is empty"
-        summary="What should be here? Suggest it on Discord, and every safe idea gets built at the size we can manage."
+        summary="What should be here? Suggest a place, rider, luggage piece, lift part, shift event, house rule, look, or tune on Discord."
         credit="idea by you?"
       />
     </div>
 
-    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
       <a class="px-btn px-btn--brass" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
         POST IN DISCORD #SUGGESTIONS
       </a>
-      <a class="px-btn" href="/privacy">READ PRIVACY NOTICE</a>
+      <a class="px-btn" href="/wiki">BROWSE ALL {wiki.meta.totalItems} ITEMS</a>
+      <a class="px-btn" href="/privacy">PRIVACY NOTICE</a>
     </div>
 
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px;">
-      <PixelFrame title="HOW TO WRITE A GREAT WISH">
-        <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px;">
-          <li><strong>One idea per post:</strong> Describe in one or two clear sentences what happens in the lift or on the floor.</li>
-          <li><strong>Words only:</strong> Pictures are not read — write the idea in plain text.</li>
-          <li><strong>Name on the plaque:</strong> Reply inside your own post with <code>credit: your name</code> (or leave it off for “a guest”; reply <code>credit: none</code> to remove it).</li>
-          <li><strong>Built small:</strong> Huge ideas may ship in a smaller lift-sized version, and we always say what we left out.</li>
-          <li><strong>Removal anytime:</strong> Delete your post while it waits, or ask in the thread at any time to erase it from our files.</li>
-        </ul>
-      </PixelFrame>
-
-      <PixelFrame title="CHANNEL GUIDELINES (VERBATIM)">
-        <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
-          {publicTexts.suggestions.guidelines.map((line) => {
-            if (!line.trim()) return <div style="height:4px;" />;
-            if (line.startsWith("**") && line.endsWith("**")) {
-              return (
-                <div class="px-font" style="font-size:20px; color:var(--brass); margin-top:4px;">
-                  {line.slice(2, -2)}
-                </div>
-              );
-            }
-            return <p style="margin:0;">{line.replace(/^\-\s*/, "• ")}</p>;
-          })}
-        </div>
-      </PixelFrame>
-    </div>
-
-    <PixelFrame title="THE 9 ITEM SLOTS IN THE HOTEL">
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
-        {SLOT_ORDER.map((slot) => (
-          <a href={`/wiki?slot=${slot}`} class="px-panel--deep" style="padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="px-font" style="font-size:20px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
-              <span class="slot-pill">{wiki.meta.slotCounts[slot] ?? 0} live</span>
+    <SectionTabs groupId="suggest" sections={SUGGEST_SECTIONS} defaultSection="pitch">
+      {/* SECTION 1 — PIPELINE & HOW TO PITCH */}
+      <div data-tab-panel="pitch" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+          {PIPELINE.map((p) => (
+            <div class="px-panel--deep" style="padding: 10px;">
+              <div class="px-font" style="font-size: 20px; color: var(--brass);">
+                {p.step}. {p.title}
+              </div>
+              <div class="body-dim" style="font-size: 12px; margin-top: 3px;">
+                {p.note}
+              </div>
             </div>
-            <span class="body-dim" style="font-size:12px;">{SLOT_DESCRIPTIONS[slot]}</span>
-          </a>
-        ))}
-      </div>
-    </PixelFrame>
-  </section>
-
-  <section class="tower-floor tower-floor--alt">
-    <div class="tower-floor__head">
-      <h2 class="px-headline px-headline--md">WHAT WE TURN DOWN</h2>
-      <BrassSignPlate label="RULES" />
-    </div>
-    <div class="px-table-wrap">
-      <table class="px-table">
-        <thead>
-          <tr>
-            <th>REASON</th>
-            <th>OFFICIAL ANSWER</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(publicTexts.declines).map(([key, msg]) => (
-            <tr>
-              <td class="px-font" style="font-size:18px; color:var(--bad); white-space:nowrap;">
-                {DECLINE_LABELS[key] ?? key}
-              </td>
-              <td class="body-copy">{msg}</td>
-            </tr>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+          <div class="px-panel--deep" style="padding: 12px; border-color: var(--good);">
+            <div class="px-font" style="font-size: 20px; color: var(--good); margin-bottom: 6px;">WELCOME</div>
+            <p class="body-copy" style="margin:0; font-size:13px;">
+              Silly hotel rooms, quirky riders, clever risk/reward rules, original tunes, and bug reports — 1 idea per post in plain text. Reply <code>credit: your name</code> to put your name on the brass plaque!
+            </p>
+          </div>
+          <div class="px-panel--deep" style="padding: 12px; border-color: var(--bad);">
+            <div class="px-font" style="font-size: 20px; color: var(--bad); margin-bottom: 6px;">TURNED DOWN</div>
+            <p class="body-copy" style="margin:0; font-size:13px;">
+              Hate, sexual content, gore, real private people, other brands/IP, adverts, pictures (text only), or orders directed at the AI.
+            </p>
+          </div>
+        </div>
+
+        <PixelFrame title="HOW TO WRITE A GREAT WISH">
+          <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px;">
+            <li><strong>One idea per post:</strong> Describe in one or two clear sentences what happens in the lift or on the floor.</li>
+            <li><strong>Words only:</strong> Pictures are not read — write the idea in plain text.</li>
+            <li><strong>Name on the plaque:</strong> Reply inside your own post with <code>credit: your name</code> (or leave it off for “a guest”; reply <code>credit: none</code> to remove it).</li>
+            <li><strong>Built small:</strong> Huge ideas may ship in a smaller lift-sized version, and we always say what we left out.</li>
+            <li><strong>Removal anytime:</strong> Delete your post while it waits, or ask in the thread at any time to erase it from our files.</li>
+          </ul>
+        </PixelFrame>
+      </div>
+
+      {/* SECTION 2 — THE 9 ITEM SLOTS */}
+      <div data-tab-panel="slots">
+        <PixelFrame title="THE 9 ITEM SLOTS IN THE HOTEL">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
+            {SLOT_ORDER.map((slot) => (
+              <a href={`/wiki?slot=${slot}`} class="px-panel--deep" style="padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="px-font" style="font-size:20px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
+                  <span class="slot-pill">{wiki.meta.slotCounts[slot] ?? 0} live</span>
+                </div>
+                <span class="body-dim" style="font-size:12px;">{SLOT_DESCRIPTIONS[slot]}</span>
+              </a>
+            ))}
+          </div>
+        </PixelFrame>
+      </div>
+
+      {/* SECTION 3 — CHANNEL GUIDELINES & DECLINE TABLE */}
+      <div data-tab-panel="rules" style="display:flex; flex-direction:column; gap:16px;">
+        <PixelFrame title="CHANNEL GUIDELINES (VERBATIM)">
+          <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+            {publicTexts.suggestions.guidelines.map((line) => {
+              if (!line.trim()) return <div style="height:4px;" />;
+              if (line.startsWith("**") && line.endsWith("**")) {
+                return (
+                  <div class="px-font" style="font-size:20px; color:var(--brass); margin-top:4px;">
+                    {line.slice(2, -2)}
+                  </div>
+                );
+              }
+              return <p style="margin:0;">{line.replace(/^\-\s*/, "• ")}</p>;
+            })}
+          </div>
+        </PixelFrame>
+
+        <PixelFrame title="WHAT WE TURN DOWN">
+          <div class="px-table-wrap">
+            <table class="px-table">
+              <thead>
+                <tr>
+                  <th>REASON</th>
+                  <th>OFFICIAL ANSWER</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(publicTexts.declines).map(([key, msg]) => (
+                  <tr>
+                    <td class="px-font" style="font-size:18px; color:var(--bad); white-space:nowrap;">
+                      {DECLINE_LABELS[key] ?? key}
+                    </td>
+                    <td class="body-copy">{msg}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </PixelFrame>
+      </div>
+    </SectionTabs>
   </section>
 </TowerLayout>

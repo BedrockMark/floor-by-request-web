@@ -1,0 +1,26 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import ClashLab from "../islands/ClashLab";
+import { wiki } from "../lib/wikiData";
+---
+
+<TowerLayout
+  title="Guest Roster & Car Clash Lab | Floor by Request"
+  description="Board hotel riders into the wooden lift car to test who spoils whom, simulate Cat Basket and Egg bonuses, and inspect all guest traits."
+  roofLabel="CLASH LAB"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">FLOOR 3 · ALL {wiki.meta.slotCounts.rider ?? 0} GUESTS &amp; INTERACTIVE CAR SIMULATOR</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">GUEST ROSTER &amp; CLASH LAB</h1>
+      </div>
+      <BrassSignPlate number="3" label="Clash Lab" />
+    </div>
+    <p class="body-copy" style="margin: 0 0 16px;">
+      Pick a preset combo or click any guest to board the wooden car. Toggle luggage and floor synergies to see exact fares and spoilt penalties live.
+    </p>
+    <ClashLab client:load />
+  </section>
+</TowerLayout>

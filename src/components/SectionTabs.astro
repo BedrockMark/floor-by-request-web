@@ -1,0 +1,145 @@
+---
+/**
+ * Progressive-enhancement section pager for multi-section static Astro pages (/guide, /suggest).
+ * Keeps 100% of section HTML in the static output for SEO/no-JS, while letting visitors
+ * step cleanly through one section per page or toggle "All".
+ */
+
+export interface TabSection {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  groupId: string;
+  sections: TabSection[];
+  defaultSection?: string;
+}
+
+const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.props;
+---
+
+<div class="section-tabs" data-section-tabs={groupId} data-default-section={defaultSection}>
+  <div class="section-tabs__bar" role="tablist" aria-label="Page sections">
+    {
+      sections.map((sec, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class={`px-btn px-btn--sm ${sec.id === defaultSection ? "px-btn--brass" : ""}`}
+          data-tab-target={sec.id}
+          aria-selected={sec.id === defaultSection ? "true" : "false"}
+        >
+          {idx + 1}. {sec.label}
+        </button>
+      ))
+    }
+    <button
+      type="button"
+      role="tab"
+      class="px-btn px-btn--sm"
+      data-tab-target="all"
+      aria-selected="false"
+    >
+      ALL ({sections.length})
+    </button>
+  </div>
+
+  <div class="section-tabs__panels">
+    <slot />
+  </div>
+
+  <div class="section-tabs__footer" data-section-footer>
+    <button type="button" class="px-btn px-btn--sm" data-tab-prev>
+      ← PREV SECTION
+    </button>
+    <span class="px-label" data-tab-status>
+      SECTION 1 / {sections.length}
+    </span>
+    <button type="button" class="px-btn px-btn--sm px-btn--brass" data-tab-next>
+      NEXT SECTION →
+    </button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-section-tabs]").forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-target]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-tab-panel]"));
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-tab-prev]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-tab-next]");
+    const statusEl = root.querySelector<HTMLElement>("[data-tab-status]");
+    const footerEl = root.querySelector<HTMLElement>("[data-section-footer]");
+    const sectionIds = panels.map((p) => p.dataset.tabPanel || "").filter(Boolean);
+    const defaultId = root.dataset.defaultSection || sectionIds[0] || "all";
+
+    if (sectionIds.length === 0) return;
+
+    const applyTab = (target: string, syncUrl: boolean) => {
+      const resolved = target === "all" || sectionIds.includes(target) ? target : defaultId;
+
+      for (const btn of buttons) {
+        const active = btn.dataset.tabTarget === resolved;
+        btn.classList.toggle("px-btn--brass", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      }
+
+      for (const panel of panels) {
+        const visible = resolved === "all" || panel.dataset.tabPanel === resolved;
+        panel.hidden = !visible;
+      }
+
+      const idx = sectionIds.indexOf(resolved);
+      if (footerEl) {
+        footerEl.hidden = resolved === "all";
+      }
+      if (prevBtn) {
+        prevBtn.disabled = idx <= 0;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = idx === -1 || idx >= sectionIds.length - 1;
+      }
+      if (statusEl && idx >= 0) {
+        statusEl.textContent = `SECTION ${idx + 1} / ${sectionIds.length}`;
+      }
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (resolved === defaultId) {
+          url.searchParams.delete("section");
+        } else {
+          url.searchParams.set("section", resolved);
+        }
+        window.history.replaceState(null, "", url.pathname + url.search);
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get("section") || defaultId;
+    applyTab(initial, false);
+
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        applyTab(btn.dataset.tabTarget || defaultId, true);
+      });
+    }
+
+    prevBtn?.addEventListener("click", () => {
+      const activePanel = panels.find((p) => !p.hidden)?.dataset.tabPanel || defaultId;
+      const idx = sectionIds.indexOf(activePanel);
+      if (idx > 0) {
+        applyTab(sectionIds[idx - 1], true);
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      const activePanel = panels.find((p) => !p.hidden)?.dataset.tabPanel || defaultId;
+      const idx = sectionIds.indexOf(activePanel);
+      if (idx >= 0 && idx < sectionIds.length - 1) {
+        applyTab(sectionIds[idx + 1], true);
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+</script>

@@ -149,7 +149,7 @@ export default function LobbyDoors() {
           </a>
           <a
             class="px-btn px-btn--good"
-            href="#shaft"
+            href="/training"
             onClick={() => audio.playChime(1)}
           >
             TRY 30s TRAINING SHAFT

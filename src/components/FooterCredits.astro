@@ -1,4 +1,5 @@
 ---
+import { NAV_ITEMS } from "../lib/navigation";
 import { wiki } from "../lib/wikiData";
 ---
 
@@ -25,11 +26,11 @@ import { wiki } from "../lib/wikiData";
         <a class="px-btn px-btn--sm" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">Discord #suggestions</a>
       </div>
       <div class="lawn-footer__links">
-        <a class="call-panel__sublink" href="/wiki">Wiki</a>
-        <a class="call-panel__sublink" href="/guide">Field Manual</a>
-        <a class="call-panel__sublink" href="/suggest">Suggest</a>
-        <a class="call-panel__sublink" href="/changelog">Changelog</a>
-        <a class="call-panel__sublink" href="/privacy">Privacy Notice</a>
+        {NAV_ITEMS.filter((item) => item.href !== "/").map((item) => (
+          <a class="call-panel__sublink" href={item.href}>
+            {item.shortLabel}
+          </a>
+        ))}
       </div>
     </div>
   </div>

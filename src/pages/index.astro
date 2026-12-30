@@ -1,36 +1,45 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassPlaque from "../components/BrassPlaque.astro";
 import BrassSignPlate from "../components/BrassSignPlate.astro";
-import ShiftLoopStrip from "../components/ShiftLoopStrip.astro";
 import LobbyDoors from "../islands/LobbyDoors";
-import TrainingShaft from "../islands/TrainingShaft";
-import TowerDirectory from "../islands/TowerDirectory";
-import ClashLab from "../islands/ClashLab";
-import OfficeShowcase from "../islands/OfficeShowcase";
-import FrontDeskKeypad from "../islands/FrontDeskKeypad";
-import { wiki } from "../lib/wikiData";
+import { LEGACY_HASH_ROUTES, getGroupedNav } from "../lib/navigation";
+import { releases, wiki } from "../lib/wikiData";
 
-const PIPELINE = [
-  { step: "1", title: "Post in #suggestions", note: "One idea per post in plain words." },
-  { step: "2", title: "Logged as No. N", note: "Instant number & queue position." },
-  { step: "3", title: "Human approves", note: "A real person says yes or no." },
-  { step: "4", title: "Claude builds & tests", note: "Art, code, sound & automated checks." },
-  { step: "5", title: "Human plays & ships", note: "Every version is played before upload." },
-];
+const floorCount = wiki.meta.slotCounts.floor ?? 0;
+const riderCount = wiki.meta.slotCounts.rider ?? 0;
+const officeCount = wiki.items.filter((i) =>
+  ["luggage", "part", "event", "rule", "look", "sound", "fix"].includes(i.slot),
+).length;
+
+const BADGES: Record<string, string> = {
+  "/training": "30s Interactive",
+  "/clash": `${riderCount} Guests`,
+  "/front-desk": `F01–F${wiki.meta.totalItems}`,
+  "/floors": `${floorCount} Cutaways`,
+  "/office": `${officeCount} Items + Audio`,
+  "/wiki": `${wiki.meta.totalItems} Total`,
+  "/guide": "3 Sections",
+  "/suggest": "9 Item Slots",
+  "/changelog": `${releases.length} Release${releases.length === 1 ? "" : "s"}`,
+  "/privacy": "Public Policy",
+};
+
+const directoryGroups = getGroupedNav().map(({ group, items }) => ({
+  group,
+  items: items.filter((item) => item.href !== "/"),
+}));
 ---
 
 <TowerLayout
   title="Floor by Request — Interactive Onboarding & Living Hotel Wiki"
-  description="Drive the only lift in a hotel where every floor is somebody's idea. Master coasting physics in 30 seconds, test rider clashes, browse every room cutaway, and look up Front Desk codes."
-  isHome={true}
+  description="Drive the only lift in a hotel where every floor is somebody's idea. Choose a floor to practice lift physics, test rider clashes, browse room cutaways, or search the living wiki."
   roofLabel={`HOTEL v${wiki.meta.latestVersion}`}
 >
-  {/* SECTION 1 — LOBBY */}
-  <section id="lobby" class="tower-floor">
+  {/* SECTION 1 — LOBBY HERO */}
+  <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 1 · CHECK-IN</span>
+        <span class="px-label">FLOOR 1 · CHECK-IN DESK</span>
         <h2 class="px-headline px-headline--md" style="margin-top: 2px;">THE LOBBY</h2>
       </div>
       <BrassSignPlate number="1" label="Lobby" />
@@ -38,119 +47,51 @@ const PIPELINE = [
     <LobbyDoors client:load />
   </section>
 
-  {/* SECTION 2 — TRAINING SHAFT */}
-  <section id="shaft" class="tower-floor tower-floor--alt">
+  {/* SECTION 2 — CLEAN HOTEL DIRECTORY */}
+  <section class="tower-floor tower-floor--alt">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 2 · 30-SECOND ONBOARDING</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">TRAINING SHAFT</h2>
+        <span class="px-label">HOTEL DIRECTORY · CHOOSE YOUR DESTINATION</span>
+        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">WHERE WOULD YOU LIKE TO GO?</h2>
       </div>
-      <BrassSignPlate number="2" label="Training Shaft" />
-    </div>
-    <TrainingShaft client:visible />
-    <ShiftLoopStrip />
-  </section>
-
-  {/* SECTION 3 — FLOOR DIRECTORY */}
-  <section id="floors" class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">FLOOR 3 · ALL {wiki.meta.slotCounts.floor ?? 0} ROOM CUTAWAYS</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">FLOOR DIRECTORY</h2>
-      </div>
-      <BrassSignPlate number="3" label="Floor Directory" />
-    </div>
-    <TowerDirectory client:visible />
-  </section>
-
-  {/* SECTION 4 — GUEST ROSTER & CLASH LAB */}
-  <section id="guests" class="tower-floor tower-floor--alt">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">FLOOR 4 · WHO SPOILS WHOM</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">GUEST ROSTER &amp; CAR CLASH LAB</h2>
-      </div>
-      <BrassSignPlate number="4" label="Clash Lab" />
-    </div>
-    <ClashLab client:visible />
-  </section>
-
-  {/* SECTION 5 — THE OFFICE */}
-  <section id="office" class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">FLOOR 5 · PARTS, EVENTS, HOUSE RULES &amp; TUNES</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">THE OFFICE</h2>
-      </div>
-      <BrassSignPlate number="5" label="The Office" />
-    </div>
-    <OfficeShowcase client:visible />
-  </section>
-
-  {/* SECTION 6 — FRONT DESK */}
-  <section id="desk" class="tower-floor tower-floor--alt">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">FLOOR 6 · SUMMON ANY ITEM FROM SHIFT 1</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">FRONT DESK LOOKUP</h2>
-      </div>
-      <BrassSignPlate number="6" label="Front Desk" />
-    </div>
-    <FrontDeskKeypad client:visible />
-  </section>
-
-  {/* SECTION 7 — ROOFTOP / SUGGEST */}
-  <section id="suggest" class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">ROOFTOP · COMMUNITY WISHES</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">THE NEXT FLOOR IS YOURS</h2>
-      </div>
-      <BrassSignPlate number="R" label="Rooftop" />
+      <BrassSignPlate label="DIRECTORY" />
     </div>
 
-    <div style="margin-bottom: 16px;">
-      <BrassPlaque
-        name="This floor is empty"
-        summary="What should be here? Suggest a place, rider, luggage piece, lift part, shift event, house rule, look, or tune in Discord #suggestions."
-        credit="idea by you?"
-      />
-    </div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px;">
-      {PIPELINE.map((p) => (
-        <div class="px-panel--deep" style="padding: 10px;">
-          <div class="px-font" style="font-size: 20px; color: var(--brass);">
-            {p.step}. {p.title}
+    <div class="directory-groups">
+      {directoryGroups.map(({ group, items }) => (
+        <div>
+          <div class="directory-group__head">
+            <span class="px-font" style="font-size: 22px; color: var(--brass);">
+              {group.label.toUpperCase()}
+            </span>
+            <span class="body-dim" style="font-size: 12px;">
+              {group.description}
+            </span>
           </div>
-          <div class="body-dim" style="font-size: 12px; margin-top: 3px;">
-            {p.note}
+          <div class="directory-grid">
+            {items.map((item) => (
+              <a href={item.href} class="directory-card">
+                <div class="directory-card__top">
+                  <div class="directory-card__title-wrap">
+                    <span class="directory-card__code">{item.code}</span>
+                    <span class="directory-card__title">{item.label}</span>
+                  </div>
+                  {BADGES[item.href] && <span class="slot-pill">{BADGES[item.href]}</span>}
+                </div>
+                <p class="directory-card__summary">{item.summary}</p>
+                <span class="directory-card__cta">OPEN {item.shortLabel.toUpperCase()} →</span>
+              </a>
+            ))}
           </div>
         </div>
       ))}
     </div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px;">
-      <div class="px-panel--deep" style="padding: 12px; border-color: var(--good);">
-        <div class="px-font" style="font-size: 20px; color: var(--good); margin-bottom: 6px;">WELCOME</div>
-        <p class="body-copy" style="margin:0; font-size:13px;">
-          Silly hotel rooms, quirky riders, clever risk/reward rules, original tunes, and bug reports — 1 idea per post in plain text. Reply <code>credit: your name</code> to put your name on the brass plaque!
-        </p>
-      </div>
-      <div class="px-panel--deep" style="padding: 12px; border-color: var(--bad);">
-        <div class="px-font" style="font-size: 20px; color: var(--bad); margin-bottom: 6px;">TURNED DOWN</div>
-        <p class="body-copy" style="margin:0; font-size:13px;">
-          Hate, sexual content, gore, real private people, other brands/IP, adverts, pictures (text only), or orders directed at the AI.
-        </p>
-      </div>
-    </div>
-
-    <div style="display:flex; flex-wrap:wrap; gap:10px;">
-      <a class="px-btn px-btn--brass" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
-        POST AN IDEA ON DISCORD
-      </a>
-      <a class="px-btn" href="/suggest">READ FULL GUIDELINES</a>
-      <a class="px-btn" href="/wiki">BROWSE ALL {wiki.meta.totalItems} ITEMS</a>
-    </div>
   </section>
+
+  {/* Redirect legacy single-page hash links (/#shaft, /#desk, etc.) to dedicated routes */}
+  <script is:inline define:vars={{ legacyMap: LEGACY_HASH_ROUTES }}>
+    if (window.location.hash && legacyMap[window.location.hash]) {
+      window.location.replace(legacyMap[window.location.hash]);
+    }
+  </script>
 </TowerLayout>

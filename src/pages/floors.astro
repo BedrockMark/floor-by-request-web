@@ -1,0 +1,23 @@
+---
+import TowerLayout from "../layouts/TowerLayout.astro";
+import BrassSignPlate from "../components/BrassSignPlate.astro";
+import TowerDirectory from "../islands/TowerDirectory";
+import { wiki } from "../lib/wikiData";
+---
+
+<TowerLayout
+  title={`Floor Cutaways (${wiki.meta.slotCounts.floor ?? 0} Rooms) | Floor by Request`}
+  description="Inspect every hotel floor cutaway, ring its pentatonic elevator chime, read brass plaques, and flip through rider gossip."
+  roofLabel="FLOOR CUTAWAYS"
+>
+  <section class="tower-floor">
+    <div class="tower-floor__head">
+      <div>
+        <span class="px-label">FLOOR 5 · ALL {wiki.meta.slotCounts.floor ?? 0} ROOM CUTAWAYS</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">FLOOR CUTAWAYS</h1>
+      </div>
+      <BrassSignPlate number="5" label="Floors" />
+    </div>
+    <TowerDirectory client:load />
+  </section>
+</TowerLayout>

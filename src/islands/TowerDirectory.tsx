@@ -1,14 +1,25 @@
-import { useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
 import { publishInspect } from "../lib/inspectBus";
+import { paginateItems } from "../lib/pagination";
 import { getSynergyItems, wiki } from "../lib/wikiData";
 import BrassPlaqueCard from "./BrassPlaqueCard";
+import PaginationBar from "./PaginationBar";
 
 const FLOORS = wiki.items.filter((i) => i.slot === "floor");
+const PAGE_SIZE = 6;
 
 export default function TowerDirectory() {
-  const [openId, setOpenId] = useState<string | null>("F06");
+  const [openId, setOpenId] = useState<string | null>(null);
   const [gossipIndex, setGossipIndex] = useState<Record<string, number>>({});
+  const [page, setPage] = useState<number>(1);
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const topRef = useRef<HTMLDivElement | null>(null);
+
+  const slice = useMemo(
+    () => paginateItems(FLOORS, page, PAGE_SIZE, showAll),
+    [page, showAll],
+  );
 
   const toggleFloor = (id: string, chimeIndex: number | null, name: string, rule: string) => {
     if (chimeIndex !== null) {
@@ -23,14 +34,38 @@ export default function TowerDirectory() {
     setGossipIndex((prev) => ({ ...prev, [id]: ((prev[id] ?? 0) + 1) % total }));
   };
 
+  const changePage = (nextPage: number, scrollTop = false) => {
+    setPage(nextPage);
+    setOpenId(null);
+    if (scrollTop) {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-      <p class="body-dim" style={{ margin: "0 0 4px", fontSize: "13px" }}>
+    <div ref={topRef} style={{ display: "flex", flexDirection: "column", gap: "12px", scrollMarginTop: "96px" }}>
+      <p class="body-dim" style={{ margin: 0, fontSize: "13px" }}>
         Click any floor cutaway to ring its pentatonic elevator chime and inspect its brass plaque, rule, and rider gossip.
       </p>
 
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="floors"
+        onPageChange={(p) => changePage(p, false)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
+
       <div style={{ display: "flex", flexDirection: "column", border: "2px solid var(--edge)", background: "var(--ink-deep)" }}>
-        {FLOORS.map((floor, idx) => {
+        {slice.items.map((floor, idx) => {
+          const floorNumber = (slice.startIndex - 1) + idx + 1;
           const isOpen = openId === floor.id;
           const roomSrc = floor.media?.kind === "room" ? floor.media.src : "";
           const { outgoing, incoming } = getSynergyItems(floor.id);
@@ -42,7 +77,7 @@ export default function TowerDirectory() {
             <div
               key={floor.id}
               style={{
-                borderBottom: idx < FLOORS.length - 1 ? "4px solid var(--edge)" : "none",
+                borderBottom: idx < slice.items.length - 1 ? "4px solid var(--edge)" : "none",
               }}
             >
               <button
@@ -87,7 +122,7 @@ export default function TowerDirectory() {
                   class="brass-sign brass-sign--room"
                   style={{ position: "absolute", top: "6px", right: "6px", fontSize: "18px" }}
                 >
-                  <span class="brass-sign__num">{idx + 1}</span>
+                  <span class="brass-sign__num">{floorNumber}</span>
                   <span>{floor.name}</span>
                 </span>
                 <span
@@ -166,9 +201,14 @@ export default function TowerDirectory() {
                     <span class="body-dim" style={{ fontSize: "12px" }}>
                       Front Desk code: <strong style={{ color: "var(--brass)" }}>{floor.id}</strong>
                     </span>
-                    <a class="px-btn px-btn--sm px-btn--brass" href={`/item/${floor.id}`}>
-                      OPEN FULL DOSSIER →
-                    </a>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                      <a class="px-btn px-btn--sm" href={`/front-desk?code=${floor.id}`}>
+                        KEYPAD LOOKUP
+                      </a>
+                      <a class="px-btn px-btn--sm px-btn--brass" href={`/item/${floor.id}`}>
+                        OPEN FULL DOSSIER →
+                      </a>
+                    </div>
                   </div>
                 </div>
               )}
@@ -177,9 +217,24 @@ export default function TowerDirectory() {
         })}
       </div>
 
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="floors"
+        onPageChange={(p) => changePage(p, true)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
+
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <a class="px-btn px-btn--sm" href="/wiki?slot=floor">
-          VIEW ALL FLOORS IN WIKI →
+          FILTER FLOORS IN FULL WIKI →
         </a>
       </div>
     </div>

@@ -51,8 +51,9 @@
   --font-body: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Structural metrics */
-  --panel-w: 236px;
-  --shaft-trim-w: 28px;
-  --tower-max-w: 1200px;
+  --panel-w: 252px;
+  --shaft-trim-w: 24px;
+  --tower-max-w: 1240px;
   --slab-h: 4px;
+  --mobile-dock-h: 86px;
 }

@@ -1,15 +1,18 @@
-import { useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
 import { publishInspect } from "../lib/inspectBus";
+import { paginateItems } from "../lib/pagination";
 import type { ItemSlot } from "../lib/types";
 import { SLOT_LABELS, wiki } from "../lib/wikiData";
-import SpriteStrip from "./SpriteStrip";
 import JukeboxPlayer from "./JukeboxPlayer";
+import PaginationBar from "./PaginationBar";
+import SpriteStrip from "./SpriteStrip";
 
 type OfficeTab = "all" | "part" | "event" | "rule" | "special";
 
 const OFFICE_SLOTS: ItemSlot[] = ["luggage", "part", "event", "rule", "look", "sound", "fix"];
 const OFFICE_ITEMS = wiki.items.filter((i) => OFFICE_SLOTS.includes(i.slot));
+const PAGE_SIZE = 6;
 
 const TABS: Array<{ key: OfficeTab; label: string }> = [
   { key: "all", label: "All Office & Extras" },
@@ -21,17 +24,36 @@ const TABS: Array<{ key: OfficeTab; label: string }> = [
 
 export default function OfficeShowcase() {
   const [tab, setTab] = useState<OfficeTab>("all");
+  const [page, setPage] = useState<number>(1);
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
-  const visible = OFFICE_ITEMS.filter((item) => {
-    if (tab === "all") return true;
-    if (tab === "part") return item.slot === "part" || item.slot === "luggage";
-    if (tab === "event") return item.slot === "event";
-    if (tab === "rule") return item.slot === "rule";
-    return item.slot === "look" || item.slot === "sound" || item.slot === "fix";
-  });
+  const visible = useMemo(
+    () =>
+      OFFICE_ITEMS.filter((item) => {
+        if (tab === "all") return true;
+        if (tab === "part") return item.slot === "part" || item.slot === "luggage";
+        if (tab === "event") return item.slot === "event";
+        if (tab === "rule") return item.slot === "rule";
+        return item.slot === "look" || item.slot === "sound" || item.slot === "fix";
+      }),
+    [tab],
+  );
+
+  const slice = useMemo(
+    () => paginateItems(visible, page, PAGE_SIZE, showAll),
+    [visible, page, showAll],
+  );
+
+  const changePage = (nextPage: number, scrollTop = false) => {
+    setPage(nextPage);
+    if (scrollTop) {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div ref={topRef} style={{ display: "flex", flexDirection: "column", gap: "14px", scrollMarginTop: "96px" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
         {TABS.map((t) => (
           <button
@@ -41,6 +63,7 @@ export default function OfficeShowcase() {
             onClick={() => {
               audio.play("choose");
               setTab(t.key);
+              setPage(1);
             }}
           >
             {t.label}
@@ -48,9 +71,24 @@ export default function OfficeShowcase() {
         ))}
       </div>
 
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="entries"
+        onPageChange={(p) => changePage(p, false)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
+
       {/* Office Ledger Rows styled directly from docs/page/office.png */}
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {visible.map((item) => (
+        {slice.items.map((item) => (
           <a
             key={item.id}
             href={`/item/${item.id}`}
@@ -151,6 +189,21 @@ export default function OfficeShowcase() {
           </a>
         ))}
       </div>
+
+      <PaginationBar
+        page={slice.page}
+        totalPages={slice.totalPages}
+        totalItems={slice.totalItems}
+        startIndex={slice.startIndex}
+        endIndex={slice.endIndex}
+        showAll={slice.showAll}
+        itemLabel="entries"
+        onPageChange={(p) => changePage(p, true)}
+        onToggleShowAll={() => {
+          setShowAll((v) => !v);
+          setPage(1);
+        }}
+      />
 
       {/* Jukebox Audio Player */}
       <JukeboxPlayer />
