@@ -80,11 +80,11 @@ export const PRACTICE_TABS: PracticeTab[] = [
   },
 ];
 
-/** Temporary compact links inside /wiki pointing to legacy catalogue sub-views. */
+/** Nearby rooms accessible from the register. */
 export const WIKI_SUBVIEWS: SubViewLink[] = [
-  { href: "/floors", label: "Floor Cutaways" },
-  { href: "/office", label: "The Office & Jukebox" },
-  { href: "/front-desk", label: "Front Desk Keypad" },
+  { href: "/floors", label: "Floors" },
+  { href: "/office", label: "Office" },
+  { href: "/front-desk", label: "Front Desk" },
 ];
 
 export const FOOTER_LINKS: SubViewLink[] = [
