@@ -9,20 +9,15 @@ interface Props {
 export default function ChimeButton({ chimeIndex, floorName }: Props) {
   const [rung, setRung] = useState(false);
 
-  const ring = () => {
+  function ring() {
     audio.playChime(chimeIndex, true);
     setRung(true);
-    window.setTimeout(() => setRung(false), 450);
-  };
+    window.setTimeout(() => setRung(false), 500);
+  }
 
   return (
-    <button
-      type="button"
-      class={`px-btn px-btn--sm ${rung ? "px-btn--brass" : ""}`}
-      onClick={ring}
-      aria-label={`Ring elevator chime for ${floorName}`}
-    >
-      {rung ? "DING!" : `RING FLOOR CHIME #${chimeIndex + 1}`}
+    <button type="button" class="chime needs-js" onClick={ring} aria-label={"Ring the " + floorName + " chime"}>
+      {rung ? "Ding!" : "Ring chime"}
     </button>
   );
 }

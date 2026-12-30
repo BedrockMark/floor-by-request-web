@@ -65,3 +65,16 @@
   .interior .site-header { min-height: 48px; }
   .interior .page-shell { padding-top: 4px; }
 }
+
+.copy-control { display: grid; justify-items: end; min-width: 0; }
+.copy-control button {
+  padding: 0 10px;
+  font-weight: 600;
+  min-height: 44px;
+  background: none;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+.copy-control button:hover { text-decoration: underline; text-underline-offset: .18em; }
+.copy-control label { margin-top: 6px; font-size: 15px; }
+.copy-control input { display: block; font-size: 16px; width: 7em; padding: 6px; }

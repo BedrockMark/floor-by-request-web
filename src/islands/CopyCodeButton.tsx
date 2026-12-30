@@ -1,30 +1,38 @@
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
 
-interface Props {
-  code: string;
-  label?: string;
-}
+export default function CopyCodeButton({ code }: { code: string }) {
+  const [status, setStatus] = useState<"ready" | "copied" | "manual">("ready");
+  const manual = useRef<HTMLInputElement>(null);
 
-export default function CopyCodeButton({ code, label = "COPY CODE" }: Props) {
-  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (status === "manual") manual.current?.select();
+    if (status !== "copied") return;
+    const timer = window.setTimeout(() => setStatus("ready"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
-  const onCopy = async () => {
+  async function copy() {
     audio.play("choose");
     try {
       await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setStatus("copied");
     } catch {
-      // Fallback when clipboard permission is unavailable
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setStatus("manual");
     }
-  };
+  }
 
   return (
-    <button type="button" class="px-btn px-btn--sm px-btn--brass" onClick={onCopy}>
-      {copied ? `COPIED ${code}` : label}
-    </button>
+    <div class="copy-control needs-js">
+      <button type="button" onClick={copy} aria-live="polite">
+        {status === "copied" ? "Copied " + code : "Copy code"}
+      </button>
+      {status === "manual" && (
+        <label role="status">
+          Copy manually
+          <input ref={manual} readOnly value={code} onFocus={(event) => event.currentTarget.select()} />
+        </label>
+      )}
+    </div>
   );
 }

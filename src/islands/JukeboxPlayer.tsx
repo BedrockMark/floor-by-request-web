@@ -2,54 +2,29 @@ import { useEffect, useState } from "preact/hooks";
 import { audio, type AudioState, type TuneName } from "../lib/audio";
 
 interface Props {
-  tunes?: Array<{ key: TuneName; label: string; note: string }>;
+  tunes?: Array<{ key: TuneName; label: string }>;
 }
 
-const DEFAULT_TUNES: Array<{ key: TuneName; label: string; note: string }> = [
-  { key: "tune_lift", label: "Lift Tune (Lobby)", note: "Default daytime hotel loop" },
-  { key: "tune_night", label: "Night Tune (F32)", note: "Slower, softer evening loop" },
-];
+const DEFAULT_TUNES = [
+  { key: "tune_lift", label: "Lift Tune" },
+  { key: "tune_night", label: "Night Tune" },
+] satisfies Props["tunes"];
 
 export default function JukeboxPlayer({ tunes = DEFAULT_TUNES }: Props) {
   const [state, setState] = useState<AudioState>({ enabled: false, playingTune: null });
-
   useEffect(() => audio.subscribe(setState), []);
 
   return (
-    <div class="px-panel--deep" style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-        <span class="px-font" style={{ fontSize: "15px", color: "var(--brass)" }}>
-          Hotel Jukebox (streams on click)
-        </span>
-        {state.playingTune && (
-          <button
-            type="button"
-            class="px-btn px-btn--sm"
-            onClick={() => audio.stopTune()}
-          >
-            STOP
+    <div class="jukebox needs-js" role="group" aria-label="Hotel jukebox">
+      {tunes.map(({ key, label }) => {
+        const playing = state.playingTune === key;
+        return (
+          <button type="button" class="px-btn" key={key} onClick={() => audio.toggleTune(key)}>
+            <span aria-hidden="true">{playing ? "■" : "▶"}</span>
+            {playing ? "Stop " : "Play "}{label}
           </button>
-        )}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-        {tunes.map((t) => {
-          const active = state.playingTune === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              class={`px-btn px-btn--sm ${active ? "px-btn--brass" : ""}`}
-              onClick={() => audio.toggleTune(t.key)}
-            >
-              <span>{active ? "■ PAUSE" : "▶ PLAY"}</span>
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div class="body-dim" style={{ fontSize: "13px" }}>
-        Procedural WAV loops synthesized by script; never preloaded until you press Play, and paused automatically if you switch tabs.
-      </div>
+        );
+      })}
     </div>
   );
 }

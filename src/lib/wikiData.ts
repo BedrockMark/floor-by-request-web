@@ -82,6 +82,11 @@ export function getSynergyItems(itemId: string): { outgoing: WikiItem[]; incomin
   return { outgoing, incoming };
 }
 
+export function linkedItems(itemId: string): WikiItem[] {
+  const { outgoing, incoming } = getSynergyItems(itemId);
+  return [...new Set([...outgoing, ...incoming])];
+}
+
 /** Human-readable explanation for a core tuning change key/value. */
 const CHANGE_NAMES: Record<string, string> = {
   "lift.speed": "Top lift speed",

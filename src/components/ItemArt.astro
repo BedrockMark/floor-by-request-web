@@ -1,0 +1,52 @@
+---
+import SpriteStrip from "../islands/SpriteStrip";
+import JukeboxPlayer from "../islands/JukeboxPlayer";
+import type { WikiItem } from "../lib/types";
+import { itemsById } from "../lib/wikiData";
+
+interface Props {
+  item: WikiItem;
+}
+
+const { item } = Astro.props;
+const { media, name } = item;
+const lobby = itemsById.F01?.media;
+---
+
+{media?.kind === "room" && (
+  <img class="item-room" src={media.src} width={media.width} height={media.height} alt={name + " cutaway"} />
+)}
+{media?.kind === "portrait" && (
+  <img class="item-portrait" src={media.src} width={media.width} height={media.height} alt={name + " portrait"} />
+)}
+{media?.kind === "strip" && (
+  <div class="item-sprite">
+    <SpriteStrip client:load {...media} scale={media.frame[1] <= 24 ? 6 : 2} alt={name} />
+  </div>
+)}
+{media?.kind === "look" && (
+  <div class="item-comparison">
+    {lobby?.kind === "room" && (
+      <figure>
+        <img src="/assets/made/car/wood.png" alt="Standard wooden car" />
+        <img src={lobby.src} width={lobby.width} height={lobby.height} alt="Standard Lobby" />
+      </figure>
+    )}
+    <figure>
+      {media.carSrc && <img src={media.carSrc} alt={name + " car"} />}
+      {media.roomSrc && <img src={media.roomSrc} width="768" height="128" alt={name + " Lobby"} />}
+    </figure>
+  </div>
+)}
+{media?.kind === "sound" && media.audioSrc && (
+  <div class="item-tunes">
+    {item.tune === "tune_night" || item.tune === "tune_lift" ? (
+      <JukeboxPlayer client:load tunes={[
+        { key: item.tune, label: name },
+        ...(item.tune === "tune_night" ? [{ key: "tune_lift" as const, label: "Lift Tune" }] : []),
+      ]} />
+    ) : (
+      <audio preload="none" controls src={media.audioSrc} aria-label={name}></audio>
+    )}
+  </div>
+)}
