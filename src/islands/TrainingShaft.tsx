@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
 import {
   Lift,
+  describeStopGap,
   formatMissLabel,
   resolveLiftTuning,
   type LiftDir,
@@ -48,14 +49,18 @@ export default function TrainingShaft() {
   const [perfectCount, setPerfectCount] = useState(0);
   const [stopCount, setStopCount] = useState(0);
   const [bestMissPx, setBestMissPx] = useState<number | null>(null);
-  const [lastStatus, setLastStatus] = useState<string>("Hold UP or W, then release early to coast onto Floor 3.");
-  const [lastWasPerfect, setLastWasPerfect] = useState<boolean | null>(null);
+  const [lastStatus, setLastStatus] = useState<string>(
+    "Hold Up (or W), then let go when the arrow meets the green band.",
+  );
+  const [lastResult, setLastResult] = useState<"idle" | "perfect" | "miss">("idle");
   const [activeDir, setActiveDir] = useState<LiftDir>(0);
 
   const dirRef = useRef<LiftDir>(0);
   const keyUpRef = useRef(false);
   const keyDownRef = useRef(false);
   const btnDirRef = useRef<LiftDir>(0);
+  const btnKeyDirRef = useRef<LiftDir>(0);
+  const activePointerIdRef = useRef<number | null>(null);
   const liftRef = useRef<Lift>(new Lift(resolveLiftTuning(wiki.tuning, "standard", false), FLOORS.length, 0));
   const targetRef = useRef(2);
   const markerRef = useRef(true);
@@ -84,6 +89,8 @@ export default function TrainingShaft() {
     let next: LiftDir = 0;
     if (btnDirRef.current !== 0) {
       next = btnDirRef.current;
+    } else if (btnKeyDirRef.current !== 0) {
+      next = btnKeyDirRef.current;
     } else if (keyUpRef.current && !keyDownRef.current) {
       next = 1;
     } else if (keyDownRef.current && !keyUpRef.current) {
@@ -93,7 +100,15 @@ export default function TrainingShaft() {
     setActiveDir(next);
   };
 
-  // Preload tiny pixel art images for Canvas drawing
+  const clearAllInput = () => {
+    keyUpRef.current = false;
+    keyDownRef.current = false;
+    btnDirRef.current = 0;
+    btnKeyDirRef.current = 0;
+    activePointerIdRef.current = null;
+    recomputeDir();
+  };
+
   useEffect(() => {
     const loadImg = (src: string): HTMLImageElement => {
       const img = new Image();
@@ -105,7 +120,7 @@ export default function TrainingShaft() {
     imagesRef.current.rooms = FLOORS.map((f) => loadImg(f.roomSrc));
   }, []);
 
-  // Keyboard support: W/S always (outside inputs); ArrowUp/ArrowDown when Training Shaft is focused
+  // Keyboard and global release guards so held controls never stick on interruption.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -134,23 +149,37 @@ export default function TrainingShaft() {
       } else if (e.key === "s" || e.key === "S" || e.key === "ArrowDown") {
         keyDownRef.current = false;
         recomputeDir();
+      } else if (e.key === " " || e.key === "Enter") {
+        btnKeyDirRef.current = 0;
+        recomputeDir();
       }
     };
 
-    const onBlur = () => {
-      keyUpRef.current = false;
-      keyDownRef.current = false;
-      btnDirRef.current = 0;
-      recomputeDir();
+    const onPointerRelease = (e: PointerEvent) => {
+      if (activePointerIdRef.current !== null && e.pointerId === activePointerIdRef.current) {
+        activePointerIdRef.current = null;
+        btnDirRef.current = 0;
+        recomputeDir();
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) clearAllInput();
     };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("blur", onBlur);
+    window.addEventListener("pointerup", onPointerRelease);
+    window.addEventListener("pointercancel", onPointerRelease);
+    window.addEventListener("blur", clearAllInput);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pointerup", onPointerRelease);
+      window.removeEventListener("pointercancel", onPointerRelease);
+      window.removeEventListener("blur", clearAllInput);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -175,43 +204,40 @@ export default function TrainingShaft() {
           audio.play("bump");
         } else if (ev.type === "opening") {
           audio.play(ev.fast ? "door_snap" : "door_open");
-        } else if (ev.type === "stop" && !ev.again) {
+        } else if (ev.type === "stop") {
+          if (ev.again) {
+            setLastStatus(describeStopGap(ev.missPx, false, ev.floor + 1, true));
+            continue;
+          }
           const absMiss = Math.abs(ev.missPx);
           setStopCount((c) => c + 1);
           setBestMissPx((prev) => (prev === null ? absMiss : Math.min(prev, absMiss)));
-          setLastWasPerfect(ev.perfect);
+          setLastResult(ev.perfect ? "perfect" : "miss");
 
           const isTarget = ev.floor === targetRef.current;
           const label = ev.perfect ? "PERFECT +$2" : formatMissLabel(ev.missPx);
           landingRef.current = {
             at: ev.at,
-            color: ev.perfect ? "#7be08a" : "#eb5046",
+            color: ev.perfect ? "#7be08a" : "#f08a3c",
             life: 1.4,
           };
           popsRef.current.push({
             x: ROOM_X + 94,
             y: lineY(ev.floor) - 42,
             text: label,
-            color: ev.perfect ? "#7be08a" : "#ffecaa",
-            life: 1.25,
-            maxLife: 1.25,
+            color: ev.perfect ? "#7be08a" : "#fff0c7",
+            life: 1.35,
+            maxLife: 1.35,
           });
 
+          setLastStatus(describeStopGap(ev.missPx, ev.perfect, ev.floor + 1, false));
           if (ev.perfect) {
             flashRef.current[ev.floor] = 1.0;
             setPerfectCount((p) => p + 1);
             audio.play("perfect");
             audio.playChime(ev.floor);
-            setLastStatus(
-              isTarget
-                ? `PERFECT on Floor ${ev.floor + 1} (${absMiss.toFixed(1)} px)! Doors snapped open in 0.12 s.`
-                : `PERFECT on Floor ${ev.floor + 1} (${absMiss.toFixed(1)} px)! Now try Floor ${targetRef.current + 1}.`,
-            );
           } else {
             audio.play("clunk");
-            setLastStatus(
-              `Stopped ${formatMissLabel(ev.missPx)} at Floor ${ev.floor + 1} — creeping level (0.60 s slow doors).`,
-            );
           }
 
           if (isTarget) {
@@ -256,37 +282,31 @@ export default function TrainingShaft() {
       }
       for (const p of popsRef.current) {
         p.life -= dt;
-        p.y -= 16 * dt;
+        p.y -= 14 * dt;
       }
       popsRef.current = popsRef.current.filter((p) => p.life > 0);
 
-      // Draw crisp 1x logical space onto 2x canvas
       ctx.save();
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.imageSmoothingEnabled = false;
 
-      // Sky background
-      ctx.fillStyle = "#74aad6";
+      // Sky & lawn
+      ctx.fillStyle = "#4b5079";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-      // Grass strip at ground
       ctx.fillStyle = "#6f9a5b";
       ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
       ctx.fillStyle = "#8ab86f";
       ctx.fillRect(0, GROUND_Y, CANVAS_W, 2);
 
       const towerTop = lineY(FLOORS.length);
-      // Roof cornice & engine house
       ctx.fillStyle = "#3e3a55";
       ctx.fillRect(SHAFT_X - 4, towerTop - 6, SHAFT_W + ROOM_W + 10, 7);
-      ctx.fillStyle = "#8f8ba6";
+      ctx.fillStyle = "#b5a0b3";
       ctx.fillRect(SHAFT_X - 4, towerTop - 6, SHAFT_W + ROOM_W + 10, 2);
       ctx.fillStyle = "#3e3a55";
       ctx.fillRect(SHAFT_X + 8, towerTop - 20, SHAFT_W - 16, 14);
       ctx.fillStyle = "#8f8ba6";
       ctx.fillRect(SHAFT_X + 10, towerTop - 18, SHAFT_W - 20, 2);
-
-      // Right exterior wall
       ctx.fillStyle = "#3e3a55";
       ctx.fillRect(ROOM_X + ROOM_W, towerTop, 6, GROUND_Y - towerTop);
 
@@ -295,41 +315,37 @@ export default function TrainingShaft() {
         const y = lineY(i);
         const roomImg = imagesRef.current.rooms[i];
         if (roomImg && roomImg.complete && roomImg.naturalWidth > 0) {
-          // Source is 768x128 (2x of 384x64). Crop left portion cleanly at 2:1 -> ROOM_W x 64
           ctx.drawImage(roomImg, 0, 0, ROOM_W * 2, 128, ROOM_X, y - FLOOR_H, ROOM_W, FLOOR_H);
         } else {
           ctx.fillStyle = "#484463";
           ctx.fillRect(ROOM_X, y - FLOOR_H, ROOM_W, FLOOR_H);
         }
 
-        // Girder slab (flashes green on PERFECT)
         const fl = flashRef.current[i];
-        ctx.fillStyle = fl > 0.1 ? "#7be08a" : "#3e3a55";
+        ctx.fillStyle = fl > 0.1 ? "#7be08a" : "#2e2a45";
         ctx.fillRect(ROOM_X, y - SLAB, ROOM_W, SLAB);
 
-        // Floor brass sign plate in top right
         const isGoal = i === targetRef.current;
         const signText = `${i + 1} ${FLOORS[i].name}`;
         ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
         const tw = Math.ceil(ctx.measureText(signText).width) + 10;
         const sx = ROOM_X + ROOM_W - tw - 4;
         const sy = y - FLOOR_H + 4;
-        ctx.fillStyle = "#3e3a55";
+        ctx.fillStyle = "#242138";
         ctx.fillRect(sx, sy, tw, 15);
-        ctx.fillStyle = isGoal ? "#7be08a" : "#ecc860";
+        ctx.fillStyle = isGoal ? "#7be08a" : "#ffcf65";
         ctx.fillRect(sx + 1, sy + 1, tw - 2, 13);
-        ctx.fillStyle = isGoal ? "#c7f7ce" : "#fbe6a0";
+        ctx.fillStyle = isGoal ? "#c7f7ce" : "#fff1ab";
         ctx.fillRect(sx + 1, sy + 1, tw - 2, 1);
-        ctx.fillStyle = "#2c2a42";
+        ctx.fillStyle = "#281e36";
         ctx.fillText(signText, sx + 5, sy + 11);
 
-        // Target floor beacon badge on the left sill
         if (isGoal) {
-          ctx.fillStyle = "#2c2a42";
-          ctx.fillRect(ROOM_X + 8, y - 24, 62, 16);
+          ctx.fillStyle = "#211e36";
+          ctx.fillRect(ROOM_X + 8, y - 24, 64, 16);
           ctx.strokeStyle = "#7be08a";
           ctx.lineWidth = 1;
-          ctx.strokeRect(ROOM_X + 8.5, y - 23.5, 61, 15);
+          ctx.strokeRect(ROOM_X + 8.5, y - 23.5, 63, 15);
           ctx.fillStyle = "#7be08a";
           ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("STOP HERE", ROOM_X + 12, y - 12);
@@ -337,14 +353,14 @@ export default function TrainingShaft() {
       }
 
       // Shaft well & guide rails
-      ctx.fillStyle = "#34324a";
+      ctx.fillStyle = "#302c48";
       ctx.fillRect(SHAFT_X, towerTop, SHAFT_W, GROUND_Y - towerTop + 8);
       ctx.fillStyle = "#3e3a55";
       ctx.fillRect(SHAFT_X, towerTop, 1, GROUND_Y - towerTop + 8);
-      ctx.fillStyle = "#54526e";
+      ctx.fillStyle = "#595470";
       ctx.fillRect(SHAFT_X + 2, towerTop, 1, GROUND_Y - towerTop + 8);
 
-      // Floor perfect-stop bands beside shaft
+      // Perfect-stop bands beside shaft
       for (let i = 0; i < FLOORS.length; i++) {
         const y = lineY(i) - SLAB;
         const px = lift.perfectPx;
@@ -357,19 +373,16 @@ export default function TrainingShaft() {
         ctx.fillRect(SHAFT_X - 5, y - px, 5, px * 2);
         ctx.fillStyle = "rgba(123, 224, 138, 0.45)";
         ctx.fillRect(SHAFT_X, y, SHAFT_W, 1);
-
-        // Floor landing door
         drawDoor(ROOM_X - 5, lineY(i), lift.floorIndex === i ? lift.door : 0);
       }
 
-      // Lift cables
+      // Lift cables & wooden car
       const carFloorY = Math.round(lineY(lift.pos));
       const carRoofY = carFloorY - FLOOR_H + 3;
       ctx.fillStyle = "#11101c";
       ctx.fillRect(SHAFT_X + 26, towerTop, 1, Math.max(0, carRoofY - towerTop));
       ctx.fillRect(SHAFT_X + 45, towerTop, 1, Math.max(0, carRoofY - towerTop));
 
-      // Wooden Lift Car
       const carImg = imagesRef.current.car;
       if (carImg && carImg.complete && carImg.naturalWidth > 0) {
         ctx.drawImage(carImg, SHAFT_X + 4, carRoofY);
@@ -378,23 +391,37 @@ export default function TrainingShaft() {
         ctx.fillRect(SHAFT_X + 4, carRoofY, 64, 61);
       }
 
+      // Miniature guest destination tag inside cab so trainees link the tag to the floor number.
+      const tagX = SHAFT_X + 29;
+      const tagY = carRoofY + 18;
+      ctx.fillStyle = "#211e36";
+      ctx.fillRect(tagX, tagY, 15, 19);
+      ctx.fillStyle = "#9a62d8";
+      ctx.fillRect(tagX + 1, tagY + 1, 13, 4);
+      ctx.fillStyle = "#fff9ec";
+      ctx.fillRect(tagX + 1, tagY + 5, 13, 11);
+      ctx.fillStyle = "#7be08a";
+      ctx.fillRect(tagX + 1, tagY + 16, 10, 2);
+      ctx.fillStyle = "#211e36";
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(targetRef.current + 1), tagX + 7.5, tagY + 14);
+      ctx.textAlign = "left";
+
       // Level pointer on left of car
       ctx.fillStyle = "#ffecaa";
       ctx.fillRect(SHAFT_X - 5, carFloorY - SLAB - 1, 9, 2);
 
-      // Inner car door
       drawDoor(ROOM_X - 9, carFloorY, lift.door);
 
-      // Landing marker flash
       if (landingRef.current) {
         const restY = Math.round(lineY(landingRef.current.at) - SLAB);
-        ctx.fillStyle = "#2c2a42";
+        ctx.fillStyle = "#211e36";
         ctx.fillRect(SHAFT_X - 13, restY - 2, 15, 4);
         ctx.fillStyle = landingRef.current.color;
         ctx.fillRect(SHAFT_X - 12, restY - 1, 13, 2);
       }
 
-      // Live coast Stop Marker matching ShiftView._draw_car()
       if (markerRef.current && lift.state === "MOVING" && Math.abs(lift.vel) > 0.05) {
         const stopY = Math.round(lineY(lift.predictedStop()) - SLAB);
         ctx.fillStyle = "#ffecaa";
@@ -407,7 +434,6 @@ export default function TrainingShaft() {
         ctx.fill();
       }
 
-      // Floating readable plates (PERFECT / X.X px high)
       ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
       for (const p of popsRef.current) {
         const alpha = Math.min(1, (p.life / p.maxLife) * 2);
@@ -415,7 +441,7 @@ export default function TrainingShaft() {
         const px = Math.round(p.x - tw / 2);
         const py = Math.round(p.y - 11);
         ctx.globalAlpha = alpha * 0.92;
-        ctx.fillStyle = "#2c2a42";
+        ctx.fillStyle = "#211e36";
         ctx.fillRect(px, py, tw, 15);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
@@ -431,250 +457,193 @@ export default function TrainingShaft() {
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  const holdDir = (dir: LiftDir) => {
+  const pressHold = (dir: LiftDir, e: PointerEvent) => {
+    e.preventDefault();
+    activePointerIdRef.current = e.pointerId;
+    const target = e.currentTarget as HTMLElement;
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      // Some synthetic or legacy touch events reject capture.
+    }
+    containerRef.current?.focus({ preventScroll: true });
     btnDirRef.current = dir;
     recomputeDir();
   };
 
-  const releaseDir = () => {
+  const releaseHold = (e?: PointerEvent) => {
+    if (e && activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+    activePointerIdRef.current = null;
     btnDirRef.current = 0;
     recomputeDir();
   };
 
   return (
     <div
+      class="lift-panel needs-js"
       ref={containerRef}
       tabIndex={0}
-      aria-label="Interactive Training Shaft"
-      style={{ display: "flex", flexDirection: "column", gap: "14px", outline: "none" }}
+      aria-label="Interactive lift training panel. Use W and S or arrow keys when focused, or hold the Up and Down buttons."
     >
-      {/* Rider Tag Anatomy Mini-Lesson */}
-      <div
-        class="px-panel--deep"
-        style={{
-          padding: "12px 14px",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "12px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          {/* Enlarged exact replica of ShiftView._tag() */}
-          <div
-            aria-hidden="true"
-            style={{
-              width: "44px",
-              background: "var(--edge)",
-              padding: "3px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "3px",
-              flexShrink: 0,
-            }}
-          >
-            <div style={{ background: "var(--trait-vip)", height: "24px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span
-                class="trait-chip__icon"
-                style={{
-                  width: "18px",
-                  height: "18px",
-                  backgroundColor: "#ffffff",
-                  maskImage: "url('/assets/made/traits/vip.png')",
-                  WebkitMaskImage: "url('/assets/made/traits/vip.png')",
-                }}
-              />
-            </div>
-            <div
-              class="code-font"
-              style={{
-                background: "#ffffff",
-                color: "#1f1c30",
-                fontSize: "20px",
-                fontWeight: 800,
-                lineHeight: "24px",
-                textAlign: "center",
-              }}
-            >
-              4
-            </div>
-            <div style={{ background: "var(--ink)", height: "6px" }}>
-              <div style={{ background: "var(--good)", width: "75%", height: "100%" }} />
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "14px" }}>
-            <span class="px-font" style={{ fontSize: "15px", color: "var(--brass)" }}>
-              Read every rider tag in 1 second:
-            </span>
-            <span>
-              <strong style={{ color: "var(--trait-vip)" }}>Top color &amp; icon</strong> = trait (who clashes with whom)
-            </span>
-            <span>
-              <strong style={{ color: "var(--white)" }}>Middle number (4)</strong> = floor they want to reach
-            </span>
-            <span>
-              <strong style={{ color: "var(--good)" }}>Bottom bar</strong> = patience left (walk-out costs -$6)
-            </span>
-          </div>
+      <div class="train-dest" data-result={lastResult}>
+        <div class="guest-tag" aria-hidden="true" title="Guest tag: trait color, destination floor, patience bar">
+          <div class="guest-tag-top" />
+          <div class="guest-tag-num">{targetFloor + 1}</div>
+          <div class="guest-tag-bar"><span /></div>
         </div>
-        <a class="px-btn px-btn--sm" href="/guide">
-          FULL FIELD MANUAL →
-        </a>
+        <div class="train-dest-copy">
+          <div class="train-dest-title">
+            Stop at Floor {targetFloor + 1} - {FLOORS[targetFloor].name}
+          </div>
+          <p class="train-dest-gap" aria-live="polite" aria-atomic="true">
+            {lastStatus}
+          </p>
+        </div>
       </div>
 
-      {/* Main Shaft + Controls Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "16px", alignItems: "start" }}>
-        {/* Canvas Container */}
-        <div
-          class="px-panel--deep"
-          style={{ padding: "10px", display: "flex", flexDirection: "column", gap: "8px", alignItems: "center" }}
-        >
-          <canvas
-            ref={canvasRef}
-            width={CANVAS_W * 2}
-            height={CANVAS_H * 2}
-            class="pixel-art"
-            style={{
-              width: "100%",
-              maxWidth: `${CANVAS_W * 2}px`,
-              height: "auto",
-              border: "2px solid var(--edge)",
-              touchAction: "none",
+      <div class="train-shaft-wrap">
+        <canvas
+          ref={canvasRef}
+          width={CANVAS_W * 2}
+          height={CANVAS_H * 2}
+          role="img"
+          aria-label={`Four-floor training shaft. Guest wants Floor ${targetFloor + 1}, ${FLOORS[targetFloor].name}.`}
+          onClick={() => containerRef.current?.focus({ preventScroll: true })}
+        />
+      </div>
+
+      <div class="train-controls">
+        <div class="hold-row">
+          <button
+            type="button"
+            class="hold-btn"
+            data-active={activeDir === 1}
+            aria-pressed={activeDir === 1}
+            onPointerDown={(e) => pressHold(1, e)}
+            onPointerUp={releaseHold}
+            onPointerCancel={releaseHold}
+            onLostPointerCapture={() => releaseHold()}
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                btnKeyDirRef.current = 1;
+                recomputeDir();
+              }
             }}
-            onClick={() => containerRef.current?.focus()}
-          />
-
-          {/* Big Touch & Mouse Hold Buttons */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", width: "100%" }}>
-            <button
-              type="button"
-              class={`px-btn ${activeDir === 1 ? "px-btn--brass" : ""}`}
-              style={{ touchAction: "none", padding: "12px 10px", fontSize: "14px", whiteSpace: "nowrap" }}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                containerRef.current?.focus();
-                holdDir(1);
-              }}
-              onPointerUp={releaseDir}
-              onPointerLeave={releaseDir}
-              onPointerCancel={releaseDir}
-            >
-              ▲ HOLD UP [W]
-            </button>
-            <button
-              type="button"
-              class={`px-btn ${activeDir === -1 ? "px-btn--brass" : ""}`}
-              style={{ touchAction: "none", padding: "12px 10px", fontSize: "14px", whiteSpace: "nowrap" }}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                containerRef.current?.focus();
-                holdDir(-1);
-              }}
-              onPointerUp={releaseDir}
-              onPointerLeave={releaseDir}
-              onPointerCancel={releaseDir}
-            >
-              ▼ HOLD DOWN [S]
-            </button>
-          </div>
-        </div>
-
-        {/* Right Telemetry & Preset Panel */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div
-            class="px-panel--deep"
-            style={{
-              padding: "12px 14px",
-              borderColor:
-                lastWasPerfect === true
-                  ? "var(--good)"
-                  : lastWasPerfect === false
-                    ? "var(--warn)"
-                    : "var(--brass)",
+            onBlur={() => {
+              if (btnKeyDirRef.current === 1) {
+                btnKeyDirRef.current = 0;
+                recomputeDir();
+              }
             }}
           >
-            <div class="px-label" style={{ color: "var(--brass)", marginBottom: "4px" }}>
-              TARGET: FLOOR {targetFloor + 1} ({FLOORS[targetFloor].name.toUpperCase()})
-            </div>
-            <p class="body-copy" style={{ margin: 0, fontWeight: 600 }}>
-              {lastStatus}
-            </p>
+            <span class="hold-label">
+              <svg width="10" height="7" viewBox="0 0 10 7" fill="currentColor" aria-hidden="true">
+                <path d="M5 0L10 7H0Z" />
+              </svg>
+              Hold Up
+            </span>
+            <small>Key W / ↑</small>
+          </button>
+          <button
+            type="button"
+            class="hold-btn"
+            data-active={activeDir === -1}
+            aria-pressed={activeDir === -1}
+            onPointerDown={(e) => pressHold(-1, e)}
+            onPointerUp={releaseHold}
+            onPointerCancel={releaseHold}
+            onLostPointerCapture={() => releaseHold()}
+            onKeyDown={(e) => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                btnKeyDirRef.current = -1;
+                recomputeDir();
+              }
+            }}
+            onBlur={() => {
+              if (btnKeyDirRef.current === -1) {
+                btnKeyDirRef.current = 0;
+                recomputeDir();
+              }
+            }}
+          >
+            <span class="hold-label">
+              <svg width="10" height="7" viewBox="0 0 10 7" fill="currentColor" aria-hidden="true">
+                <path d="M0 0H10L5 7Z" />
+              </svg>
+              Hold Down
+            </span>
+            <small>Key S / ↓</small>
+          </button>
+        </div>
+
+        <div class="train-stats">
+          <div class="train-stat">
+            <span>Perfects</span>
+            <strong>{perfectCount}</strong>
           </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
-            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
-              <div class="px-label">PERFECTS</div>
-              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--good)" }}>
-                {perfectCount}
-              </div>
-            </div>
-            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
-              <div class="px-label">STOPS</div>
-              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--paper)" }}>
-                {stopCount}
-              </div>
-            </div>
-            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
-              <div class="px-label">BEST MISS</div>
-              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--brass)" }}>
-                {bestMissPx !== null ? `${bestMissPx.toFixed(1)}px` : "—"}
-              </div>
-            </div>
+          <div class="train-stat">
+            <span>Stops</span>
+            <strong>{stopCount}</strong>
           </div>
-
-          {/* Handling Preset Selector */}
-          <div class="px-panel--deep" style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" }}>
-            <div>
-              <div class="px-label" style={{ marginBottom: "6px" }}>HANDLING PRESET (EXACT GAME PHYSICS)</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                {(["heavy", "standard", "nimble"] as LiftPreset[]).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    class={`px-btn px-btn--sm ${preset === p ? "px-btn--brass" : ""}`}
-                    onClick={() => {
-                      audio.play("choose");
-                      setPreset(p);
-                    }}
-                  >
-                    {p.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              <button
-                type="button"
-                class={`px-btn px-btn--sm ${showMarker ? "px-btn--active" : ""}`}
-                onClick={() => {
-                  audio.play("choose");
-                  setShowMarker((v) => !v);
-                }}
-                aria-pressed={showMarker}
-              >
-                STOP MARKER: {showMarker ? "ON" : "OFF"}
-              </button>
-              <button
-                type="button"
-                class={`px-btn px-btn--sm ${catchHelp ? "px-btn--active" : ""}`}
-                onClick={() => {
-                  audio.play("choose");
-                  setCatchHelp((v) => !v);
-                }}
-                aria-pressed={catchHelp}
-              >
-                CATCH HELP (+3px): {catchHelp ? "ON" : "OFF"}
-              </button>
-            </div>
-
-            <p class="body-dim" style={{ margin: 0, fontSize: "13px" }}>
-              Tip: Watch the white triangle beside the shaft. When it hits the green floor band, let go — the cab coasts to rest within ±3 px for a fast 0.12 s door snap and +$2 bonus!
-            </p>
+          <div class="train-stat">
+            <span>Best gap</span>
+            <strong>{bestMissPx !== null ? `${bestMissPx.toFixed(1)} px` : "—"}</strong>
           </div>
         </div>
+      </div>
+
+      <div class="train-assists">
+        <div class="assist-group" role="group" aria-label="Handling preset">
+          <span class="assist-label">Cab feel</span>
+          {(["heavy", "standard", "nimble"] as LiftPreset[]).map((p) => (
+            <button
+              key={p}
+              type="button"
+              class="assist-btn"
+              aria-pressed={preset === p}
+              onClick={() => {
+                audio.play("choose");
+                setPreset(p);
+              }}
+            >
+              {p[0].toUpperCase() + p.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        <div class="assist-group" role="group" aria-label="Stop assists">
+          <button
+            type="button"
+            class="assist-btn"
+            aria-pressed={showMarker}
+            onClick={() => {
+              audio.play("choose");
+              setShowMarker((v) => !v);
+            }}
+          >
+            Stop marker: {showMarker ? "On" : "Off"}
+          </button>
+          <button
+            type="button"
+            class="assist-btn"
+            aria-pressed={catchHelp}
+            onClick={() => {
+              audio.play("choose");
+              setCatchHelp((v) => !v);
+            }}
+          >
+            Catch help (+3 px): {catchHelp ? "On" : "Off"}
+          </button>
+        </div>
+
+        <p class="train-note">
+          The guest tag shows their trait color, floor number, and patience bar. Land within ±3 px for fast doors and +$2.{" "}
+          <a class="text-link" href="/guide">Read the manual</a>
+        </p>
       </div>
     </div>
   );

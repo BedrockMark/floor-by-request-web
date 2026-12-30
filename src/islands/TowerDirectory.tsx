@@ -1,242 +1,176 @@
-import { useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { TargetedMouseEvent } from "preact";
 import { audio } from "../lib/audio";
-import { publishInspect } from "../lib/inspectBus";
-import { paginateItems } from "../lib/pagination";
-import { getSynergyItems, wiki } from "../lib/wikiData";
-import BrassPlaqueCard from "./BrassPlaqueCard";
-import PaginationBar from "./PaginationBar";
+import { linkedItems, wiki } from "../lib/wikiData";
 
-const FLOORS = wiki.items.filter((i) => i.slot === "floor");
-const PAGE_SIZE = 6;
+// Stack floors bottom-to-top visually so F01 Lobby stays on ground stop 1.
+const FLOORS_TOP_DOWN = [...wiki.items.filter((i) => i.slot === "floor")].reverse();
 
 export default function TowerDirectory() {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [gossipIndex, setGossipIndex] = useState<Record<string, number>>({});
-  const [page, setPage] = useState<number>(1);
-  const [showAll, setShowAll] = useState<boolean>(false);
-  const topRef = useRef<HTMLDivElement | null>(null);
+  const [activeStop, setActiveStop] = useState<number>(FLOORS_TOP_DOWN.length);
+  const rowRefs = useRef<Record<string, HTMLElement | null>>({});
+  const triggerRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
-  const slice = useMemo(
-    () => paginateItems(FLOORS, page, PAGE_SIZE, showAll),
-    [page, showAll],
-  );
+  useEffect(() => {
+    let raf = 0;
+    const updateActive = () => {
+      raf = 0;
+      const mid = window.innerHeight * 0.45;
+      let bestDist = Infinity;
+      let bestStop = 1;
+      FLOORS_TOP_DOWN.forEach((floor, idx) => {
+        const el = rowRefs.current[floor.id];
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestStop = FLOORS_TOP_DOWN.length - idx;
+        }
+      });
+      setActiveStop(bestStop);
+    };
 
-  const toggleFloor = (id: string, chimeIndex: number | null, name: string, rule: string) => {
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateActive);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  const closeRoom = (id: string) => {
+    setOpenId(null);
+    triggerRefs.current[id]?.focus({ preventScroll: true });
+  };
+
+  const selectRoom = (
+    event: TargetedMouseEvent<HTMLAnchorElement>,
+    id: string,
+    chimeIndex: number | null,
+  ) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    if (openId === id) {
+      setOpenId(null);
+      return;
+    }
     if (chimeIndex !== null) {
       audio.playChime(chimeIndex);
     }
-    publishInspect({ id, name, rule, slot: "floor" });
-    setOpenId((prev) => (prev === id ? null : id));
-  };
-
-  const nextGossip = (id: string, total: number) => {
-    audio.play("chat");
-    setGossipIndex((prev) => ({ ...prev, [id]: ((prev[id] ?? 0) + 1) % total }));
-  };
-
-  const changePage = (nextPage: number, scrollTop = false) => {
-    setPage(nextPage);
-    setOpenId(null);
-    if (scrollTop) {
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    setOpenId(id);
+    // Keep the selected strip visible above its note on narrow screens.
+    requestAnimationFrame(() => {
+      rowRefs.current[id]?.scrollIntoView({ behavior: "auto", block: "nearest" });
+    });
   };
 
   return (
-    <div ref={topRef} style={{ display: "flex", flexDirection: "column", gap: "12px", scrollMarginTop: "96px" }}>
-      <p class="body-dim" style={{ margin: 0, fontSize: "13px" }}>
-        Click any floor cutaway to ring its pentatonic elevator chime and inspect its brass plaque, rule, and rider gossip.
-      </p>
+    <div
+      class="cutaway"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && openId) {
+          event.preventDefault();
+          closeRoom(openId);
+        }
+      }}
+    >
+      <div class="cutaway-roof" aria-hidden="true">
+        <div class="cutaway-motor" />
+      </div>
 
-      <PaginationBar
-        page={slice.page}
-        totalPages={slice.totalPages}
-        totalItems={slice.totalItems}
-        startIndex={slice.startIndex}
-        endIndex={slice.endIndex}
-        showAll={slice.showAll}
-        itemLabel="floors"
-        onPageChange={(p) => changePage(p, false)}
-        onToggleShowAll={() => {
-          setShowAll((v) => !v);
-          setPage(1);
-        }}
-      />
+      <div class="cutaway-body">
+        <div class="cutaway-shaft" aria-hidden="true">
+          <div class="cutaway-car">
+            <img src="/assets/made/car/wood.png" alt="" width={64} height={61} />
+            <span class="cutaway-car-num">{activeStop}</span>
+          </div>
+        </div>
 
-      <div style={{ display: "flex", flexDirection: "column", border: "2px solid var(--edge)", background: "var(--ink-deep)" }}>
-        {slice.items.map((floor, idx) => {
-          const floorNumber = (slice.startIndex - 1) + idx + 1;
-          const isOpen = openId === floor.id;
-          const roomSrc = floor.media?.kind === "room" ? floor.media.src : "";
-          const { outgoing, incoming } = getSynergyItems(floor.id);
-          const links = [...outgoing, ...incoming.filter((x) => !outgoing.some((o) => o.id === x.id))];
-          const gIdx = gossipIndex[floor.id] ?? 0;
-          const quote = floor.gossip[gIdx] ?? "";
+        <div class="cutaway-stack">
+          {FLOORS_TOP_DOWN.map((floor, idx) => {
+            const stopNumber = FLOORS_TOP_DOWN.length - idx;
+            const isOpen = openId === floor.id;
+            const roomSrc = floor.media?.kind === "room" ? floor.media.src : "";
+            const related = linkedItems(floor.id);
+            const gossipLine = floor.gossip[0] ?? floor.summary;
 
-          return (
-            <div
-              key={floor.id}
-              style={{
-                borderBottom: idx < slice.items.length - 1 ? "4px solid var(--edge)" : "none",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => toggleFloor(floor.id, floor.chimeIndex, floor.name, floor.rule)}
-                onMouseEnter={() =>
-                  publishInspect({ id: floor.id, name: floor.name, rule: floor.rule, slot: "floor" })
-                }
-                onFocus={() =>
-                  publishInspect({ id: floor.id, name: floor.name, rule: floor.rule, slot: "floor" })
-                }
-                aria-expanded={isOpen}
-                style={{
-                  position: "relative",
-                  display: "block",
-                  width: "100%",
-                  padding: 0,
-                  border: "none",
-                  background: "var(--ink)",
-                  cursor: "pointer",
-                  textAlign: "left",
+            return (
+              <section
+                key={floor.id}
+                class="cutaway-floor"
+                ref={(el) => {
+                  rowRefs.current[floor.id] = el;
                 }}
               >
-                {roomSrc && (
-                  <img
-                    src={roomSrc}
-                    alt={`${floor.name} hotel floor cutaway`}
-                    width={768}
-                    height={128}
-                    loading="lazy"
-                    class="pixel-art"
-                    style={{
-                      width: "100%",
-                      height: "auto",
-                      aspectRatio: "6 / 1",
-                      outline: isOpen ? "2px solid var(--brass)" : "none",
-                      outlineOffset: "-2px",
-                    }}
-                  />
+                <a
+                  href={"/item/" + floor.id}
+                  class="cutaway-strip"
+                  ref={(el) => {
+                    triggerRefs.current[floor.id] = el;
+                  }}
+                  aria-expanded={isOpen}
+                  aria-controls={"note-" + floor.id}
+                  aria-label={`${floor.name} (stop ${stopNumber}, code ${floor.id})`}
+                  onClick={(event) => selectRoom(event, floor.id, floor.chimeIndex)}
+                >
+                  {roomSrc && (
+                    <img
+                      src={roomSrc}
+                      alt={`${floor.name} cutaway`}
+                      width={768}
+                      height={128}
+                      loading={stopNumber <= 4 ? "eager" : "lazy"}
+                    />
+                  )}
+                  <span class="cutaway-sign">{floor.name}</span>
+                </a>
+
+                {isOpen && (
+                  <div class="cutaway-note" id={"note-" + floor.id} role="region" aria-label={floor.name + " details"}>
+                    <div class="cutaway-note-head">
+                      <h2>{floor.name}</h2>
+                      <span class="cutaway-note-code">
+                        Front Desk code<strong>{floor.id}</strong>
+                      </span>
+                    </div>
+                    <p class="cutaway-gossip">“{gossipLine}”</p>
+                    <p class="cutaway-rule">{floor.rule}</p>
+                    <div class="cutaway-actions">
+                      <a class="brass-action" href={"/item/" + floor.id}>Open in Wiki</a>
+                      <a class="text-link" href={"/front-desk?code=" + floor.id}>Front Desk</a>
+                      {related.map((other) => (
+                        <a key={other.id} class="text-link" href={"/item/" + other.id}>
+                          {other.name} ({other.id})
+                        </a>
+                      ))}
+                      <button
+                        type="button"
+                        class="cutaway-close"
+                        onClick={() => closeRoom(floor.id)}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
                 )}
-                <span
-                  class="brass-sign brass-sign--room"
-                  style={{ position: "absolute", top: "6px", right: "6px" }}
-                >
-                  <span class="brass-sign__num">{floorNumber}</span>
-                  <span>{floor.name}</span>
-                </span>
-                <span
-                  class="slot-pill"
-                  style={{
-                    position: "absolute",
-                    bottom: "6px",
-                    left: "6px",
-                    background: "rgba(44, 42, 66, 0.9)",
-                    color: isOpen ? "var(--good)" : "var(--paper)",
-                  }}
-                >
-                  {floor.id} · {isOpen ? "OPEN ▲" : "INSPECT ▼"}
-                </span>
-              </button>
-
-              {isOpen && (
-                <div
-                  style={{
-                    padding: "14px",
-                    background: "var(--ink)",
-                    borderTop: "2px solid var(--brass)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "12px",
-                  }}
-                >
-                  <BrassPlaqueCard
-                    id={floor.id}
-                    name={floor.name}
-                    summary={floor.summary}
-                    credit={floor.credit}
-                    slot="Floor"
-                    compact
-                  />
-
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "start" }}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                      <div class="px-label" style={{ color: "var(--brass)" }}>FLOOR RULE</div>
-                      <p class="body-copy" style={{ margin: 0, fontWeight: 600 }}>
-                        {floor.rule}
-                      </p>
-                      {links.length > 0 && (
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-                          <span class="px-label">SYNERGY:</span>
-                          {links.map((l) => (
-                            <a key={l.id} href={`/item/${l.id}`} class="slot-pill" style={{ color: "var(--good)", borderColor: "var(--good)" }}>
-                              No. {l.id} {l.name}
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {quote && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                        <blockquote class="speech-bubble" style={{ margin: 0 }}>
-                          “{quote}”
-                        </blockquote>
-                        {floor.gossip.length > 1 && (
-                          <div>
-                            <button
-                              type="button"
-                              class="px-btn px-btn--sm"
-                              onClick={() => nextGossip(floor.id, floor.gossip.length)}
-                            >
-                              NEXT GOSSIP ({gIdx + 1}/{floor.gossip.length})
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--edge)", paddingTop: "10px" }}>
-                    <span class="body-dim" style={{ fontSize: "12px" }}>
-                      Front Desk code: <strong style={{ color: "var(--brass)" }}>{floor.id}</strong>
-                    </span>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                      <a class="px-btn px-btn--sm" href={`/front-desk?code=${floor.id}`}>
-                        KEYPAD LOOKUP
-                      </a>
-                      <a class="px-btn px-btn--sm px-btn--brass" href={`/item/${floor.id}`}>
-                        OPEN FULL DOSSIER →
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+              </section>
+            );
+          })}
+        </div>
       </div>
 
-      <PaginationBar
-        page={slice.page}
-        totalPages={slice.totalPages}
-        totalItems={slice.totalItems}
-        startIndex={slice.startIndex}
-        endIndex={slice.endIndex}
-        showAll={slice.showAll}
-        itemLabel="floors"
-        onPageChange={(p) => changePage(p, true)}
-        onToggleShowAll={() => {
-          setShowAll((v) => !v);
-          setPage(1);
-        }}
-      />
-
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <a class="px-btn px-btn--sm" href="/wiki?slot=floor">
-          FILTER FLOORS IN FULL WIKI →
-        </a>
-      </div>
+      <div class="cutaway-ground" aria-hidden="true" />
     </div>
   );
 }

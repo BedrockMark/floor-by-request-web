@@ -7,21 +7,19 @@ interface Props {
 
 const { currentPath } = Astro.props;
 const activePath = normalizePath(currentPath);
+const SHORT_LABELS: Record<string, string> = {
+  "/training": "Training shaft",
+  "/clash": "Clash lab",
+};
+const siblings = PRACTICE_TABS.filter((tab) => normalizePath(tab.href) !== activePath);
 ---
 
-<nav class="sub-tabs" aria-label="Practice labs">
+<nav class="practice-tabs" aria-label="Practice rooms">
   {
-    PRACTICE_TABS.map((tab) => {
-      const isActive = activePath === normalizePath(tab.href);
-      return (
-        <a
-          href={tab.href}
-          class={`px-btn px-btn--sm ${isActive ? "px-btn--brass" : ""}`}
-          aria-current={isActive ? "page" : undefined}
-        >
-          {tab.label}
-        </a>
-      );
-    })
+    siblings.map((tab) => (
+      <a href={tab.href} class="text-link">
+        {SHORT_LABELS[tab.href] ?? tab.label}
+      </a>
+    ))
   }
 </nav>

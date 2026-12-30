@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Lift, formatMissLabel, resolveLiftTuning } from "./liftPhysics";
+import { Lift, describeStopGap, formatMissLabel, resolveLiftTuning } from "./liftPhysics";
 import { wiki } from "./wikiData";
 
 const DT = wiki.tuning.tick; // 1 / 120 s
@@ -130,5 +130,31 @@ describe("Lift physics (1:1 port of core/sim/lift.gd)", () => {
     assisted.vel = 0;
     const ev = assisted.step(DT, 0);
     expect(ev.some((e) => e.type === "stop" && e.perfect)).toBe(true);
+  });
+
+  it("enforces the exact ±3.0 px boundary and formats plain-language stop gaps", () => {
+    for (const px of [3.0, -3.0]) {
+      const lift = new Lift(wiki.tuning, 5, 0);
+      lift.state = "MOVING";
+      lift.floorIndex = -1;
+      lift.pos = 1 + px / 64;
+      lift.vel = 0;
+      const ev = lift.step(DT, 0).find((e) => e.type === "stop");
+      expect(ev?.type === "stop" && ev.perfect).toBe(true);
+    }
+    for (const px of [3.01, -3.01]) {
+      const lift = new Lift(wiki.tuning, 5, 0);
+      lift.state = "MOVING";
+      lift.floorIndex = -1;
+      lift.pos = 1 + px / 64;
+      lift.vel = 0;
+      const ev = lift.step(DT, 0).find((e) => e.type === "stop");
+      expect(ev?.type === "stop" && ev.perfect).toBe(false);
+    }
+
+    expect(describeStopGap(0.8, true, 3, false)).toContain("Perfect stop at Floor 3 (0.8 px off)");
+    expect(describeStopGap(5.2, false, 3, false)).toContain("Stopped 5.2 px too high at Floor 3");
+    expect(describeStopGap(-4.1, false, 2, false)).toContain("Stopped 4.1 px too low at Floor 2");
+    expect(describeStopGap(0, false, 3, true)).toContain("Already stopped at Floor 3");
   });
 });

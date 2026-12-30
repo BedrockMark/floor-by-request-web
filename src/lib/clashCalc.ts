@@ -283,3 +283,40 @@ function capitalize(word: string): string {
 function formatSignedDollar(n: number): string {
   return n < 0 ? `-$${Math.abs(n)}` : `$${n}`;
 }
+
+export interface ClashDeltaReport {
+  report: ClashReport;
+  savedByCat: boolean[];
+  uncalmedPays: number[];
+}
+
+/** Compare the active car against the same riders without F21 Cat Basket. */
+export function evaluateCarWithDelta(
+  input: ClashInput,
+  table: TraitsTable,
+  itemsById: Record<string, WikiItem>,
+  speedSpan = 40.0,
+): ClashDeltaReport {
+  const report = evaluateCar(input, table, itemsById, speedSpan);
+  const luggage = input.luggage ?? [];
+  const hasCat = luggage.includes("F21");
+  if (!hasCat) {
+    return {
+      report,
+      savedByCat: report.riders.map(() => false),
+      uncalmedPays: report.riders.map((r) => r.finalPay),
+    };
+  }
+  const withoutCat = evaluateCar(
+    { ...input, luggage: luggage.filter((id) => id !== "F21") },
+    table,
+    itemsById,
+    speedSpan,
+  );
+  const savedByCat = report.riders.map((r, idx) => {
+    const prev = withoutCat.riders[idx];
+    return Boolean(prev && prev.spoilt && !r.spoilt);
+  });
+  const uncalmedPays = withoutCat.riders.map((r) => r.finalPay);
+  return { report, savedByCat, uncalmedPays };
+}

@@ -1,26 +1,30 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import PracticeTabs from "../components/PracticeTabs.astro";
-import ShiftLoopStrip from "../components/ShiftLoopStrip.astro";
 import TrainingShaft from "../islands/TrainingShaft";
+import { wiki } from "../lib/wikiData";
+import "../styles/training.css";
 ---
 
 <TowerLayout
-  title="Training Shaft — 30-Second Lift Onboarding | Floor by Request"
-  description="Practice exact Floor by Request lift coasting physics, +/-3 px perfect stops, rider tag reading, and handling presets right in your browser."
-  roofLabel="TRAINING SHAFT"
+  interior
+  title="Training Shaft | Floor by Request"
+  description="Practice exact lift coasting physics, ±3 px perfect stops, and handling presets right in your browser."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">PRACTICE LAB · INTERACTIVE SIMULATOR</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Training Shaft</h1>
-      </div>
-      <BrassSignPlate number="1" label="Training" />
+  <section class="train-page">
+    <div class="train-heading">
+      <h1 class="sign">Training shaft</h1>
+      <PracticeTabs currentPath={Astro.url.pathname} />
     </div>
-    <PracticeTabs currentPath={Astro.url.pathname} />
     <TrainingShaft client:load />
-    <ShiftLoopStrip />
+    <noscript>
+      <div class="train-fallback">
+        <p>Hold Up or Down (W/S or arrow keys), then release early so the car coasts into the ±3 px green floor band for fast doors and +$2.</p>
+        <p>
+          <a href="/guide">Read the operator’s manual</a> ·{" "}
+          <a href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">Play free on itch.io</a>
+        </p>
+      </div>
+    </noscript>
   </section>
 </TowerLayout>

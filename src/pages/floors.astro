@@ -1,26 +1,34 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import TowerDirectory from "../islands/TowerDirectory";
 import { wiki } from "../lib/wikiData";
+import "../styles/floors.css";
+
+const floors = wiki.items.filter((i) => i.slot === "floor");
 ---
 
 <TowerLayout
-  title={`Floor Cutaways (${wiki.meta.slotCounts.floor ?? 0} Rooms) | Floor by Request`}
-  description="Inspect every hotel floor cutaway, ring its pentatonic elevator chime, read brass plaques, and flip through rider gossip."
-  roofLabel="FLOOR CUTAWAYS"
+  interior
+  title="Hotel Floors | Floor by Request"
+  description="Browse every hotel room stacked in one continuous cutaway. Select a floor to read its rule, hear its chime, and follow its Front Desk code."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">HOTEL WIKI · {wiki.meta.slotCounts.floor ?? 0} ROOM CUTAWAYS</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Floor Cutaways</h1>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
-        <BrassSignPlate label="Floors" />
-      </div>
+  <section class="floors-page">
+    <div class="floors-heading">
+      <h1 class="sign">Hotel floors</h1>
+      <a href="/wiki" class="text-link">Hotel register</a>
     </div>
+    <p class="floors-lead">
+      Lobby sits on the ground floor while other rooms are drafted above it each run.
+      A room’s stop number changes from run to run — its Front Desk code (like F06 for Jail) stays the same.
+    </p>
     <TowerDirectory client:load />
+    <noscript>
+      <div class="floors-fallback">
+        <p>Select any room above to open its Wiki page and Front Desk code.</p>
+        {floors.map((floor) => (
+          <a href={"/item/" + floor.id}>{floor.id} · {floor.name} — {floor.rule}</a>
+        ))}
+      </div>
+    </noscript>
   </section>
 </TowerLayout>

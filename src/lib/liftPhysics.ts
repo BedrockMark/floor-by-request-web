@@ -64,6 +64,24 @@ export function formatMissLabel(missPx: number): string {
   return missPx > 0 ? `${px} px high` : `${px} px low`;
 }
 
+/** Plain-language stop feedback for the Training Shaft panel. */
+export function describeStopGap(
+  missPx: number,
+  perfect: boolean,
+  floorNum: number,
+  again: boolean,
+): string {
+  if (again) {
+    return `Already stopped at Floor ${floorNum} — drive to another floor for a fresh stop.`;
+  }
+  const absPx = (Math.ceil(Math.abs(missPx) * 10 - 1e-9) / 10).toFixed(1);
+  if (perfect) {
+    return `Perfect stop at Floor ${floorNum} (${absPx} px off) — fast doors, +$2.`;
+  }
+  const direction = missPx > 0 ? "too high" : "too low";
+  return `Stopped ${absPx} px ${direction} at Floor ${floorNum} — lift creeps level (slow doors).`;
+}
+
 export class Lift {
   floors: number;
   pos: number;

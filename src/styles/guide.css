@@ -1,0 +1,304 @@
+/* /guide — Operator's pocket manual with annotated stop, worked fare, and sticky trait matrix. */
+.guide-page {
+  width: min(100%, 960px);
+  margin: auto;
+}
+.guide-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 18px;
+}
+
+.manual-sheet {
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--night);
+  box-shadow: 0 0 0 3px #20182f, 0 8px #181427;
+  display: grid;
+  gap: 22px;
+}
+.manual-sheet h2 {
+  font: clamp(26px, 3vw, 34px)/0.98 var(--pixel);
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.manual-sheet p,
+.manual-sheet li {
+  max-width: 66ch;
+  font-size: clamp(16px, 1.3vw, 17px);
+  line-height: 1.55;
+  color: #efeaf7;
+}
+.manual-sheet ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.manual-sheet a.inline-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* First annotated stop paired directly with Practice CTA. */
+.annotated-stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #413c5c;
+}
+.annotated-stop img {
+  width: 100%;
+  height: auto;
+  border: 3px solid #1b182c;
+  box-shadow: 0 5px #141122;
+}
+.annotated-copy {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.tag-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tag-mini {
+  flex-shrink: 0;
+  width: 36px;
+  background: #1a172b;
+  padding: 3px;
+  display: grid;
+  gap: 2px;
+}
+.tag-mini-top {
+  height: 9px;
+  background: var(--trait-vip);
+}
+.tag-mini-num {
+  background: #fff9ec;
+  color: #261f38;
+  text-align: center;
+  font: 28px/0.86 var(--pixel);
+  padding-bottom: 2px;
+}
+.tag-mini-bar {
+  height: 5px;
+  background: #3a3454;
+}
+.tag-mini-bar span {
+  display: block;
+  width: 72%;
+  height: 100%;
+  background: #7be08a;
+}
+.annotated-copy ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: #e6e0f2;
+}
+.annotated-copy .brass-action {
+  width: fit-content;
+}
+
+.manual-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px 28px;
+}
+.manual-block {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.manual-block h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--cream);
+}
+
+/* Cream pocket receipt for the worked fare example. */
+.worked-fare {
+  background: #fff0c7;
+  color: #322039;
+  padding: 18px clamp(14px, 2.2vw, 24px);
+  max-width: 560px;
+  box-shadow: inset 0 6px #e4bb8f, 0 5px #151224;
+}
+.worked-fare h2 {
+  color: #5b2d2b;
+  margin-bottom: 6px;
+}
+.worked-fare p {
+  color: #5d362d;
+  font-size: 15.5px;
+  margin-bottom: 10px;
+}
+.worked-fare dl {
+  display: grid;
+  gap: 6px;
+  padding-block: 8px;
+  border-top: 2px dashed #be896b;
+  border-bottom: 2px dashed #be896b;
+}
+.worked-fare dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15.5px;
+}
+.worked-fare dd {
+  font: 24px/1 var(--pixel);
+  color: #245c36;
+  white-space: nowrap;
+}
+.worked-fare-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 10px;
+  font-weight: 700;
+  color: #4a2824;
+}
+.worked-fare-total strong {
+  font: 36px/0.9 var(--pixel);
+  color: #245c36;
+}
+
+/* Readable tables on narrow screens with sticky left column for the 7x7 trait matrix. */
+.scroll-hint {
+  font-size: 14px;
+  color: #cbc4da;
+  margin-bottom: 6px;
+}
+.manual-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 2px solid #4d4766;
+  background: #1a172c;
+}
+.manual-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.manual-table th,
+.manual-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #3c3654;
+  border-right: 1px solid #3c3654;
+  text-align: left;
+  vertical-align: middle;
+}
+.manual-table th {
+  background: #2d2845;
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.manual-table tr:last-child td {
+  border-bottom: 0;
+}
+.manual-table th:last-child,
+.manual-table td:last-child {
+  border-right: 0;
+}
+.manual-table .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #211e36;
+  min-width: 136px;
+}
+.manual-table thead .sticky-col {
+  z-index: 2;
+  background: #2d2845;
+}
+.matrix-table td {
+  min-width: 82px;
+  text-align: center;
+  white-space: nowrap;
+}
+.matrix-table td.cell-spoils {
+  background: rgba(235, 80, 70, 0.24);
+  color: #ffb0aa;
+  font-weight: 700;
+}
+.matrix-table td.cell-friend {
+  background: rgba(123, 224, 138, 0.2);
+  color: #a6f4b4;
+  font-weight: 700;
+}
+.matrix-table td.cell-ok {
+  color: #9e97b2;
+}
+.matrix-row-head {
+  display: grid;
+  gap: 3px;
+}
+.matrix-row-head small {
+  color: #c8c1d6;
+  font-size: 12.5px;
+}
+
+/* 5-shift progression strip styled in the interior brass grammar. */
+.shift-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.shift-card {
+  padding: 12px;
+  background: #2d2845;
+  border-top: 4px solid var(--gold);
+  display: grid;
+  gap: 3px;
+}
+.shift-card span {
+  font-size: 13.5px;
+  color: #d6cfe3;
+}
+.shift-card strong {
+  font: 32px/0.95 var(--pixel);
+  color: #7be08a;
+}
+.shift-card small {
+  font-size: 13px;
+  color: #bfb8ce;
+}
+
+@media (max-width: 760px) {
+  .guide-heading .sign {
+    font-size: 38px;
+  }
+  .annotated-stop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .manual-sheet {
+    padding: 16px 14px;
+  }
+  .manual-table .sticky-col {
+    min-width: 112px;
+    padding-inline: 8px;
+  }
+}
+
+@media (min-width: 820px) {
+  .scroll-hint {
+    display: none;
+  }
+}

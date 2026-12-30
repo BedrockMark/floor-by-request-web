@@ -1,7 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { audio } from "../lib/audio";
-import { evaluateCar } from "../lib/clashCalc";
-import { publishInspect } from "../lib/inspectBus";
+import { evaluateCar, evaluateCarWithDelta } from "../lib/clashCalc";
 import { TRAIT_LABELS, formatMoney, inkOnHex, itemsById, wiki } from "../lib/wikiData";
 
 const RIDERS = wiki.items.filter((i) => i.slot === "rider");
@@ -9,17 +8,18 @@ const RIDERS = wiki.items.filter((i) => i.slot === "rider");
 const PRESETS: Array<{ label: string; riders: string[]; luggage: string[]; floor: string }> = [
   { label: "VIP + Company", riders: ["F14", "F18"], luggage: [], floor: "" },
   { label: "Jogger + Collector", riders: ["F13", "F15"], luggage: [], floor: "" },
-  { label: "3× Gossip Stack", riders: ["F16", "F16", "F16"], luggage: [], floor: "" },
-  { label: "Robber -> Jail", riders: ["F17"], luggage: ["F20"], floor: "F06" },
-  { label: "Cat Basket Calm", riders: ["F14", "F13", "F15"], luggage: ["F21"], floor: "" },
+  { label: "3× Gossip", riders: ["F16", "F16", "F16"], luggage: [], floor: "" },
+  { label: "Robber → Jail", riders: ["F17"], luggage: ["F20"], floor: "F06" },
 ];
 
 export default function ClashLab() {
-  const [carRiders, setCarRiders] = useState<string[]>(["F14", "F13"]);
+  // Open on an occupied car with an immediate VIP clash to demonstrate.
+  const [carRiders, setCarRiders] = useState<string[]>(["F14", "F18"]);
   const [catBasket, setCatBasket] = useState(false);
   const [egg, setEgg] = useState(false);
   const [fifthPlace, setFifthPlace] = useState(false);
   const [targetFloor, setTargetFloor] = useState<string>("");
+  const [bumpedFull, setBumpedFull] = useState(false);
 
   const capacity = fifthPlace ? 5 : 4;
   const activeLuggage = [
@@ -27,9 +27,9 @@ export default function ClashLab() {
     ...(egg ? ["F20"] : []),
   ];
 
-  const report = useMemo(
+  const { report, savedByCat, uncalmedPays } = useMemo(
     () =>
-      evaluateCar(
+      evaluateCarWithDelta(
         {
           riders: carRiders.slice(0, capacity),
           luggage: activeLuggage,
@@ -41,6 +41,8 @@ export default function ClashLab() {
       ),
     [carRiders, capacity, catBasket, egg, targetFloor],
   );
+
+  const isFull = carRiders.length >= capacity;
 
   const playOutcomeSfx = (nextRiders: string[], nextLuggage: string[], nextFloor: string) => {
     const nextReport = evaluateCar(
@@ -62,15 +64,18 @@ export default function ClashLab() {
 
   const addRider = (id: string) => {
     if (carRiders.length >= capacity) {
+      setBumpedFull(true);
       audio.play("bump");
       return;
     }
+    setBumpedFull(false);
     const next = [...carRiders, id];
     setCarRiders(next);
     playOutcomeSfx(next, activeLuggage, targetFloor);
   };
 
   const removeSlot = (slotIdx: number) => {
+    setBumpedFull(false);
     audio.play("choose");
     setCarRiders((prev) => prev.filter((_, idx) => idx !== slotIdx));
   };
@@ -94,6 +99,7 @@ export default function ClashLab() {
   const toggleFifth = () => {
     const next = !fifthPlace;
     setFifthPlace(next);
+    setBumpedFull(false);
     if (!next && carRiders.length > 4) {
       setCarRiders((prev) => prev.slice(0, 4));
     }
@@ -101,6 +107,7 @@ export default function ClashLab() {
   };
 
   const applyPreset = (p: (typeof PRESETS)[number]) => {
+    setBumpedFull(false);
     setCarRiders(p.riders);
     setCatBasket(p.luggage.includes("F21"));
     setEgg(p.luggage.includes("F20"));
@@ -109,336 +116,213 @@ export default function ClashLab() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      {/* Quick Scenario Chips */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
-        <span class="px-label">TRY COMBO:</span>
+    <div class="needs-js">
+      <div class="clash-presets" role="group" aria-label="Preset mixes">
+        <span>Try</span>
         {PRESETS.map((p) => (
-          <button key={p.label} type="button" class="px-btn px-btn--sm" onClick={() => applyPreset(p)}>
+          <button key={p.label} type="button" onClick={() => applyPreset(p)}>
             {p.label}
           </button>
         ))}
         <button
           type="button"
-          class="px-btn px-btn--sm"
           onClick={() => {
+            setBumpedFull(false);
             audio.play("choose");
             setCarRiders([]);
           }}
         >
-          EMPTY CAR
+          Clear car
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "16px", alignItems: "start" }}>
-        {/* Left: Interactive Wooden Lift Car + Luggage Toggles + Live Readout */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div
-            class="px-panel--deep"
-            style={{
-              padding: "14px",
-              borderColor: report.spoiltCount > 0 ? "var(--bad)" : report.calmed ? "var(--good)" : "var(--brass)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-              <span class="px-font" style={{ fontSize: "16px", color: "var(--paper)" }}>
-                Lift Car ({report.riders.length}/{capacity})
-              </span>
-              <span
-                class="code-font"
-                style={{
-                  fontSize: "20px",
-                  fontWeight: 700,
-                  color: report.totalPay < 0 ? "var(--bad)" : "var(--good)",
-                }}
-              >
-                TOTAL: {formatMoney(report.totalPay)}
-              </span>
-            </div>
-
-            {/* Wooden car cutaway stage */}
-            <div
-              style={{
-                position: "relative",
-                minHeight: "152px",
-                background: "var(--shaft)",
-                border: "2px solid var(--edge)",
-                padding: "12px 10px 10px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                gap: "10px",
-                backgroundImage: "url('/assets/made/car/wood.png')",
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "center",
-                backgroundSize: "192px 183px",
-                imageRendering: "pixelated",
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", position: "relative", zIndex: 1 }}>
-                {Array.from({ length: capacity }).map((_, slotIdx) => {
-                  const outcome = report.riders[slotIdx];
-                  if (!outcome) {
-                    return (
-                      <div
-                        key={slotIdx}
-                        style={{
-                          width: "62px",
-                          height: "96px",
-                          border: "2px dashed var(--edge-light)",
-                          background: "rgba(32, 30, 51, 0.72)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "var(--dim)",
-                          fontFamily: "var(--font-sans)",
-                          fontSize: "12px",
-                          fontWeight: 700,
-                        }}
-                      >
-                        SLOT {slotIdx + 1}
-                      </div>
-                    );
-                  }
-                  const item = itemsById[outcome.id];
-                  const portraitSrc = item?.media?.kind === "portrait" ? item.media.src : "";
-                  return (
-                    <button
-                      key={`${outcome.id}-${slotIdx}`}
-                      type="button"
-                      onClick={() => removeSlot(slotIdx)}
-                      title="Click to remove from lift"
-                      style={{
-                        width: "68px",
-                        padding: "3px",
-                        background: outcome.spoilt ? "rgba(235, 80, 70, 0.92)" : "var(--ink)",
-                        border: `2px solid ${outcome.spoilt ? "var(--bad)" : "var(--brass)"}`,
-                        cursor: "pointer",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "3px",
-                      }}
-                    >
-                      {portraitSrc && (
-                        <img
-                          src={portraitSrc}
-                          alt={outcome.name}
-                          width={96}
-                          height={128}
-                          class="pixel-art"
-                          style={{ width: "54px", height: "72px" }}
-                        />
-                      )}
-                      <span
-                        class="code-font"
-                        style={{
-                          fontSize: "14px",
-                          fontWeight: 700,
-                          lineHeight: 1.2,
-                          color: outcome.spoilt ? "#ffffff" : "var(--good)",
-                        }}
-                      >
-                        {formatMoney(outcome.finalPay)}
-                      </span>
-                      <span class="px-label" style={{ fontSize: "10.5px", color: outcome.spoilt ? "#ffffff" : "var(--dim)" }}>
-                        {outcome.spoilt ? "SPOILT!" : "REMOVE"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Luggage & Part & Destination Toggles */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-              <button
-                type="button"
-                class={`px-btn px-btn--sm ${catBasket ? "px-btn--good" : ""}`}
-                onClick={toggleCatBasket}
-                aria-pressed={catBasket}
-              >
-                F21 CAT BASKET: {catBasket ? "ON" : "OFF"}
-              </button>
-              <button
-                type="button"
-                class={`px-btn px-btn--sm ${egg ? "px-btn--active" : ""}`}
-                onClick={toggleEgg}
-                aria-pressed={egg}
-              >
-                F20 EGG (+$12): {egg ? "ON" : "OFF"}
-              </button>
-              <button
-                type="button"
-                class={`px-btn px-btn--sm ${fifthPlace ? "px-btn--active" : ""}`}
-                onClick={toggleFifth}
-                aria-pressed={fifthPlace}
-              >
-                F24 5TH PLACE: {fifthPlace ? "ON" : "OFF"}
-              </button>
-              <select
-                class="px-select"
-                aria-label="Target floor synergy"
-                value={targetFloor}
-                onChange={(e) => setTargetFloor((e.target as HTMLSelectElement).value)}
-                style={{ padding: "4px 8px", fontSize: "12px" }}
-              >
-                <option value="">Floor: Any</option>
-                <option value="F06">Floor: F06 Jail (+$12 Robber)</option>
-                <option value="F07">Floor: F07 Hospital (Mend spoilt)</option>
-              </select>
-            </div>
-
-            {/* Per-Rider Breakdown */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px" }}>
-              {report.riders.length === 0 ? (
-                <div class="body-dim">Click any rider on the right to board the lift car.</div>
-              ) : (
-                report.riders.map((r) => (
-                  <div
-                    key={`${r.id}-${r.slotIndex}`}
-                    style={{
-                      padding: "7px 10px",
-                      background: r.spoilt ? "rgba(235, 80, 70, 0.16)" : "var(--ink)",
-                      border: `1px solid ${r.spoilt ? "var(--bad)" : "var(--edge-light)"}`,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "2px",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-                      <span style={{ fontWeight: 700, color: r.spoilt ? "var(--bad)" : "var(--paper)" }}>
-                        {r.name} ({TRAIT_LABELS[r.trait] ?? r.trait}){r.spoilt ? " — SPOILT!" : ""}
-                      </span>
-                      <span
-                        class="code-font"
-                        style={{ fontSize: "16px", fontWeight: 700, color: r.spoilt ? "var(--bad)" : "var(--good)" }}
-                      >
-                        {r.spoilt ? `${formatMoney(r.basePay)} -> ${formatMoney(r.finalPay)}` : formatMoney(r.finalPay)}
-                      </span>
-                    </div>
-                    {r.notes.map((n, i) => (
-                      <div key={i} style={{ fontSize: "12px", color: r.spoilt ? "#ffcac6" : "var(--dim)" }}>
-                        {n}
-                      </div>
-                    ))}
-                  </div>
-                ))
-              )}
-
-              {report.synergies.map((s, idx) => (
-                <div
-                  key={`syn-${idx}`}
-                  style={{
-                    padding: "6px 10px",
-                    background: "rgba(123, 224, 138, 0.14)",
-                    border: "1px solid var(--good)",
-                    color: "var(--good)",
-                    fontSize: "12px",
-                  }}
-                >
-                  ★ {s}
-                </div>
-              ))}
-
-              {report.warnings.map((w, idx) => (
-                <div
-                  key={`warn-${idx}`}
-                  style={{
-                    padding: "6px 10px",
-                    background: "rgba(235, 80, 70, 0.14)",
-                    border: "1px solid var(--bad)",
-                    color: "#ffb4ae",
-                    fontSize: "12px",
-                  }}
-                >
-                  ! {w}
-                </div>
-              ))}
-            </div>
+      <div class="clash-stage">
+        <div class="clash-car-col">
+          <div class="clash-car-head">
+            <h2>Inside the car</h2>
+            <span>{report.riders.length}/{capacity}</span>
           </div>
+
+          <div class="clash-car-bay" role="group" aria-label="Seats inside the lift car">
+            {Array.from({ length: capacity }).map((_, slotIdx) => {
+              const outcome = report.riders[slotIdx];
+              if (!outcome) {
+                return (
+                  <div key={slotIdx} class="car-seat empty" aria-hidden="true">
+                    Open seat
+                  </div>
+                );
+              }
+              const item = itemsById[outcome.id];
+              const portraitSrc = item?.media?.kind === "portrait" ? item.media.src : "";
+              const rescued = savedByCat[slotIdx];
+              return (
+                <button
+                  key={`${outcome.id}-${slotIdx}`}
+                  type="button"
+                  class="car-seat occupied"
+                  data-spoilt={outcome.spoilt}
+                  data-rescued={rescued}
+                  aria-label={`Remove ${outcome.name} from seat ${slotIdx + 1}`}
+                  onClick={() => removeSlot(slotIdx)}
+                >
+                  {portraitSrc && (
+                    <img src={portraitSrc} alt="" width={96} height={128} />
+                  )}
+                  <span class="car-seat-fare">{formatMoney(outcome.finalPay)}</span>
+                  <span class="car-seat-name">{outcome.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {isFull && (
+            <p class="clash-full-banner" role="status" aria-live="polite" data-bump={bumpedFull}>
+              Car is full ({capacity}/{capacity}). Tap any guest in the car to free a seat
+              {fifthPlace ? "." : ", or switch on Fifth Place (F24)."}
+            </p>
+          )}
+
+          <div class="clash-switches" role="group" aria-label="Luggage and car parts">
+            <button
+              type="button"
+              class="clash-switch"
+              aria-pressed={catBasket}
+              onClick={toggleCatBasket}
+            >
+              Cat Basket · F21 {catBasket ? "(on)" : "(off)"}
+            </button>
+            <button
+              type="button"
+              class="clash-switch"
+              aria-pressed={egg}
+              onClick={toggleEgg}
+            >
+              Egg · F20 {egg ? "(on)" : "(off)"}
+            </button>
+            <button
+              type="button"
+              class="clash-switch"
+              aria-pressed={fifthPlace}
+              onClick={toggleFifth}
+            >
+              Fifth Place · F24 {fifthPlace ? "(on)" : "(off)"}
+            </button>
+          </div>
+
+          <label class="clash-floor-select">
+            <span>Stop at</span>
+            <select
+              value={targetFloor}
+              onChange={(e) => setTargetFloor((e.target as HTMLSelectElement).value)}
+            >
+              <option value="">Any floor</option>
+              <option value="F06">Jail · F06 (+$12 Robber)</option>
+              <option value="F07">Hospital · F07 (mend spoilt)</option>
+            </select>
+          </label>
         </div>
 
-        {/* Right: Clickable Guest Roster */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "8px" }}>
+        <aside class="clash-receipt" aria-label="Fare receipt" aria-live="polite">
+          <div class="receipt-head">
+            <h2>Fare receipt</h2>
+            <span>{report.riders.length} {report.riders.length === 1 ? "guest" : "guests"}</span>
+          </div>
+
+          {report.riders.length === 0 ? (
+            <p class="receipt-empty">Car is empty. Tap a portrait below to board someone.</p>
+          ) : (
+            <ul class="receipt-lines">
+              {report.riders.map((r, idx) => {
+                const rescued = savedByCat[idx];
+                const lineState = r.spoilt
+                  ? "spoilt"
+                  : rescued
+                    ? "rescued"
+                    : r.friendBonus > 0
+                      ? "bonus"
+                      : "plain";
+                return (
+                  <li key={`${r.id}-${r.slotIndex}`} class="receipt-line" data-state={lineState}>
+                    <div class="receipt-line-top">
+                      <span>
+                        <a href={`/item/${r.id}`}>{r.name}</a>
+                        <span class="receipt-trait">{TRAIT_LABELS[r.trait] ?? r.trait}</span>
+                      </span>
+                      <span class="receipt-fare">
+                        {r.spoilt && <s>{formatMoney(r.basePay)}</s>}
+                        {rescued && <s>{formatMoney(uncalmedPays[idx])}</s>}
+                        <strong>{formatMoney(r.finalPay)}</strong>
+                      </span>
+                    </div>
+                    {rescued && (
+                      <p class="receipt-reason">
+                        Rescued by Miso (Cat Basket) — fare restored from {formatMoney(uncalmedPays[idx])}.
+                      </p>
+                    )}
+                    {r.notes.map((n, i) => (
+                      <p key={i} class="receipt-reason">{n}</p>
+                    ))}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div class="receipt-total">
+            <span>Total</span>
+            <strong data-negative={report.totalPay < 0}>{formatMoney(report.totalPay)}</strong>
+          </div>
+
+          {(report.synergies.length > 0 || report.warnings.length > 0) && (
+            <div class="receipt-notes">
+              {report.synergies.map((s, idx) => (
+                <p key={`s-${idx}`} data-kind="good">{s}</p>
+              ))}
+              {report.warnings.map((w, idx) => (
+                <p key={`w-${idx}`} data-kind="warn">{w}</p>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <section class="clash-roster-wrap" aria-label="Guest roster">
+        <div class="clash-roster-head">
+          <h2>Tap a guest to board</h2>
+          <span>Tap someone inside the car to let them out.</span>
+        </div>
+        <div class="clash-roster">
           {RIDERS.map((rider) => {
             const trait = rider.traits[0] ?? "plain";
             const traitHex = `#${wiki.traits.traits[trait]?.color ?? "f4f1ff"}`;
             const ink = inkOnHex(traitHex);
+            const pay = wiki.traits.traits[trait]?.pay ?? 0;
             const portraitSrc = rider.media?.kind === "portrait" ? rider.media.src : "";
-            const signIcon = rider.media?.kind === "portrait" ? rider.media.signIcon : null;
             return (
-              <div
+              <button
                 key={rider.id}
-                class="px-panel--deep"
-                style={{ padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}
-                onMouseEnter={() =>
-                  publishInspect({
-                    id: rider.id,
-                    name: rider.name,
-                    rule: rider.rule,
-                    slot: "rider",
-                    trait,
-                    traitColor: traitHex,
-                    signIcon,
-                  })
-                }
+                type="button"
+                class="roster-btn"
+                data-full={isFull}
+                aria-label={`Board ${rider.name} (${TRAIT_LABELS[trait] ?? trait}, ${formatMoney(pay)})`}
+                onClick={() => addRider(rider.id)}
               >
-                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  {portraitSrc && (
-                    <img
-                      src={portraitSrc}
-                      alt={`${rider.name} portrait`}
-                      width={96}
-                      height={128}
-                      loading="lazy"
-                      class="pixel-art"
-                      style={{ width: "48px", height: "64px", flexShrink: 0, border: "1px solid var(--edge)" }}
-                    />
-                  )}
-                  <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
-                    <a
-                      href={`/item/${rider.id}`}
-                      class="px-font"
-                      style={{ fontSize: "15px", lineHeight: 1.25, color: "var(--paper)" }}
-                    >
-                      {rider.name}
-                    </a>
-                    <span class="trait-chip" style={{ background: traitHex, color: ink, alignSelf: "flex-start" }}>
-                      {signIcon && (
-                        <span
-                          class="trait-chip__icon"
-                          style={{
-                            backgroundColor: ink,
-                            maskImage: `url('${signIcon}')`,
-                            WebkitMaskImage: `url('${signIcon}')`,
-                          }}
-                        />
-                      )}
-                      <span>{TRAIT_LABELS[trait] ?? trait}</span>
-                    </span>
-                  </div>
-                </div>
-                <p class="body-dim" style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.45 }}>
-                  {rider.rule}
-                </p>
-                <button
-                  type="button"
-                  class="px-btn px-btn--sm"
-                  style={{ marginTop: "auto", width: "100%" }}
-                  disabled={carRiders.length >= capacity}
-                  onClick={() => addRider(rider.id)}
-                >
-                  + BOARD LIFT
-                </button>
-              </div>
+                {portraitSrc && (
+                  <img src={portraitSrc} alt="" width={96} height={128} loading="lazy" />
+                )}
+                <span class="roster-meta">
+                  <strong>{rider.name}</strong>
+                  <span>{formatMoney(pay)} · {rider.id}</span>
+                  <span class="roster-trait" style={{ background: traitHex, color: ink }}>
+                    {TRAIT_LABELS[trait] ?? trait}
+                  </span>
+                </span>
+              </button>
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

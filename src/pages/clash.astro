@@ -1,28 +1,38 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import PracticeTabs from "../components/PracticeTabs.astro";
 import ClashLab from "../islands/ClashLab";
-import { wiki } from "../lib/wikiData";
+import { TRAIT_LABELS, formatMoney, wiki } from "../lib/wikiData";
+import "../styles/clash.css";
+
+const riders = wiki.items.filter((i) => i.slot === "rider");
 ---
 
 <TowerLayout
-  title="Guest Roster & Car Clash Lab | Floor by Request"
-  description="Board hotel riders into the wooden lift car to test who spoils whom, simulate Cat Basket and Egg bonuses, and inspect all guest traits."
-  roofLabel="CLASH LAB"
+  interior
+  title="Clash Lab | Floor by Request"
+  description="Tap portraits to change who rides together in the lift car and watch spoilt fares, Cat Basket rescues, and Chatty bonuses update on one receipt."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">PRACTICE LAB · INTERACTIVE SIMULATOR</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Rider Clash Lab</h1>
-      </div>
-      <BrassSignPlate number="2" label={`${wiki.meta.slotCounts.rider ?? 0} Guests`} />
+  <section class="clash-page">
+    <div class="clash-heading">
+      <h1 class="sign">Clash lab</h1>
+      <PracticeTabs currentPath={Astro.url.pathname} />
     </div>
-    <PracticeTabs currentPath={Astro.url.pathname} />
-    <p class="body-copy" style="margin: 0 0 18px;">
-      Pick a preset combo or click any guest to board the wooden car. Toggle luggage and floor synergies to see exact fares and spoilt penalties live.
-    </p>
     <ClashLab client:load />
+    <noscript>
+      <div class="clash-fallback">
+        <p>Enable JavaScript to swap guests inside the car, or read the full rules in the <a href="/guide?section=scoring">operator’s manual</a>.</p>
+        {riders.map((rider) => {
+          const trait = rider.traits[0] ?? "plain";
+          const def = wiki.traits.traits[trait];
+          return (
+            <p>
+              <a href={"/item/" + rider.id}>{rider.id} · {rider.name}</a>{" "}
+              ({TRAIT_LABELS[trait] ?? trait}: {formatMoney(def?.pay ?? 0)} / spoilt {formatMoney(def?.spoilt ?? 0)}) — {rider.rule}
+            </p>
+          );
+        })}
+      </div>
+    </noscript>
   </section>
 </TowerLayout>

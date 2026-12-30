@@ -1,8 +1,7 @@
 ---
 /**
  * Progressive-enhancement section pager for multi-section static Astro pages (/guide, /suggest).
- * Keeps 100% of section HTML in the static output for SEO/no-JS, while letting visitors
- * step cleanly through one section per page or toggle "All".
+ * Keeps 100% of section HTML visible without JS while letting visitors step cleanly between tabs.
  */
 
 export interface TabSection {
@@ -20,15 +19,15 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
 ---
 
 <div class="section-tabs" data-section-tabs={groupId} data-default-section={defaultSection}>
-  <div class="section-tabs__bar" role="tablist" aria-label="Page sections">
+  <div class="section-tabs__bar needs-js" role="tablist" aria-label="Page sections">
     {
       sections.map((sec, idx) => (
         <button
           type="button"
           role="tab"
-          class={`px-btn px-btn--sm ${sec.id === defaultSection ? "px-btn--brass" : ""}`}
           data-tab-target={sec.id}
           aria-selected={sec.id === defaultSection ? "true" : "false"}
+          tabindex={sec.id === defaultSection ? 0 : -1}
         >
           {idx + 1}. {sec.label}
         </button>
@@ -37,11 +36,11 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
     <button
       type="button"
       role="tab"
-      class="px-btn px-btn--sm"
       data-tab-target="all"
       aria-selected="false"
+      tabindex={-1}
     >
-      ALL ({sections.length})
+      All ({sections.length})
     </button>
   </div>
 
@@ -49,15 +48,15 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
     <slot />
   </div>
 
-  <div class="section-tabs__footer" data-section-footer>
-    <button type="button" class="px-btn px-btn--sm" data-tab-prev>
-      ← PREV SECTION
+  <div class="section-tabs__footer needs-js" data-section-footer>
+    <button type="button" data-tab-prev>
+      ← Previous
     </button>
-    <span class="px-label" data-tab-status>
-      SECTION 1 / {sections.length}
+    <span data-tab-status>
+      1 / {sections.length}
     </span>
-    <button type="button" class="px-btn px-btn--sm px-btn--brass" data-tab-next>
-      NEXT SECTION →
+    <button type="button" data-tab-next>
+      Next →
     </button>
   </div>
 </div>
@@ -75,61 +74,72 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
 
     if (sectionIds.length === 0) return;
 
-    const applyTab = (target: string, syncUrl: boolean) => {
+    const applyTab = (target: string, mode: "none" | "replace" | "push") => {
       const resolved = target === "all" || sectionIds.includes(target) ? target : defaultId;
 
       for (const btn of buttons) {
         const active = btn.dataset.tabTarget === resolved;
-        btn.classList.toggle("px-btn--brass", active);
         btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.tabIndex = active ? 0 : -1;
       }
 
       for (const panel of panels) {
-        const visible = resolved === "all" || panel.dataset.tabPanel === resolved;
-        panel.hidden = !visible;
+        panel.hidden = resolved !== "all" && panel.dataset.tabPanel !== resolved;
       }
 
       const idx = sectionIds.indexOf(resolved);
-      if (footerEl) {
-        footerEl.hidden = resolved === "all";
-      }
-      if (prevBtn) {
-        prevBtn.disabled = idx <= 0;
-      }
-      if (nextBtn) {
-        nextBtn.disabled = idx === -1 || idx >= sectionIds.length - 1;
-      }
-      if (statusEl && idx >= 0) {
-        statusEl.textContent = `SECTION ${idx + 1} / ${sectionIds.length}`;
-      }
+      if (footerEl) footerEl.hidden = resolved === "all";
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx === -1 || idx >= sectionIds.length - 1;
+      if (statusEl && idx >= 0) statusEl.textContent = `${idx + 1} / ${sectionIds.length}`;
 
-      if (syncUrl) {
+      if (mode !== "none") {
         const url = new URL(window.location.href);
         if (resolved === defaultId) {
           url.searchParams.delete("section");
         } else {
           url.searchParams.set("section", resolved);
         }
-        window.history.replaceState(null, "", url.pathname + url.search);
+        const nextUrl = url.pathname + url.search;
+        if (mode === "push") window.history.pushState(null, "", nextUrl);
+        else window.history.replaceState(null, "", nextUrl);
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const initial = params.get("section") || defaultId;
-    applyTab(initial, false);
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      applyTab(params.get("section") || defaultId, "none");
+    };
 
-    for (const btn of buttons) {
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+
+    buttons.forEach((btn, i) => {
       btn.addEventListener("click", () => {
-        applyTab(btn.dataset.tabTarget || defaultId, true);
+        applyTab(btn.dataset.tabTarget || defaultId, "push");
       });
-    }
+      btn.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") {
+          return;
+        }
+        event.preventDefault();
+        let nextIndex = i;
+        if (event.key === "ArrowRight") nextIndex = (i + 1) % buttons.length;
+        if (event.key === "ArrowLeft") nextIndex = (i - 1 + buttons.length) % buttons.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = buttons.length - 1;
+        const target = buttons[nextIndex];
+        target.focus();
+        applyTab(target.dataset.tabTarget || defaultId, "replace");
+      });
+    });
 
     prevBtn?.addEventListener("click", () => {
       const activePanel = panels.find((p) => !p.hidden)?.dataset.tabPanel || defaultId;
       const idx = sectionIds.indexOf(activePanel);
       if (idx > 0) {
-        applyTab(sectionIds[idx - 1], true);
-        root.scrollIntoView({ behavior: "smooth", block: "start" });
+        applyTab(sectionIds[idx - 1], "push");
+        root.scrollIntoView({ behavior: "auto", block: "start" });
       }
     });
 
@@ -137,8 +147,8 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
       const activePanel = panels.find((p) => !p.hidden)?.dataset.tabPanel || defaultId;
       const idx = sectionIds.indexOf(activePanel);
       if (idx >= 0 && idx < sectionIds.length - 1) {
-        applyTab(sectionIds[idx + 1], true);
-        root.scrollIntoView({ behavior: "smooth", block: "start" });
+        applyTab(sectionIds[idx + 1], "push");
+        root.scrollIntoView({ behavior: "auto", block: "start" });
       }
     });
   });

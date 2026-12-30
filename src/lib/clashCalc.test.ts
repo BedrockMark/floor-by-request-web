@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateCar } from "./clashCalc";
+import { evaluateCar, evaluateCarWithDelta } from "./clashCalc";
 import { itemsById, wiki } from "./wikiData";
 
 describe("Clash calculator (1:1 port of core/sim/traits.gd)", () => {
@@ -71,5 +71,25 @@ describe("Clash calculator (1:1 port of core/sim/traits.gd)", () => {
     expect(jailed.synergies.some((s) => s.includes("F06 Jail"))).toBe(true);
     expect(jailed.synergies.some((s) => s.includes("Egg (F20)"))).toBe(true);
     expect(jailed.totalPay).toBe(3 + 12);
+  });
+
+  it("reports which riders F21 Cat Basket rescues from being spoilt", () => {
+    const withoutCat = evaluateCarWithDelta(
+      { riders: ["F14", "F18"], luggage: [] },
+      wiki.traits,
+      itemsById,
+    );
+    expect(withoutCat.report.riders[0].spoilt).toBe(true);
+    expect(withoutCat.savedByCat).toEqual([false, false]);
+
+    const withCat = evaluateCarWithDelta(
+      { riders: ["F14", "F18"], luggage: ["F21"] },
+      wiki.traits,
+      itemsById,
+    );
+    expect(withCat.report.riders[0].spoilt).toBe(false);
+    expect(withCat.savedByCat).toEqual([true, false]);
+    expect(withCat.uncalmedPays[0]).toBe(-4);
+    expect(withCat.report.riders[0].finalPay).toBe(22);
   });
 });
