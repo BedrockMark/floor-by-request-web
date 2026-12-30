@@ -3,32 +3,11 @@ import type { TargetedMouseEvent } from "preact";
 import { audio } from "../lib/audio";
 import { LobbyRide, stops } from "../lib/lobbyRide";
 import { animateRide, createPainter } from "../lib/lobbyScene";
-import { drawSky } from "../lib/lobbySky";
-import { NAV_ITEMS } from "../lib/navigation";
+import HotelSky from "./HotelSky";
+import { HotelLinks, SoundSwitch } from "./SiteNav";
 import { wiki } from "../lib/wikiData";
 
 type View = "roof" | number | null;
-
-function Sky() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const sky = canvas.current!;
-    const observer = new ResizeObserver(() => drawSky(sky));
-    observer.observe(sky);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div class="lobby-sky" aria-hidden="true">
-      <canvas ref={canvas} />
-      <img src="/assets/made/sky/cloud_1.png" alt="" />
-      <img src="/assets/made/sky/cloud_3.png" alt="" />
-      <svg viewBox="0 0 22 22" shape-rendering="crispEdges">
-        <path fill="#ffecae" d="M8 1H5V3H3V5H1V8H0V14H2V17H5V20H8V21H15V20H18V18H20V16H22V13H20V14H18V15H13V14H10V12H8V10H7V7H6V4H8Z" />
-      </svg>
-    </div>
-  );
-}
 
 function useShowcase(paused: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -90,13 +69,10 @@ export default function Lobby() {
   const [view, setView] = useState<View>(null);
   const [draft, setDraft] = useState("");
   const [paused, setPaused] = useState(false);
-  const [sound, setSound] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLAnchorElement | null>(null);
   const { canvas, speech, ready, caption } = useShowcase(paused);
   const room = typeof view === "number" ? stops[view] : null;
-
-  useEffect(() => audio.subscribe((state) => setSound(state.enabled)), []);
 
   function close() {
     setView(null);
@@ -120,31 +96,12 @@ export default function Lobby() {
     <div class="lobby-stage" onKeyDown={(event) => {
       if (event.key === "Escape" && view !== null) close();
     }}>
-      <Sky />
+      <HotelSky />
       <div class="lobby-inner">
         <header class="lobby-header">
-          <nav aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => (
-              <a href={item.href} key={item.href} aria-label={item.label} aria-current={item.href === "/" ? "page" : undefined}>
-                {item.href === "/" && (
-                  <svg viewBox="0 0 23 19" width="25" height="22" fill="currentColor" aria-hidden="true">
-                    <path d="M9 0h5v2h-2v2h3v1h2v2h2v2h1v4H3V9h1V7h2V5h2V4h2V2H9zM1 14h21v2H1zM0 17h23v2H0z" />
-                    <path fill="#9b572e" d="M6 8h2v3H6zM8 6h2v2H8z" />
-                  </svg>
-                )}
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </nav>
+          <HotelLinks currentPath="/" />
           <div class="lobby-switches">
-            <button type="button" onClick={() => audio.toggleEnabled()} aria-label="Sound effects" aria-pressed={sound} title={sound ? "Mute sounds" : "Enable sounds"}>
-              <svg width="22" height="20" viewBox="0 0 22 20" fill="currentColor" aria-hidden="true">
-                <path d="M1 7H5V5H7V3H9V1H11V19H9V17H7V15H5V13H1Z" />
-                {sound
-                  ? <path d="M13 6h2v2h1v4h-1v2h-2v-2h1V8h-1zm3-4h2v2h2v3h1v6h-1v3h-2v2h-2v-2h1v-2h1V6h-1V4h-1z" />
-                  : <path d="M14 7l6 6m0-6-6 6" stroke="currentColor" stroke-width="2" />}
-              </svg>
-            </button>
+            <SoundSwitch />
             <button type="button" disabled={!ready} onClick={() => setPaused(!paused)}
               aria-label={paused ? "Resume animation" : "Pause animation"} title={paused ? "Resume animation" : "Pause animation"}>
               <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">

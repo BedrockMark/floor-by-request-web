@@ -2,6 +2,8 @@
 import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/tower.css";
+import "../styles/interiors.css";
+import HotelSky from "../islands/HotelSky";
 import SiteNav from "../islands/SiteNav";
 import FooterCredits from "../components/FooterCredits.astro";
 
@@ -9,12 +11,14 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  interior?: boolean;
   roofLabel?: string;
   showPager?: boolean;
 }
 
 const {
   title,
+  interior = false,
   description = "Drive the only lift in a hotel where every floor is somebody's idea. Interactive 30-second training shaft, living item wiki, clash lab, and Front Desk lookup.",
   ogImage = "/og-cover.png",
 } = Astro.props;
@@ -43,10 +47,14 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <noscript>
+      <style is:inline>.needs-js, .sound-switch { display: none !important; }</style>
+    </noscript>
   </head>
   <body>
-    <div class={lobby ? "lobby-page" : "sky-stage"}>
-      {!lobby && <div class="sky-clouds" aria-hidden="true">
+    <div class:list={[lobby ? "lobby-page" : "sky-stage", { interior }]}>
+      {interior && <HotelSky client:load />}
+      {!lobby && !interior && <div class="sky-clouds" aria-hidden="true">
         <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--1" width="144" height="48" />
         <img src="/assets/made/sky/cloud_2.png" alt="" class="sky-cloud sky-cloud--2" width="176" height="54" />
         <img src="/assets/made/sky/cloud_3.png" alt="" class="sky-cloud sky-cloud--3" width="128" height="44" />
