@@ -32,21 +32,23 @@ function Sky() {
 
 function useShowcase(paused: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const speech = useRef<HTMLDivElement>(null);
   const ride = useRef<LobbyRide | null>(null);
   const painter = useRef<Awaited<ReturnType<typeof createPainter>> | null>(null);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [caption, setCaption] = useState({ target: 2, at: 0, text: "Museum, please!" });
+  const [caption, setCaption] = useState({ target: -1, at: 0, text: "", arriving: false });
 
   function syncCaption() {
-    const { phase, passenger, from, lift } = ride.current!;
+    const { phase, passenger, from, lift, announcement } = ride.current!;
     const target = passenger.to;
     const request = stops[target].label + ", please!";
     const thanks = lift.lastPerfect ? "Perfect! +$" + wiki.tuning.pay.perfect : "Thank you!";
     setCaption({
       target,
-      at: phase === "arrival" ? target : from,
-      text: phase === "request" || phase === "boarding" ? request : phase === "arrival" ? thanks : "",
+      at: announcement.arriving ? target : from,
+      arriving: announcement.arriving,
+      text: phase === "riding" ? "" : announcement.arriving ? thanks : request,
     });
   }
 
@@ -61,7 +63,7 @@ function useShowcase(paused: boolean) {
     });
     observer.observe(element);
     document.addEventListener("visibilitychange", update);
-    Promise.all([createPainter(element), document.fonts.load("16px Monogram").catch(() => null)]).then(([paint]) => {
+    Promise.all([createPainter(element, speech.current!), document.fonts.load("16px Monogram").catch(() => null)]).then(([paint]) => {
       if (disposed) return;
       ride.current = new LobbyRide();
       painter.current = paint;
@@ -81,7 +83,7 @@ function useShowcase(paused: boolean) {
   useEffect(() => {
     if (ready && visible && !paused) return animateRide(ride.current!, painter.current!, syncCaption);
   }, [ready, visible, paused]);
-  return { canvas, ready, caption };
+  return { canvas, speech, ready, caption };
 }
 
 export default function Lobby() {
@@ -91,20 +93,10 @@ export default function Lobby() {
   const [sound, setSound] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLAnchorElement | null>(null);
-  const { canvas, ready, caption } = useShowcase(paused);
+  const { canvas, speech, ready, caption } = useShowcase(paused);
   const room = typeof view === "number" ? stops[view] : null;
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPaused(media.matches);
-    update();
-    media.addEventListener("change", update);
-    const unsubscribe = audio.subscribe((state) => setSound(state.enabled));
-    return () => {
-      media.removeEventListener("change", update);
-      unsubscribe();
-    };
-  }, []);
+  useEffect(() => audio.subscribe((state) => setSound(state.enabled)), []);
 
   function close() {
     setView(null);
@@ -190,7 +182,8 @@ export default function Lobby() {
                 );
               })}
               <canvas ref={canvas} width="320" height={64 * stops.length} aria-label="Guests board the lift and travel to the floor shown above their heads." role="img" />
-              {caption.text && <div class="lobby-speech" aria-hidden="true" style={{ bottom: ((caption.at + 0.12) * 100 / stops.length) + "%" }}>{caption.text}</div>}
+              <div class="lobby-speech" ref={speech} aria-hidden="true" data-arrival={caption.arriving}
+                style={{ bottom: ((caption.at + (caption.arriving ? 0.08 : 0.12)) * 100 / stops.length) + "%" }}>{caption.text}</div>
             </div>
           </div>
 

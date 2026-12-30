@@ -20,6 +20,17 @@ interface Passenger {
 
 type Phase = "request" | "boarding" | "riding" | "arrival" | "leaving";
 export const tick = wiki.tuning.tick;
+const stepTime = wiki.tuning.riders.step;
+const requestTime = 0.8;
+const arrivalTime = 0.28;
+const boardTime = 2 * stepTime;
+const exitTime = 3 * stepTime;
+
+// Ease the first and last steps while keeping an even stride in the middle.
+export function walk(t: number) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
 
 // One passenger per trip. Only the direction input is automated, including when to let go.
 export class LobbyRide {
@@ -29,6 +40,10 @@ export class LobbyRide {
   passenger: Passenger;
   phase: Phase = "request";
   elapsed = 0;
+  time = 0;
+  private pending = 0;
+  private previousPos = 0;
+  private previousDoor = 1;
   private input: LiftDir = 0;
   private releaseAt = 0;
 
@@ -45,8 +60,35 @@ export class LobbyRide {
   }
 
   get walkingProgress() {
-    const duration = wiki.tuning.riders.step * (this.phase === "leaving" ? 3 : 2);
-    return Math.min(1, this.elapsed / duration);
+    return Math.min(1, this.elapsed / (this.phase === "leaving" ? exitTime : boardTime));
+  }
+
+  // A single clock drives the doors, guests and text. Keep the fractional
+  // tick across pauses. Only the displayed lift pose is interpolated.
+  advance(seconds: number) {
+    this.pending += seconds;
+    while (this.pending >= tick) {
+      this.previousPos = this.lift.pos;
+      this.previousDoor = this.lift.door;
+      this.step();
+      this.pending -= tick;
+    }
+  }
+
+  get position() {
+    return this.previousPos + (this.lift.pos - this.previousPos) * (this.pending / tick);
+  }
+
+  get door() {
+    return this.previousDoor + (this.lift.door - this.previousDoor) * (this.pending / tick);
+  }
+
+  get announcement() {
+    const arriving = this.phase === "arrival" || this.phase === "leaving";
+    const age = this.elapsed + (this.phase === "boarding" ? requestTime : this.phase === "leaving" ? arrivalTime : 0);
+    const life = arriving ? arrivalTime + exitTime : requestTime + boardTime;
+    const opacity = this.phase === "riding" ? 0 : walk(age / 0.14) * walk((life - age) / 0.28);
+    return { arriving, age, opacity };
   }
 
   private enter(phase: Phase) {
@@ -54,11 +96,12 @@ export class LobbyRide {
     this.elapsed = 0;
   }
 
-  step() {
+  private step() {
+    this.time += tick;
     this.elapsed += tick;
     switch (this.phase) {
       case "request":
-        if (this.elapsed >= 1.65) this.enter("boarding");
+        if (this.elapsed >= requestTime) this.enter("boarding");
         break;
       case "boarding":
         if (this.walkingProgress === 1) {
@@ -78,7 +121,7 @@ export class LobbyRide {
         if (this.lift.state === "OPEN") this.enter("arrival");
         break;
       case "arrival":
-        if (this.elapsed >= 1.25) this.enter("leaving");
+        if (this.elapsed >= arrivalTime) this.enter("leaving");
         break;
       case "leaving":
         if (this.walkingProgress === 1) {

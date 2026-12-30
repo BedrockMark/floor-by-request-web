@@ -8,7 +8,7 @@ describe("Lobby showcase", () => {
     expect(new Set(ride.waiting.map((p) => p.guest)).size).toBe(stops.length);
     ride.waiting.forEach(({ to }, floor) => expect(to).not.toBe(floor));
     const first = ride.passenger;
-    for (let i = 0; i < 4 / tick; i++) ride.step();
+    ride.advance(4);
     expect(ride.waiting[0].guest).not.toBe(first.guest);
     expect(ride.passenger).toBe(first);
   });
@@ -21,7 +21,7 @@ describe("Lobby showcase", () => {
       let sawArrival = false;
       for (let step = 0; step < 10 / tick; step++) {
         const speed = Math.abs(lift.vel);
-        ride.step();
+        ride.advance(tick);
         if (lift.state === "MOVING" && Math.abs(lift.vel) < speed) coasted = true;
         if (!sawArrival && ride.phase === "arrival") {
           sawArrival = true;
@@ -37,5 +37,50 @@ describe("Lobby showcase", () => {
       expect(ride.from).toBe(passenger.to);
       expect(ride.passenger.guest).not.toBe(passenger.guest);
     }
+  });
+
+  it("uses the same timeline across frame rates and does not jump after pausing", () => {
+    const sample = (fps: number) => {
+      const ride = new LobbyRide(() => 0.99);
+      for (let i = 0; i < fps * 3; i++) ride.advance(1 / fps);
+      const y = ride.position;
+      expect(ride.phase).toBe("riding");
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(ride.passenger.to);
+      ride.advance(0);
+      expect(ride.position).toBe(y);
+      return y;
+    };
+    const baseline = sample(60);
+    for (const fps of [30, 90, 120, 144]) expect(sample(fps)).toBeCloseTo(baseline, 6);
+  });
+
+  it("renders between physics steps without changing the lift simulation", () => {
+    const ride = new LobbyRide(() => 0.99);
+    ride.advance(tick * 360.1);
+    const y = ride.position;
+    const simulated = ride.lift.pos;
+    ride.advance(tick / 2);
+    expect(ride.lift.pos).toBe(simulated);
+    expect(ride.position).toBeGreaterThan(y);
+    expect(ride.position).toBeLessThan(simulated);
+  });
+
+  it("fades announcements at handoffs and never crosses a closed door", () => {
+    const ride = new LobbyRide(() => 0.2);
+    let exchanges = 0;
+    for (let frame = 0; frame < 900; frame++) {
+      const before = ride.phase;
+      const opacity = ride.announcement.opacity;
+      ride.advance(1 / 60);
+      if (ride.phase === "boarding" || ride.phase === "leaving") expect(ride.door).toBe(1);
+      if (ride.phase === "riding") expect(ride.announcement.opacity).toBe(0);
+      if (before === "leaving" && ride.phase === "request") {
+        exchanges++;
+        expect(opacity).toBeLessThan(0.02);
+        expect(ride.announcement.opacity).toBeLessThan(0.05);
+      }
+    }
+    expect(exchanges).toBeGreaterThanOrEqual(2);
   });
 });

@@ -273,7 +273,15 @@
   font: max(20px, 5.1cqw)/1 var(--pixel);
   padding: .12em .3em .18em;
 }
-.lobby-speech::before {
+.lobby-speech:empty { display: none; }
+.lobby-speech[data-arrival="true"] {
+  left: auto;
+  right: 2.5%;
+  font-size: max(17px, 4.85cqw);
+  background: #2d2945;
+  color: #a6f49d;
+}
+.lobby-speech[data-arrival="false"]::before {
   content: "";
   position: absolute;
   left: -8px;
