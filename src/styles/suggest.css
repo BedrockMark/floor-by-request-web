@@ -1,0 +1,321 @@
+/* /suggest — Rooftop sign preview, shipped example, review pipeline, and rules. */
+.suggest-page {
+  width: min(100%, 920px);
+  margin: auto;
+}
+.suggest-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+
+.roof-builder {
+  padding: 20px clamp(14px, 3vw, 28px) 22px;
+  background: var(--night);
+  box-shadow: 0 0 0 3px #20182f, 0 8px #181427;
+  margin-bottom: 20px;
+}
+.roof-preview-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+.roof-sign-frame {
+  position: relative;
+  width: min(100%, 520px);
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border: 3px solid #282541;
+  border-top-color: #c39980;
+  border-bottom: 0;
+  background:
+    linear-gradient(35deg, transparent 48%, #36304b 48% 52%, transparent 52%) left / 20% 100% no-repeat,
+    linear-gradient(-35deg, transparent 48%, #36304b 48% 52%, transparent 52%) right / 20% 100% no-repeat,
+    #25213a;
+}
+.roof-sign-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 18%;
+  border-inline: 3px solid #262039;
+  pointer-events: none;
+}
+.roof-sign-plate {
+  position: relative;
+  z-index: 2;
+  max-width: 96%;
+  padding: 4px 16px 8px;
+  background: #30243b;
+  color: #ffda83;
+  border: 3px solid #ecad57;
+  box-shadow: 0 0 0 2px #231f38, 0 4px #211c38;
+  font: clamp(28px, 4.4vw, 44px)/1 var(--pixel);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.roof-cornice {
+  width: 100%;
+  height: 12px;
+  background: #9e8d9e;
+  box-shadow: 0 -3px #24243d, inset 0 3px #d9bb99, 0 3px #191831;
+}
+
+.roof-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.roof-input-row input:focus-visible {
+  outline: 3px solid #84fff2;
+  outline-offset: 2px;
+}
+.roof-input-row label {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+  color: #e4def2;
+}
+.roof-input-row input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  background: #fff4d8;
+  color: #292140;
+  border: 2px solid #e0af68;
+  font-size: 17px;
+}
+.suggest-page .roof-input-row button {
+  min-height: 46px;
+  padding: 0 14px;
+  background: #312c48;
+  color: var(--cream);
+  border: 2px solid #645d7c;
+  font-weight: 600;
+}
+.suggest-page .roof-input-row button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.roof-privacy-note {
+  margin-top: 12px;
+  font-size: 14.5px;
+  color: #cbc4da;
+}
+
+/* Shipped example + human review explanation + Discord CTA */
+.suggest-shipped {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  gap: 16px 22px;
+  align-items: center;
+  padding: 18px;
+  background: #2c2742;
+  box-shadow: 0 0 0 3px #20182f;
+  margin-bottom: 20px;
+}
+.suggest-shipped img {
+  width: 100%;
+  height: auto;
+  border: 2px solid #1b182c;
+}
+.suggest-shipped-copy {
+  display: grid;
+  gap: 6px;
+}
+.suggest-shipped-copy h2 {
+  font: 28px/1 var(--pixel);
+  color: var(--gold);
+}
+.suggest-shipped-copy q {
+  color: #ffeaad;
+  font-style: italic;
+}
+.suggest-shipped-copy p {
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.suggest-shipped-copy a {
+  width: fit-content;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.suggest-pipeline {
+  padding: 18px clamp(14px, 3vw, 24px);
+  background: var(--night);
+  box-shadow: 0 0 0 3px #20182f;
+  margin-bottom: 22px;
+  display: grid;
+  gap: 14px;
+}
+.suggest-pipeline h2 {
+  font: 28px/1 var(--pixel);
+  color: var(--cream);
+}
+.pipeline-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+.pipeline-steps li {
+  padding-top: 8px;
+  border-top: 3px solid var(--gold);
+  display: grid;
+  gap: 2px;
+}
+.pipeline-steps strong {
+  font-size: 15.5px;
+  color: var(--cream);
+}
+.pipeline-steps span {
+  font-size: 14px;
+  color: #d1cbe0;
+  line-height: 1.38;
+}
+.suggest-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding-top: 4px;
+}
+
+/* Section tabs content panels */
+.suggest-sheet {
+  padding: clamp(18px, 3vw, 26px);
+  background: var(--night);
+  box-shadow: 0 0 0 3px #20182f, 0 8px #181427;
+  display: grid;
+  gap: 18px;
+}
+.suggest-sheet h2 {
+  font: clamp(24px, 2.8vw, 32px)/1 var(--pixel);
+  color: var(--gold);
+}
+.suggest-sheet p,
+.suggest-sheet li {
+  max-width: 66ch;
+  font-size: clamp(16px, 1.3vw, 17px);
+  line-height: 1.55;
+}
+.suggest-sheet ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.suggest-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 26px;
+}
+.suggest-welcome h3 {
+  margin: 0 0 6px;
+  color: #8ceba0;
+  font-size: 18px;
+}
+.suggest-turned h3 {
+  margin: 0 0 6px;
+  color: #ff9c94;
+  font-size: 18px;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.slot-card {
+  padding: 12px 14px;
+  background: #2c2742;
+  border-top: 3px solid var(--gold);
+  color: var(--cream);
+  display: grid;
+  gap: 4px;
+}
+.slot-card:is(:hover, :focus-visible) {
+  background: #352f50;
+}
+.slot-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.slot-card-head strong {
+  font: 24px/1 var(--pixel);
+  color: var(--gold);
+}
+.slot-card-head span {
+  font-size: 14px;
+  color: #d3cde2;
+}
+.slot-card p {
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: #e6e0f2;
+}
+
+.decline-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.decline-row {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #3f3959;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 4px 16px;
+}
+.decline-row:last-child {
+  border-bottom: 0;
+}
+.decline-row dt {
+  font-weight: 700;
+  color: #ffa59e;
+  font-size: 15.5px;
+}
+.decline-row dd {
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: #ebe6f5;
+  max-width: 65ch;
+}
+
+@media (max-width: 720px) {
+  .suggest-heading .sign {
+    font-size: 38px;
+  }
+  .suggest-shipped {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .decline-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .roof-sign-plate {
+    font-size: 24px;
+    padding-inline: 10px;
+  }
+}

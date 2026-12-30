@@ -1,35 +1,34 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassPlaque from "../components/BrassPlaque.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
-import PixelFrame from "../components/PixelFrame.astro";
 import SectionTabs from "../components/SectionTabs.astro";
-import { SLOT_LABELS, SLOT_ORDER, publicTexts, wiki } from "../lib/wikiData";
+import RoofSignPreview from "../islands/RoofSignPreview";
+import { SLOT_LABELS, SLOT_ORDER, itemsById, publicTexts, wiki } from "../lib/wikiData";
+import "../styles/suggest.css";
 
 const PIPELINE = [
-  { step: "1", title: "Post in #suggestions", note: "One idea per post in plain words." },
-  { step: "2", title: "Logged as No. N", note: "Instant number & queue position." },
-  { step: "3", title: "Human approves", note: "A real person says yes or no." },
-  { step: "4", title: "Claude builds & tests", note: "Art, code, sound & automated checks." },
+  { step: "1", title: "Post in #suggestions", note: "One idea per post, in plain words." },
+  { step: "2", title: "Logged as No. N", note: "Gets a number and a place in the queue." },
+  { step: "3", title: "Human approves", note: "A real person says yes or no before building." },
+  { step: "4", title: "Claude builds & tests", note: "Art, code, sound, and automated checks." },
   { step: "5", title: "Human plays & ships", note: "Every version is played before upload." },
 ];
 
 const SUGGEST_SECTIONS = [
-  { id: "pitch", label: "Pipeline & How to Pitch" },
-  { id: "slots", label: "The 9 Item Slots" },
-  { id: "rules", label: "Full Rules & Declines" },
+  { id: "pitch", label: "How to pitch" },
+  { id: "slots", label: "The 9 slots" },
+  { id: "rules", label: "Rules & declines" },
 ];
 
 const SLOT_DESCRIPTIONS: Record<string, string> = {
-  floor: "A new room added to the tower draft pool with its own cutaway art, chime, and stop rule.",
-  rider: "A new guest archetype with custom portrait, trait tag, gossip, and fare mechanics.",
-  luggage: "An item carried aboard by a rider that changes mood or pays a bonus.",
-  part: "A permanent lift upgrade bought in The Office (speed, capacity, tip jar).",
+  floor: "A room added to the tower draft pool with its own cutaway art, chime, and stop rule.",
+  rider: "A guest with a custom portrait, trait tag, gossip, and fare rule.",
+  luggage: "An item carried aboard that changes mood or pays a bonus.",
+  part: "A lift upgrade bought in The Office (speed, capacity, tip jar).",
   event: "A one-shift twist bought in The Office (power cut, flipped controls, happy hour).",
-  rule: "A House Rule toggle from the Title screen (up to two easier rules per run).",
-  look: "A purely visual hotel & elevator makeover (rooms, car, perfect-stop confetti).",
-  sound: "A procedural hotel soundtrack loop synthesized by script.",
-  fix: "A player-reported bug fix or quality-of-life tweak honored with a Lobby crew NPC.",
+  rule: "A House Rule toggle from the title screen.",
+  look: "A visual makeover for the lobby, car, and perfect stops.",
+  sound: "A procedural hotel soundtrack loop.",
+  fix: "A player-reported fix honored with a lobby crew member.",
 };
 
 const DECLINE_LABELS: Record<string, string> = {
@@ -44,137 +43,130 @@ const DECLINE_LABELS: Record<string, string> = {
   advert: "Adverts & links",
   instructions: "Orders to the AI",
 };
+
+const example = itemsById.F06;
 ---
 
 <TowerLayout
-  title="Suggest a Floor — Community Handbook | Floor by Request"
-  description="How Discord #suggestions turn into real floors, riders, rules, and tunes inside Floor by Request. Guidelines, slots, credit tags, and decline rules."
-  roofLabel="ROOFTOP"
+  interior
+  title="Suggest a Floor | Floor by Request"
+  description="Try a floor name on the rooftop sign, see how human review works, and read the guidelines for Discord #suggestions."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">COMMUNITY PIPELINE · DISCORD #SUGGESTIONS</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">SUGGEST A FLOOR</h1>
+  <section class="suggest-page">
+    <div class="suggest-heading">
+      <h1 class="sign">Suggest a floor</h1>
+      <a href="/wiki" class="text-link">Hotel register</a>
+    </div>
+
+    <RoofSignPreview client:load />
+
+    {example?.media?.kind === "room" && (
+      <section class="suggest-shipped" aria-label="Example shipped room">
+        <img
+          src={example.media.src}
+          width={example.media.width}
+          height={example.media.height}
+          alt={example.name + " cutaway"}
+        />
+        <div class="suggest-shipped-copy">
+          <h2>How a wish ships: {example.name}</h2>
+          <q>{example.want}</q>
+          <p>{example.rule}</p>
+          <a href={"/item/" + example.id}>See {example.id} in the Wiki →</a>
+        </div>
+      </section>
+    )}
+
+    <section class="suggest-pipeline" aria-label="Review process">
+      <h2>What happens after you post</h2>
+      <ol class="pipeline-steps">
+        {PIPELINE.map((p) => (
+          <li>
+            <strong>{p.step}. {p.title}</strong>
+            <span>{p.note}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="suggest-cta-row">
+        <a class="brass-action" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
+          Post in Discord #suggestions
+        </a>
+        <a class="text-link" href="/privacy">Privacy notice</a>
+        <a class="text-link" href="/wiki">Browse {wiki.meta.totalItems} items</a>
       </div>
-      <BrassSignPlate label="ROOF" />
-    </div>
-
-    <div style="margin-bottom: 16px;">
-      <BrassPlaque
-        name="This floor is empty"
-        summary="What should be here? Suggest a place, rider, luggage piece, lift part, shift event, house rule, look, or tune on Discord."
-        credit="idea by you?"
-      />
-    </div>
-
-    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
-      <a class="px-btn px-btn--brass" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">
-        POST IN DISCORD #SUGGESTIONS
-      </a>
-      <a class="px-btn" href="/wiki">BROWSE ALL {wiki.meta.totalItems} ITEMS</a>
-      <a class="px-btn" href="/privacy">PRIVACY NOTICE</a>
-    </div>
+    </section>
 
     <SectionTabs groupId="suggest" sections={SUGGEST_SECTIONS} defaultSection="pitch">
-      {/* SECTION 1 — PIPELINE & HOW TO PITCH */}
-      <div data-tab-panel="pitch" style="display:flex; flex-direction:column; gap:16px;">
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
-          {PIPELINE.map((p) => (
-            <div class="px-panel--deep" style="padding: 10px;">
-              <div class="px-font" style="font-size: 15px; color: var(--brass);">
-                {p.step}. {p.title}
-              </div>
-              <div class="body-dim" style="font-size: 13px; margin-top: 4px;">
-                {p.note}
-              </div>
-            </div>
+      <div data-tab-panel="pitch" class="suggest-sheet">
+        <div class="suggest-two-col">
+          <div class="suggest-welcome">
+            <h3>Welcome</h3>
+            <p>
+              Silly rooms, quirky riders, clever risk-and-reward rules, original tunes, and bug reports.
+              Reply <code>credit: your name</code> in your post to put your name on the plaque.
+            </p>
+          </div>
+          <div class="suggest-turned">
+            <h3>Turned down</h3>
+            <p>
+              Hate, sexual content, gore, real private people, other brands or characters, adverts,
+              pictures (words only), or orders aimed at the AI.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h2>Writing a wish that ships cleanly</h2>
+          <ul>
+            <li><strong>One idea per post:</strong> say what happens in the lift or on the floor in a sentence or two.</li>
+            <li><strong>Words only:</strong> pictures are not read — describe the look or rule in plain text.</li>
+            <li><strong>Plaque credit:</strong> reply <code>credit: your name</code>, leave it off for “a guest”, or reply <code>credit: none</code> to remove it.</li>
+            <li><strong>Built small:</strong> huge ideas may ship in a lift-sized version, and we always note what we left out.</li>
+            <li><strong>Remove anytime:</strong> delete your post while it waits, or ask in the thread to erase it from our files.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div data-tab-panel="slots" class="suggest-sheet">
+        <h2>The 9 item slots</h2>
+        <div class="slot-grid">
+          {SLOT_ORDER.map((slot) => (
+            <a href={`/wiki?slot=${slot}`} class="slot-card">
+              <span class="slot-card-head">
+                <strong>{SLOT_LABELS[slot]}</strong>
+                <span>{wiki.meta.slotCounts[slot] ?? 0} live</span>
+              </span>
+              <p>{SLOT_DESCRIPTIONS[slot]}</p>
+            </a>
           ))}
         </div>
-
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
-          <div class="px-panel--deep" style="padding: 12px; border-color: var(--good);">
-            <div class="px-font" style="font-size: 15px; color: var(--good); margin-bottom: 6px;">WELCOME</div>
-            <p class="body-copy" style="margin:0; font-size:14px;">
-              Silly hotel rooms, quirky riders, clever risk/reward rules, original tunes, and bug reports — 1 idea per post in plain text. Reply <code>credit: your name</code> to put your name on the brass plaque!
-            </p>
-          </div>
-          <div class="px-panel--deep" style="padding: 12px; border-color: var(--bad);">
-            <div class="px-font" style="font-size: 15px; color: var(--bad); margin-bottom: 6px;">TURNED DOWN</div>
-            <p class="body-copy" style="margin:0; font-size:14px;">
-              Hate, sexual content, gore, real private people, other brands/IP, adverts, pictures (text only), or orders directed at the AI.
-            </p>
-          </div>
-        </div>
-
-        <PixelFrame title="HOW TO WRITE A GREAT WISH">
-          <ul class="body-copy" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px;">
-            <li><strong>One idea per post:</strong> Describe in one or two clear sentences what happens in the lift or on the floor.</li>
-            <li><strong>Words only:</strong> Pictures are not read — write the idea in plain text.</li>
-            <li><strong>Name on the plaque:</strong> Reply inside your own post with <code>credit: your name</code> (or leave it off for “a guest”; reply <code>credit: none</code> to remove it).</li>
-            <li><strong>Built small:</strong> Huge ideas may ship in a smaller lift-sized version, and we always say what we left out.</li>
-            <li><strong>Removal anytime:</strong> Delete your post while it waits, or ask in the thread at any time to erase it from our files.</li>
-          </ul>
-        </PixelFrame>
       </div>
 
-      {/* SECTION 2 — THE 9 ITEM SLOTS */}
-      <div data-tab-panel="slots">
-        <PixelFrame title="THE 9 ITEM SLOTS IN THE HOTEL">
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
-            {SLOT_ORDER.map((slot) => (
-              <a href={`/wiki?slot=${slot}`} class="px-panel--deep" style="padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="px-font" style="font-size:15px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
-                  <span class="slot-pill">{wiki.meta.slotCounts[slot] ?? 0} live</span>
-                </div>
-                <span class="body-dim" style="font-size:13px;">{SLOT_DESCRIPTIONS[slot]}</span>
-              </a>
-            ))}
-          </div>
-        </PixelFrame>
-      </div>
-
-      {/* SECTION 3 — CHANNEL GUIDELINES & DECLINE TABLE */}
-      <div data-tab-panel="rules" style="display:flex; flex-direction:column; gap:16px;">
-        <PixelFrame title="CHANNEL GUIDELINES (VERBATIM)">
-          <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div data-tab-panel="rules" class="suggest-sheet">
+        <div>
+          <h2>Channel guidelines</h2>
+          <div style="display:grid; gap:8px;">
             {publicTexts.suggestions.guidelines.map((line) => {
               if (!line.trim()) return <div style="height:4px;" />;
               if (line.startsWith("**") && line.endsWith("**")) {
-                return (
-                  <div class="px-font" style="font-size:15px; color:var(--brass); margin-top:6px;">
-                    {line.slice(2, -2)}
-                  </div>
-                );
+                return <h3 style="margin:6px 0 0; color:var(--cream); font-size:18px;">{line.slice(2, -2)}</h3>;
               }
-              return <p style="margin:0;">{line.replace(/^\-\s*/, "• ")}</p>;
+              return <p>{line.replace(/^\-\s*/, "• ")}</p>;
             })}
           </div>
-        </PixelFrame>
+        </div>
 
-        <PixelFrame title="WHAT WE TURN DOWN">
-          <div class="px-table-wrap">
-            <table class="px-table">
-              <thead>
-                <tr>
-                  <th>REASON</th>
-                  <th>OFFICIAL ANSWER</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(publicTexts.declines).map(([key, msg]) => (
-                  <tr>
-                    <td class="px-font" style="font-size:14px; color:var(--bad); white-space:nowrap;">
-                      {DECLINE_LABELS[key] ?? key}
-                    </td>
-                    <td class="body-copy">{msg}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </PixelFrame>
+        <div>
+          <h2>What we turn down</h2>
+          <dl class="decline-list">
+            {Object.entries(publicTexts.declines).map(([key, msg]) => (
+              <div class="decline-row">
+                <dt>{DECLINE_LABELS[key] ?? key}</dt>
+                <dd>{msg}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </SectionTabs>
   </section>

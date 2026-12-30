@@ -32,9 +32,9 @@ Every route below works on a phone and with a keyboard. On a 390 × 844 screen, 
 
 ## 3. Give players a place in the hotel
 
-- [ ] **Site implementer** — Build `/office` around a maintenance bench. Selecting a look changes the preview. Parts show their effects next to the lift. File luggage, events, rules and fixes by name. Keep `OfficeShowcase.tsx` and `JukeboxPlayer.tsx`. Start music only on explicit play. Keep stop in reach while browsing.
-- [ ] **Site implementer** — Continue the lobby's empty rooftop sign on `/suggest`. Let visitors try a short name and see it mounted on the roof. Keep the draft in page memory. Keep it out of URLs, logs and outbound links. Show a shipped example using public data. Explain review before the Discord link. Preserve the guidelines, declines and `?section=pitch`, `slots` and `rules`.
-- [ ] **Site implementer** — Set `/changelog` as a night clerk's log, with dates in the margin and links to changed items from release data. Keep `/privacy` a quiet, directly readable page with the full `publicTexts.privacy` text. Give the 404 a wrong-floor sign and a clear way back to the lobby.
+- [x] **Site implementer** — Build `/office` around a maintenance bench. Selecting a look changes the preview. Parts show their effects next to the lift. File luggage, events, rules and fixes by name. Keep `OfficeShowcase.tsx` and `JukeboxPlayer.tsx`. Start music only on explicit play. Keep stop in reach while browsing.
+- [x] **Site implementer** — Continue the lobby's empty rooftop sign on `/suggest`. Let visitors try a short name and see it mounted on the roof. Keep the draft in page memory. Keep it out of URLs, logs and outbound links. Show a shipped example using public data. Explain review before the Discord link. Preserve the guidelines, declines and `?section=pitch`, `slots` and `rules`.
+- [x] **Site implementer** — Set `/changelog` as a night clerk's log, with dates in the margin and links to changed items from release data. Keep `/privacy` a quiet, directly readable page with the full `publicTexts.privacy` text. Give the 404 a wrong-floor sign and a clear way back to the lobby.
 
 ## Check each group before moving on
 

@@ -1,0 +1,296 @@
+/* /office — Maintenance bench, look preview, parts bay, and filed items. */
+.office-page {
+  width: min(100%, 960px);
+  margin: auto;
+}
+.office-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+
+.office-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
+  gap: 18px 24px;
+  padding: 18px;
+  background: var(--night);
+  border-top: 8px solid #9e6a46;
+  box-shadow: 0 -4px #d79c64, 0 -7px #362235, 0 0 0 3px #20182f, 0 8px #181427;
+}
+.bench-col {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.bench-col h2 {
+  font: 28px/0.98 var(--pixel);
+  color: var(--gold);
+}
+
+.look-preview {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+  padding: 10px;
+  background: #302c48;
+  border: 2px solid #1d192f;
+}
+.look-preview img.look-car {
+  width: 64px;
+  height: auto;
+  justify-self: center;
+}
+.look-preview img.look-room {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 1;
+}
+.bench-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bench-tab {
+  min-height: 44px;
+  padding: 0 12px;
+  background: #2f2a46;
+  color: var(--cream);
+  border: 2px solid #595270;
+  font-size: 15px;
+  font-weight: 600;
+}
+.bench-tab:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.bench-tab[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: #20182f;
+  color: #2a1d36;
+  box-shadow: inset 0 2px #fff1ab;
+}
+
+.bench-part-detail {
+  padding: 12px;
+  background: #2f2a46;
+  border-left: 4px solid var(--gold);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: start;
+}
+.bench-sprite {
+  width: 68px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: #1b182c;
+  border: 2px solid #484263;
+  overflow: hidden;
+}
+.bench-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.bench-part-head a {
+  color: var(--cream);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.bench-part-head strong {
+  font: 26px/1 var(--pixel);
+  color: #7be08a;
+}
+.bench-part-body {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.42;
+}
+.bench-effects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: #ffde9c;
+}
+.bench-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+}
+.bench-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Filed items grouped by slot, sorted alphabetically by name. */
+.office-files {
+  margin-top: 26px;
+  display: grid;
+  gap: 24px;
+}
+.file-group h2 {
+  font: 28px/1 var(--pixel);
+  color: var(--cream);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #595270;
+}
+.file-list {
+  display: grid;
+  gap: 8px;
+}
+.file-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  background: var(--night);
+  border: 2px solid #3f3959;
+  color: var(--cream);
+}
+.file-row:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: #2c2742;
+}
+.file-icon {
+  width: 60px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #1a172b;
+  overflow: hidden;
+}
+.file-icon img {
+  max-height: 48px;
+  width: auto;
+}
+.file-main {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.file-main strong {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.file-main p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #dcd6ea;
+  max-width: 64ch;
+}
+.file-meta {
+  text-align: right;
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+.file-price {
+  font: 24px/1 var(--pixel);
+  color: #7be08a;
+}
+.file-code {
+  font: 20px/1 var(--pixel);
+  color: #d6b67e;
+}
+
+/* Sticky jukebox dock keeps Stop in reach while browsing filed items. */
+.office-jukebox-bar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 4;
+  margin-top: 24px;
+  padding: 10px 14px;
+  background: #241d36;
+  border: 2px solid #b88a4f;
+  box-shadow: 0 6px #141122;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.office-jukebox-bar .jukebox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.office-jukebox-bar .jukebox button {
+  min-height: 44px;
+  padding: 0 12px;
+  background: #3a3052;
+  color: var(--cream);
+  border: 2px solid #756588;
+  font-size: 15px;
+  font-weight: 600;
+}
+.office-jukebox-bar .jukebox button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.office-jukebox-note {
+  font-size: 14px;
+  color: #e4def2;
+}
+.office-jukebox-note a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 800px) {
+  .office-bench {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .bench-part-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .file-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .file-meta {
+    grid-column: 2;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    justify-items: start;
+    text-align: left;
+  }
+  .office-jukebox-bar {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .office-heading .sign {
+    font-size: 38px;
+  }
+  .look-preview {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .look-preview img.look-car {
+    width: 48px;
+  }
+}

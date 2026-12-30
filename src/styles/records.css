@@ -1,0 +1,245 @@
+/* /changelog, /privacy, and /404 — calm interior records sharing the hotel grammar. */
+.records-page {
+  width: min(100%, 880px);
+  margin: auto;
+}
+.records-page .notice-sheet {
+  margin-inline: auto;
+}
+.records-page .notice-links {
+  max-width: 66ch;
+  margin-inline: auto;
+}
+.records-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+
+/* Night clerk's logbook (/changelog) */
+.logbook {
+  display: grid;
+  gap: 20px;
+}
+.log-entry {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 14px 24px;
+  padding: clamp(18px, 3vw, 26px);
+  background: var(--night);
+  box-shadow: 0 0 0 3px #20182f, 0 8px #181427;
+}
+.log-margin {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-right: 16px;
+}
+.log-version {
+  font: 40px/0.92 var(--pixel);
+  color: var(--gold);
+}
+.log-date {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+.log-meta {
+  font-size: 14px;
+  color: #cbc4da;
+}
+.log-body {
+  border-left: 2px solid #4d4766;
+  padding-left: 22px;
+  display: grid;
+  gap: 16px;
+}
+.log-group h2 {
+  font: 24px/1 var(--pixel);
+  color: #ffde9c;
+  margin-bottom: 8px;
+}
+.log-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 16px;
+}
+.log-items a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+  color: var(--cream);
+  font-size: 15.5px;
+}
+.log-items a span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #ffedcc70;
+}
+.log-items a:hover {
+  color: var(--gold);
+}
+.log-items a:hover span:last-child {
+  text-decoration-color: var(--gold);
+}
+.log-code {
+  font: 22px/0.95 var(--pixel);
+  color: var(--gold);
+  min-width: 34px;
+}
+
+/* Quiet public privacy notice (/privacy) */
+.notice-sheet {
+  max-width: 66ch;
+  padding: clamp(20px, 3.6vw, 34px);
+  background: var(--night);
+  border-top: 4px solid var(--gold);
+  box-shadow: 0 0 0 3px #20182f, 0 8px #181427;
+  display: grid;
+  gap: 16px;
+}
+.notice-sheet p {
+  font-size: clamp(16.5px, 1.35vw, 18px);
+  line-height: 1.62;
+  color: #f2edf9;
+}
+.notice-sheet strong {
+  color: var(--gold);
+}
+.notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 18px;
+}
+
+/* Wrong-floor sign (/404) */
+.wrong-floor {
+  min-height: 54svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+  padding-block: 16px;
+}
+.wrong-floor-frame {
+  padding: 20px 24px;
+  background: #302c48;
+  box-shadow: inset 0 4px #595470, 0 0 0 3px #20182f, 0 8px #181427;
+}
+.wrong-floor-plaque {
+  position: relative;
+  min-width: min(82vw, 360px);
+  padding: 16px 26px 22px;
+  background: #ffcf65;
+  color: #342038;
+  border: 3px solid #271d36;
+  box-shadow: inset 0 4px #ffed98, inset 0 -5px #b2683a, 0 4px #221b32;
+  display: grid;
+  gap: 6px;
+}
+.wrong-floor-plaque::before,
+.wrong-floor-plaque::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 11px;
+  width: 4px;
+  background: linear-gradient(#95512e 4px, transparent 4px calc(100% - 4px), #95512e calc(100% - 4px));
+}
+.wrong-floor-plaque::before { left: 7px; }
+.wrong-floor-plaque::after { right: 7px; }
+.wrong-floor-sub {
+  font: 22px/1 var(--pixel);
+  color: #6b332c;
+}
+.wrong-floor-plaque h1 {
+  font: clamp(44px, 7vw, 64px)/0.92 var(--pixel);
+  color: #2d1c34;
+}
+.wrong-floor-note {
+  max-width: 48ch;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.5;
+  color: #efeaf7;
+}
+.wrong-floor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+@media (max-width: 680px) {
+  .records-heading .sign {
+    font-size: 38px;
+  }
+  .log-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .log-margin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding-right: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #4d4766;
+  }
+  .log-body {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .log-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .records-heading .sign {
+    font-size: 34px;
+  }
+  .wrong-floor-frame {
+    padding: 12px;
+  }
+  .wrong-floor-plaque {
+    padding-inline: 18px;
+  }
+}
+
+@media print {
+  .site-header,
+  .lawn-footer,
+  .lobby-sky,
+  .notice-links {
+    display: none !important;
+  }
+  body,
+  .interior,
+  .notice-sheet {
+    background: #fff !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .interior .sign,
+  .notice-sheet p,
+  .notice-sheet strong {
+    color: #111 !important;
+    text-shadow: none !important;
+  }
+}

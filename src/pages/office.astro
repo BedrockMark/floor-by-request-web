@@ -1,25 +1,34 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import OfficeShowcase from "../islands/OfficeShowcase";
+import { formatMoney, wiki } from "../lib/wikiData";
+import "../styles/office.css";
+
+const fallbackItems = wiki.items
+  .filter((i) => ["luggage", "part", "event", "rule", "look", "sound", "fix"].includes(i.slot))
+  .sort((a, b) => a.name.localeCompare(b.name));
 ---
 
 <TowerLayout
-  title="The Office & Hotel Jukebox | Floor by Request"
-  description="Browse lift parts, luggage, shift events, house rules, looks, fixes, and stream procedural hotel tunes from the Jukebox."
-  roofLabel="THE OFFICE"
+  interior
+  title="The Office | Floor by Request"
+  description="Preview lift looks, compare parts next to the cab, browse luggage, events, rules, and fixes by name, and play hotel tunes on demand."
 >
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">HOTEL WIKI · UPGRADES, SHIFT TWISTS, HOUSE RULES &amp; TUNES</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">The Office &amp; Jukebox</h1>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
-        <BrassSignPlate label="The Office" />
-      </div>
+  <section class="office-page">
+    <div class="office-heading">
+      <h1 class="sign">The Office</h1>
+      <a href="/wiki" class="text-link">Hotel register</a>
     </div>
     <OfficeShowcase client:load />
+    <noscript>
+      <div style="margin-top:20px; padding:16px; background:var(--night); display:grid; gap:8px;">
+        <p>Music and look previews need JavaScript. All Office items:</p>
+        {fallbackItems.map((item) => (
+          <a href={"/item/" + item.id} style="color:var(--gold); text-decoration:underline;">
+            {item.id} · {item.name}{item.price !== null ? ` (${formatMoney(item.price)})` : ""} — {item.rule}
+          </a>
+        ))}
+      </div>
+    </noscript>
   </section>
 </TowerLayout>
