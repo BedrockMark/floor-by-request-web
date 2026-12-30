@@ -12,8 +12,6 @@ interface Props {
   description?: string;
   ogImage?: string;
   interior?: boolean;
-  roofLabel?: string;
-  showPager?: boolean;
 }
 
 const {
@@ -34,6 +32,8 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href="/assets/fonts/monogram.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/public-sans.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -54,12 +54,6 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
   <body>
     <div class:list={[lobby ? "lobby-page" : "sky-stage", { interior }]}>
       {interior && <HotelSky client:load />}
-      {!lobby && !interior && <div class="sky-clouds" aria-hidden="true">
-        <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--1" width="144" height="48" />
-        <img src="/assets/made/sky/cloud_2.png" alt="" class="sky-cloud sky-cloud--2" width="176" height="54" />
-        <img src="/assets/made/sky/cloud_3.png" alt="" class="sky-cloud sky-cloud--3" width="128" height="44" />
-        <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--4" width="156" height="52" />
-      </div>}
 
       {!lobby && <SiteNav client:load currentPath={currentPath} />}
 

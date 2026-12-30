@@ -49,18 +49,19 @@ const shiftGoals: number[] = tuning.run.targets;
   <section class="guide-page">
     <div class="guide-heading">
       <h1 class="sign">Operator's manual</h1>
-      <a class="text-link" href="/training">Training shaft</a>
     </div>
 
     <SectionTabs groupId="guide" sections={GUIDE_SECTIONS} defaultSection="controls">
       <div data-tab-panel="controls" class="manual-sheet">
         <div class="annotated-stop">
-          <img
-            src="/assets/screenshots/play.webp"
-            alt="Gameplay view showing riders waiting with numbered floor tags, the lift cab, and the green floor band."
-            width="1280"
-            height="720"
-          />
+          <a class="manual-screen" href="/assets/screenshots/play.webp" target="_blank" rel="noopener">
+            <img
+              src="/assets/screenshots/play.webp"
+              alt="An in-game shift with numbered guests waiting for the lift."
+              width="1280" height="720"
+            />
+            <span>View full screenshot</span>
+          </a>
           <div class="annotated-copy">
             <h2>Your first stop</h2>
             <div class="tag-legend">
@@ -69,31 +70,26 @@ const shiftGoals: number[] = tuning.run.targets;
                 <div class="tag-mini-num">4</div>
                 <div class="tag-mini-bar"><span /></div>
               </div>
-              <ol>
-                <li><strong>Top stripe:</strong> trait (who clashes with whom)</li>
-                <li><strong>Number:</strong> floor the guest wants</li>
-                <li><strong>Bottom bar:</strong> patience left before walk-out</li>
-              </ol>
+              <p>
+                This guest wants <strong>floor 4</strong>. The purple stripe on the
+                <a class="inline-link" href="/wiki/hud-and-tags">tag</a> means VIP.
+                When the green bar runs out, they leave.
+              </p>
             </div>
             <p>
-              Release early so the car coasts into the green <strong>±{tuning.stop.perfect_px} px</strong> band.
-              Doors snap open in <strong>{tuning.doors.snap} s</strong> instead of {tuning.doors.open} s.
+              Hold Up, then let go a little early. The lift will
+              <a class="inline-link" href="/wiki/coasting">coast</a> to a stop.
+              Land within <strong>±{tuning.stop.perfect_px} px</strong> of the line for a
+              <a class="inline-link" href="/wiki/perfect-stops">perfect stop</a>.
+              The doors open in {tuning.doors.snap} s instead of {tuning.doors.open} s.
             </p>
-            <a class="brass-action" href="/training">Try it in the Training Shaft →</a>
-            <p class="manual-wiki-links">
-              Wiki deep dives:{" "}
-              <a class="inline-link" href="/wiki/controls">Controls</a> ·{" "}
-              <a class="inline-link" href="/wiki/hud-and-tags">Tags &amp; HUD</a> ·{" "}
-              <a class="inline-link" href="/wiki/coasting">Coasting</a> ·{" "}
-              <a class="inline-link" href="/wiki/perfect-stops">Perfect Stops</a> ·{" "}
-              <a class="inline-link" href="/wiki/handling-and-assists">Handling</a>
-            </p>
+            <a class="brass-action" href="/training">Practice a stop</a>
           </div>
         </div>
 
         <div class="manual-cols">
           <div class="manual-block">
-            <h3>Desktop</h3>
+            <h3><a class="inline-link" href="/wiki/controls">Keyboard controls</a></h3>
             <ul>
               <li>Hold <strong>↑ / ↓</strong> or <strong>W / S</strong> to drive. Release early to coast.</li>
               <li>Drive away before boarding finishes to refuse a rider (leaving Robbers is free).</li>
@@ -111,7 +107,7 @@ const shiftGoals: number[] = tuning.run.targets;
         </div>
 
         <div class="manual-block">
-          <h2>Cab handling presets</h2>
+          <h2><a class="inline-link" href="/wiki/handling-and-assists">How the lift handles</a></h2>
           <p>
             Top speed is {tuning.lift.speed} floors/s ({tuning.floor_px} px per floor).
             Turning on <strong>Help with stopping</strong> widens the catch window by +{tuning.stop.catch_switch_px} px.

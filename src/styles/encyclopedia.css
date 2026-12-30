@@ -1,4 +1,4 @@
-/* Stardew-style Hotel Encyclopedia portal, unified search hits, article pages, infoboxes, and navbox. */
+/* Wiki index, search results and article pages. */
 
 /* ---------------- Shared pixel icon container ---------------- */
 .wiki-icon {
@@ -50,120 +50,52 @@
   shape-rendering: crispEdges;
 }
 
-/* ---------------- /wiki Stardew-style Encyclopedia Portal ---------------- */
+/* The facing page of the register stays within reach while browsing. */
 .wiki-portal {
-  padding: clamp(14px, 2vw, 22px) clamp(10px, 2vw, 24px) clamp(16px, 2.4vw, 26px);
-  border-top: 2px solid #3b3556;
-  background: #1b182e;
+  min-width: 0;
+  padding: 0 clamp(16px, 2vw, 28px) 20px;
+  scroll-margin-top: 16px;
 }
-.wiki-portal__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 14px;
-}
-.wiki-portal__header h2 {
-  font: clamp(24px, 2.6vw, 32px)/1 var(--pixel);
+.wiki-portal h2 {
+  font: 36px/1 var(--pixel);
+  padding-block: 14px;
   color: var(--gold);
-}
-.wiki-portal__header p {
-  font-size: 14.5px;
-  color: #cbc4da;
-}
-.wiki-portal__jump {
-  color: var(--gold);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-}
-.wiki-portal__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
 }
 .portal-box {
-  background: #24203b;
-  border: 2px solid #443e61;
-  border-top: 4px solid var(--cat-accent, var(--gold));
+  border-top: 1px solid #544862;
+  scroll-margin-top: 20px;
+}
+.portal-box summary {
   display: grid;
-  align-content: start;
-}
-.portal-box--wide {
-  grid-column: 1 / -1;
-}
-.portal-box__head {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: #2c2747;
-  border-bottom: 1px solid #443e61;
+  gap: 12px;
+  grid-template-columns: 34px 1fr 16px;
+  list-style: none;
+  min-height: 64px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 620;
+  cursor: pointer;
 }
-.portal-box__title {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.portal-box__title h3 {
-  margin: 0;
-  font: 24px/1 var(--pixel);
-  color: var(--cream);
-  letter-spacing: 0.01em;
-}
-.portal-box__title span {
-  font-size: 13px;
-  line-height: 1.3;
-  color: #c7c0d8;
-}
-.portal-entries {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 6px;
-  padding: 10px;
-}
-.portal-box--wide .portal-entries {
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-}
+.portal-box summary::-webkit-details-marker { display: none; }
+.portal-box summary::after { content: "+"; font: 30px/1 var(--pixel); color: var(--gold); }
+.portal-box[open] summary::after { content: "−"; }
+.portal-box summary:hover, .portal-entry:hover { color: var(--gold); }
 .portal-entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 8px;
-  background: #1c1830;
-  border: 1px solid #3c3657;
-  color: var(--cream);
-  text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-.portal-entry:hover,
-.portal-entry:focus-visible {
-  background: #332c52;
-  border-color: var(--cat-accent, var(--gold));
-  color: #ffffff;
-}
-.portal-entry__body {
   display: grid;
-  gap: 1px;
-  min-width: 0;
-  flex: 1;
-}
-.portal-entry__name {
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 44px;
+  padding-left: 12px;
+  color: #f3effd;
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: inherit;
 }
-.portal-entry__badge {
-  font-size: 12px;
-  line-height: 1.2;
-  color: #bdb6cf;
+.portal-entry small { color: #cdc7dc; font-size: 13px; }
+.portal-entries { padding-bottom: 14px; }
+.wiki-portal .text-link { display: none; }
+@media (max-width: 980px) {
+  .wiki-portal .text-link { display: inline-flex; }
 }
 
 /* ---------------- Contextual banner when filtering register by slot/trait ---------------- */
@@ -271,26 +203,7 @@
   color: var(--gold);
 }
 
-.register-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding: 12px clamp(10px, 2vw, 24px) 10px;
-  background: #27223d;
-  border-top: 2px solid #4d466d;
-}
-.register-section-head h2 {
-  font: 24px/1 var(--pixel);
-  color: var(--gold);
-}
-.register-section-head span {
-  font-size: 14px;
-  color: #cbc4da;
-}
-
-/* ---------------- Dedicated /wiki/[slug] Stardew-style Article Page ---------------- */
+/* Wiki article */
 .wiki-article {
   width: min(100%, 1040px);
   margin: auto;
@@ -339,7 +252,7 @@
 
 .wiki-main {
   display: grid;
-  gap: 22px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -349,17 +262,6 @@
   padding-bottom: 14px;
   border-bottom: 2px solid #423c5e;
 }
-.wiki-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--cat-accent, var(--gold));
-}
 .wiki-lead {
   font-size: clamp(16px, 1.4vw, 18px);
   line-height: 1.55;
@@ -367,19 +269,12 @@
   max-width: 64ch;
 }
 
-/* Stardew-style Table of Contents */
-.wiki-toc {
-  background: #19162b;
-  border: 2px solid #464063;
-  padding: 12px 16px;
-  width: fit-content;
-  min-width: min(100%, 260px);
-  max-width: 100%;
-}
-.wiki-toc__title {
-  font: 22px/1 var(--pixel);
+.wiki-toc summary {
   color: var(--gold);
-  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 10px;
 }
 .wiki-toc ol {
   margin: 0;
@@ -398,7 +293,7 @@
   color: var(--gold);
 }
 
-/* Brass-framed Stardew Infobox */
+/* Quick reference */
 .wiki-infobox {
   background: #1a172c;
   border: 3px solid #271d36;
@@ -732,9 +627,7 @@
 
 /* ---------------- Responsive rules ---------------- */
 @media (max-width: 900px) {
-  .wiki-portal__grid {
-    grid-template-columns: 1fr;
-  }
+
   .wiki-article-layout {
     grid-template-columns: 1fr;
     gap: 18px;
@@ -773,17 +666,11 @@
   .wiki-related-item__art img.is-room { width: 56px; }
   .wiki-related-item__art img.is-portrait { width: 42px; height: 56px; }
   .wiki-related-item__code { font-size: 24px; }
-  .portal-entries,
-  .portal-box--wide .portal-entries {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
+
 }
 
 @media (max-width: 380px) {
-  .portal-entries,
-  .portal-box--wide .portal-entries {
-    grid-template-columns: 1fr;
-  }
+
   .wiki-sheet {
     padding: 14px 12px;
   }

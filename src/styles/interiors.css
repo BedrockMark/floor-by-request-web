@@ -1,22 +1,18 @@
 /* Shared light and materials for the register, item pages and Front Desk. */
 .interior {
-  --gold: #ffcf65;
-  --cream: #fff4da;
-  --night: #211e36;
-  --pixel: Monogram, monospace;
   --gutter-x: clamp(14px, 4vw, 52px);
-  --content-max-w: 1100px;
+  --content-max-w: 1192px;
   --horizon: clamp(450px, 88svh, 900px);
   isolation: isolate;
-  background: #28233e linear-gradient(166deg, #1e2b4d 11%, #494673 58%, #cb786d 95%) top / 100% var(--horizon) no-repeat;
   color: var(--cream);
 }
 .interior .lobby-sky { height: var(--horizon); }
-.interior .lobby-sky canvas { image-rendering: pixelated; }
+.interior .lobby-sky canvas { mask-image: linear-gradient(transparent 8%, #0004 31%, black 55%); }
+.interior .lobby-sky::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(#1519335c, #1519337a 78%, #16172f); }
 .interior .lobby-sky svg { top: 15%; left: auto; right: 3%; width: clamp(24px, 3.4vw, 56px); }
 .interior .page-shell {
   padding-block: clamp(10px, 3svh, 42px) 56px;
-  font-size: clamp(16px, 1.4vw, 18px);
+  font-size: clamp(16px, 1.24vw, 17px);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -30,7 +26,7 @@
   outline-offset: 3px;
 }
 .interior .sign {
-  font: clamp(44px, 6vw, 68px)/.94 var(--pixel);
+  font: clamp(48px, 6.2vw, 78px)/.92 var(--pixel);
   color: var(--cream);
   text-shadow: 0 3px #221d3b;
 }

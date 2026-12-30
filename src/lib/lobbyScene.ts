@@ -1,5 +1,4 @@
 import { guests, stops, walk, type LobbyRide } from "./lobbyRide";
-import { audio } from "./audio";
 
 const FLOOR = 64;
 const SHAFT = 72;
@@ -91,11 +90,17 @@ export async function createPainter(canvas: HTMLCanvasElement, speech: HTMLDivEl
     const { lift, passenger, waiting, from, phase, elapsed, time, walkingProgress } = ride;
     const bottom = line(ride.position);
     ctx.clearRect(0, 0, 320, HEIGHT);
-    ctx.fillStyle = "#302c48";
+    ctx.fillStyle = "#32273f";
     ctx.fillRect(0, 0, SHAFT, HEIGHT);
-    ctx.fillStyle = "#181528";
+    for (let y = 0; y < HEIGHT; y += 16) {
+      ctx.fillStyle = "#282039";
+      ctx.fillRect(0, y, SHAFT, 3);
+      ctx.fillStyle = "#43324c";
+      ctx.fillRect(0, y + 3, SHAFT, 1);
+    }
+    ctx.fillStyle = "#19152b";
     for (const x of [26, 45]) ctx.fillRect(x, 0, 2, bottom - 61);
-    ctx.fillStyle = "#595470";
+    ctx.fillStyle = "#70516b";
     for (const x of [2, 64]) ctx.fillRect(x, 0, 2, HEIGHT);
     for (let i = 0; i < stops.length; i++) {
       const y = line(i);
@@ -145,14 +150,7 @@ export function animateRide(ride: LobbyRide, paint: (ride: LobbyRide) => void, o
     const before = ride.phase;
     ride.advance(Math.max(0, Math.min(0.1, (now - last) / 1000)));
     last = now;
-    if (before !== ride.phase) {
-      if (ride.phase === "riding") audio.play("door_close");
-      if (ride.phase === "arrival") {
-        audio.playChime(stops[ride.passenger.to].chimeIndex ?? ride.passenger.to);
-        audio.play(ride.lift.lastPerfect ? "door_snap" : "door_open");
-      }
-      onPhase();
-    }
+    if (before !== ride.phase) onPhase();
     paint(ride);
     frame = requestAnimationFrame(advance);
   };

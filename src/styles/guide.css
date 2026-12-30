@@ -1,6 +1,6 @@
 /* /guide — Operator's pocket manual with annotated stop, worked fare, and sticky trait matrix. */
 .guide-page {
-  width: min(100%, 960px);
+  width: min(100%, 1080px);
   margin: auto;
 }
 .guide-heading {
@@ -46,12 +46,20 @@
 /* First annotated stop paired directly with Practice CTA. */
 .annotated-stop {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr);
+  gap: clamp(18px, 2vw, 36px);
   align-items: center;
   padding-bottom: 20px;
   border-bottom: 2px solid #413c5c;
 }
+.manual-screen {
+  display: grid;
+  gap: 12px;
+  color: #d7cbe6;
+  text-underline-offset: .2em;
+  font-size: 14px;
+}
+.manual-screen:hover { text-decoration: underline; }
 .annotated-stop img {
   width: 100%;
   height: auto;
@@ -60,9 +68,10 @@
 }
 .annotated-copy {
   display: grid;
-  gap: 12px;
+  gap: 18px;
   align-content: start;
 }
+.annotated-copy h2 { font-size: 42px; margin-bottom: 0; }
 .tag-legend {
   display: flex;
   align-items: center;
@@ -70,7 +79,7 @@
 }
 .tag-mini {
   flex-shrink: 0;
-  width: 36px;
+  width: 50px;
   background: #1a172b;
   padding: 3px;
   display: grid;
@@ -84,7 +93,7 @@
   background: #fff9ec;
   color: #261f38;
   text-align: center;
-  font: 28px/0.86 var(--pixel);
+  font: 44px/0.86 var(--pixel);
   padding-bottom: 2px;
 }
 .tag-mini-bar {
@@ -97,15 +106,7 @@
   height: 100%;
   background: #7be08a;
 }
-.annotated-copy ol {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
-  font-size: 15.5px;
-  line-height: 1.45;
-  color: #e6e0f2;
-}
+
 .annotated-copy .brass-action {
   width: fit-content;
 }

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 66" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="slats" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#9c5354"/><path fill="#d97c5e" d="M0 0h1v6H0z"/><path fill="#693946" d="M5 0h1v6H5z"/></pattern>
+    <pattern id="louvres" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#322741"/><path fill="#766080" d="M0 0h3v1H0z"/></pattern>
+    <pattern id="bulbs" width="9" height="4" patternUnits="userSpaceOnUse"><path fill="#fff9c8" d="M1 0h3v2H1z"/><path fill="#f9a15e" d="M1 2h3v1H1z"/></pattern>
+  </defs>
+  <!-- Lattice stanchions and the hoist room -->
+  <g stroke="#251e38" stroke-width="2" fill="none">
+    <path d="M77 62V39h158v23H77m0-23 24 23 24-23 24 23 24-23 24 23 24-23 14 18M101 61V39m96 0v22"/>
+    <path stroke-width="1" d="M8 52Q42 66 94 48m143-2q27 18 54 6"/>
+  </g>
+  <path fill="#29213e" d="M12 59V36H8v-5h55v5h-4v23zM25 31v-5h9v5zM18 27V9h2v18zM12 12h15v2H12zm3 6h9v1h-9z"/>
+  <path fill="#ffad89" d="M9 32h53v1H9zM18 8h2v2h-2z"/>
+  <path fill="#835367" d="M14 36h43v23H14z"/>
+  <path fill="#564361" d="M15 38h28v21H15z"/>
+  <path fill="#342a47" d="M19 42h20v14H19zm28-2h8v19h-8z"/>
+  <path fill="url(#louvres)" d="M20 43h18v12H20z"/>
+  <path fill="#ffac72" d="M48 42h6v6h-6zM48 51h1v1h-1z"/>
+  <!-- Roof cat -->
+  <path fill="#211c38" d="M39 31v-5h-2v-8h2v2h2v1h4v-1h2v-2h2v8h-2v4h5v-2h3v-4h2v5h-2v2z"/>
+  <path fill="#ffde83" d="M39 23h2v1h-2zm5 0h2v1h-2z"/>
+  <!-- The tank, braces, ladder and aviation light -->
+  <g stroke="#261e37" fill="none">
+    <path stroke-width="3" d="M273 59l3-19h35l3 19m-39-2 36-16m-35 0 36 17"/>
+    <path stroke-width="1" d="M298 11V2h2v9m21 48V18h6v41m-6-36h6m-6 6h6m-6 6h6m-6 6h6m-6 6h6m-6 6h6"/>
+  </g>
+  <path fill="#ff6757" d="M297 1h4v3h-4z"/>
+  <path fill="#fff3b8" d="M298 1h2v1h-2z"/>
+  <path fill="#28203c" d="M267 18h51v5h-3v22h-45V23h-3zm4 0v-2h5v-2h5v-2h5v-2h5V8h4v2h5v2h5v2h5v2h5v2z"/>
+  <path fill="#6b415b" d="M271 19v-1h5v-2h5v-2h5v-2h5v-2h4v2h4v2h4v2h4v2h4v1z"/>
+  <path fill="url(#slats)" d="M272 23h41v20h-41z"/>
+  <path fill="#492c47" opacity=".6" d="M298 23h15v20h-15z"/>
+  <path fill="#271f38" d="M270 25h45v2h-45zm0 12h45v2h-45z"/>
+  <path fill="#fa9c6f" d="M268 19h36v1h-36zm4 6h16v1h-16zm0 12h16v1h-16z"/>
+  <path fill="#211a32" d="M0 57h344v8H0z"/>
+  <path fill="#ffba83" d="M1 58h342v1H1z"/>
+  <path fill="#b46158" d="M1 59h342v2H1z"/>
+  <path fill="#64384d" d="M2 61h340v3H2z"/>
+  <path fill="url(#bulbs)" d="M7 60h331v3H7z"/>
+</svg>

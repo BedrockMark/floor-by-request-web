@@ -4,149 +4,82 @@
   font-display: swap;
 }
 
-.lobby-sky, .lobby-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lobby-sky { pointer-events: none; z-index: -1; overflow: hidden; }
-.lobby-sky :is(img, svg) { position: absolute; }
-.lobby-sky img { opacity: .11; width: clamp(72px, 10vw, 160px); }
-.lobby-sky img:first-of-type { left: 40%; top: 11%; }
-.lobby-sky img:last-of-type { right: -2%; top: 28%; }
-.lobby-sky svg { top: 6%; left: 61%; width: clamp(38px, 4.4vw, 58px); }
+@font-face {
+  font-family: "Public Sans";
+  src: url("/public-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
-/* Open Twilight Hotel Layout, Single-Row Top Navigation & Responsive Sections */
+.lobby-sky, .lobby-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lobby-sky { pointer-events: none; z-index: -1; overflow: hidden; background: var(--dusk); }
+.lobby-sky canvas { image-rendering: pixelated; }
+.lobby-sky svg { position: absolute; top: 13%; left: 45%; width: clamp(38px, 4.4vw, 72px); }
 
 .sky-stage {
   position: relative;
-  min-height: 100vh;
-  background: linear-gradient(180deg, var(--bg-horizon) 0%, var(--bg-canvas) 360px, var(--bg-canvas) 100%);
+  min-height: 100svh;
+  background: #16172f;
   display: flex;
   flex-direction: column;
 }
 
-/* Subtle atmospheric drifting pixel clouds confined to the top horizon */
-.sky-clouds {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 260px;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-  opacity: 0.12;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), transparent);
-}
-
-.sky-cloud {
-  position: absolute;
-  image-rendering: pixelated;
-  will-change: transform;
-  animation: cloud-drift linear infinite;
-}
-
-.sky-cloud--1 {
-  top: 28px;
-  left: -180px;
-  width: 144px;
-  animation-duration: 78s;
-  animation-delay: -14s;
-}
-
-.sky-cloud--2 {
-  top: 96px;
-  left: -200px;
-  width: 176px;
-  animation-duration: 102s;
-  animation-delay: -52s;
-}
-
-.sky-cloud--3 {
-  top: 156px;
-  left: -160px;
-  width: 128px;
-  animation-duration: 88s;
-  animation-delay: -26s;
-}
-
-.sky-cloud--4 {
-  top: 64px;
-  left: -190px;
-  width: 156px;
-  animation-duration: 116s;
-  animation-delay: -70s;
-}
-
-@keyframes cloud-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(100vw + 260px));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sky-cloud {
-    animation: none;
-  }
-  .sky-cloud--1 { left: 6%; }
-  .sky-cloud--2 { left: 74%; }
-  .sky-cloud--3 { left: 18%; }
-  .sky-cloud--4 { left: 82%; }
-}
-
-/* The bell is the Lobby link, even on the smallest screen. */
-.site-header, .site-header nav, .site-header a {
+.site-header, .site-header nav, .site-header a, .site-actions {
   display: flex;
   align-items: center;
 }
 .site-header {
-  z-index: 1;
+  position: relative;
+  z-index: 2;
   width: min(100%, var(--content-max-w));
   margin: 0 auto;
   padding: 0 var(--gutter-x);
-  min-height: 68px;
-  font-size: 16px;
-  font-weight: 600;
-  gap: 22px;
+  min-height: clamp(68px, 9svh, 104px);
+  font: clamp(25px, 2.2vw, 32px)/1 var(--pixel);
+  gap: 12px;
 }
-.site-header nav { gap: clamp(20px, 3.4vw, 42px); margin-right: auto; }
-.site-header a { color: #f1ecff; min-height: 44px; gap: .75em; }
-.site-header nav a:is([aria-current], :hover) {
-  color: #ffcf65;
-  text-decoration: underline 2px;
-  text-underline-offset: 7px;
+.site-header nav { gap: clamp(24px, 3.2vw, 48px); margin-right: auto; }
+.site-header a {
+  position: relative;
+  min-height: 44px;
+  color: var(--cream);
+  gap: 12px;
+  text-shadow: 0 2px #1e1533;
 }
-.site-header svg { color: #ffcf65; }
+.site-header a:is(:hover, [aria-current]) { color: var(--gold); }
+.site-header nav [aria-current] span { box-shadow: 0 2px var(--gold); }
+.site-actions { gap: 10px; }
 .site-header button {
   cursor: pointer;
   display: grid;
   place-items: center;
-  background: none;
-  border: 0;
+  background: #28274c;
+  color: var(--cream);
+  box-shadow: inset 0 2px #605681, inset 0 -3px #17152c;
+  border: 2px solid #13122b;
   padding: 0;
   width: 44px;
   height: 44px;
 }
-.site-header button[aria-pressed="false"]:not(:hover) svg { color: #fff4da; }
-.site-header .nav-play {
-  color: #ffcf65;
-  font: 26px/1 Monogram, monospace;
-}
-.site-header .nav-play:hover { color: #fff4da; }
-@media (max-width: 720px) {
-  .site-header {
-    padding: 0 clamp(8px, 3vw, 18px);
-    min-height: 54px;
-    gap: 1.5vw;
-    font-size: clamp(14px, 3.8vw, 16px);
-  }
+.site-header button:is(:hover, [aria-pressed=true]) { color: var(--gold); background: #40365e; }
+.site-header button:active { transform: translateY(2px); }
+.site-header .nav-play { margin-left: 12px; color: var(--gold); }
+.site-header .nav-play:hover { color: var(--cream); }
+@media (max-width: 760px) {
+  .site-header { padding: 0 3vw; min-height: 56px; gap: 2vw; font-size: clamp(20px, 5.7vw, 26px); }
   .site-header nav { flex: 1; justify-content: space-between; gap: 0; }
-  .site-header nav a { justify-content: center; min-width: 44px; }
+  .site-header nav a { justify-content: center; }
   .site-header nav a:first-child span, .site-header .nav-play { display: none; }
+  .site-header nav svg { width: 28px; }
+  .site-actions { gap: 0; }
+  .site-header button { width: 38px; border: 0; box-shadow: none; background: none; }
+  .site-header button svg { width: 18px; }
+}
+@media (max-width: 370px) {
+  .site-header { padding-inline: 6px; font-size: 19px; gap: 3px; }
+  .site-header button { width: 33px; }
 }
 
-/* Single open centered content shell — fluid side gutters, zero cage walls */
 .page-shell {
   position: relative;
   z-index: 1;
@@ -262,84 +195,36 @@
   border-top: 1px solid var(--edge);
 }
 
-/* Footer utility links */
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--dim);
-  transition: border-color 0.14s ease, color 0.14s ease;
-}
-
-.footer-link:hover {
-  border-color: var(--brass);
-  color: var(--paper);
-}
-
-/* Site credits and public links */
-.footer-title { font-size: 15px; font-weight: 700; color: var(--paper); }
-.sky-stage .lawn-footer__links { gap: 0 18px; }
-.sky-stage .lawn-footer__links a {
-  padding: 0;
-  background: none;
-  border: none;
-  min-height: 44px;
-  font-size: 15px;
-  color: #fff4da;
-}
-.sky-stage .lawn-footer__links a:hover { text-decoration: underline; }
-@media (max-width: 767px) {
-  .sky-stage .lawn-footer__links { grid-row: 1; }
-}
-.lawn-footer {
-  position: relative;
-  z-index: 2;
-  background: #19192e;
-  padding: 32px 0 40px;
-}
-
+/* Credits and the hotel's permanent public links. */
+.lawn-footer { background: #16172f; padding: 38px 0; }
 .lawn-footer__inner {
-  width: 100%;
-  max-width: var(--content-max-w);
+  width: min(100%, var(--content-max-w));
   margin: 0 auto;
   padding: 0 var(--gutter-x);
-  color: var(--dim);
+  color: #b0b4d3;
   display: grid;
   gap: 20px;
 }
-
-@media (min-width: 768px) {
-  .lawn-footer__inner {
-    grid-template-columns: 1.5fr 1fr;
-    align-items: start;
-  }
-}
-
 .lawn-footer__credits {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  gap: 6px;
   font-size: 13px;
   line-height: 1.6;
+  max-width: 74ch;
 }
-
-.lawn-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-start;
+.footer-title { font: 26px/1 var(--pixel); color: var(--gold); }
+.lawn-footer__links { display: flex; flex-wrap: wrap; gap: 0 20px; grid-row: 1; }
+.footer-link {
+  align-content: center;
+  min-height: 44px;
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 550;
 }
-
-@media (min-width: 768px) {
-  .lawn-footer__links {
-    justify-content: flex-end;
-  }
+.footer-link:hover { color: var(--gold); text-decoration: underline; text-underline-offset: .3em; }
+@media (min-width: 850px) {
+  .lawn-footer__inner { grid-template-columns: 1.3fr 1fr; align-items: start; }
+  .lawn-footer__links { grid-row: auto; justify-content: flex-end; }
 }
 
 .jukebox { display: flex; flex-wrap: wrap; gap: 10px; }

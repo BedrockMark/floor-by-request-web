@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { LobbyRide, guests, stops, tick } from "./lobbyRide";
+import { LobbyRide, guests, shuffleRooms, stops, tick } from "./lobbyRide";
 
 describe("Lobby showcase", () => {
+  it("changes the upper rooms without moving the Lobby or duplicating a room", () => {
+    let current = stops;
+    for (const choice of [0, .999, .5, .15]) {
+      const next = shuffleRooms(current, () => choice);
+      expect(next[0]).toBe(stops[0]);
+      expect(new Set(next.map((room) => room.id)).size).toBe(stops.length);
+      expect(next.slice(1).every((room) => !current.includes(room))).toBe(true);
+      current = next;
+    }
+    expect(stops[3].id).toBe("F06");
+  });
+
   it("rotates guests and never sends a rider to their starting floor", () => {
     const ride = new LobbyRide(() => 0.5);
     expect(guests.length).toBeGreaterThan(stops.length);

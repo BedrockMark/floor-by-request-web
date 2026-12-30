@@ -60,26 +60,19 @@ const tocItems = [
         <span aria-hidden="true">/</span>
         <span>{article.shortTitle}</span>
       </nav>
-      {article.quickLink && (
-        <a class="text-link" href={article.quickLink.href}>{article.quickLink.label} →</a>
-      )}
     </div>
 
     <div class="wiki-sheet">
       <div class="wiki-article-layout">
         <div class="wiki-main">
           <header class="wiki-hero-head">
-            <span class="wiki-kicker">
-              <WikiIcon icon={category.icon} size="sm" />
-              <span>{category.title}</span>
-            </span>
             <h1 class="sign">{article.title}</h1>
             <p class="wiki-lead">{article.summary}</p>
           </header>
 
           {tocItems.length > 1 && (
-            <nav class="wiki-toc" aria-label="Table of contents">
-              <div class="wiki-toc__title">Contents</div>
+            <details class="wiki-toc">
+              <summary>On this page</summary>
               <ol>
                 {tocItems.map((entry) => (
                   <li>
@@ -87,7 +80,7 @@ const tocItems = [
                   </li>
                 ))}
               </ol>
-            </nav>
+            </details>
           )}
 
           {article.sections.map((sec) => (

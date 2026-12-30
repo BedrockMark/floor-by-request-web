@@ -21,7 +21,7 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
 <div class="section-tabs" data-section-tabs={groupId} data-default-section={defaultSection}>
   <div class="section-tabs__bar needs-js" role="tablist" aria-label="Page sections">
     {
-      sections.map((sec, idx) => (
+      sections.map((sec) => (
         <button
           type="button"
           role="tab"
@@ -29,7 +29,7 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
           aria-selected={sec.id === defaultSection ? "true" : "false"}
           tabindex={sec.id === defaultSection ? 0 : -1}
         >
-          {idx + 1}. {sec.label}
+          {sec.label}
         </button>
       ))
     }
@@ -40,7 +40,7 @@ const { groupId, sections, defaultSection = sections[0]?.id ?? "all" } = Astro.p
       aria-selected="false"
       tabindex={-1}
     >
-      All ({sections.length})
+      All
     </button>
   </div>
 

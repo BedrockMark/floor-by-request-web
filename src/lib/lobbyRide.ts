@@ -1,15 +1,29 @@
 import { Lift, resolveLiftTuning, type LiftDir } from "./liftPhysics";
-import { itemsById, wiki } from "./wikiData";
+import { wiki } from "./wikiData";
+
+const rooms = wiki.items.flatMap((item) => {
+  if (item.slot !== "floor" || item.media?.kind !== "room") return [];
+  return [{ ...item, src: item.media.src, label: item.id === "F02" ? "Ice Cream" : item.name }];
+});
 
 export const stops = ["F01", "F02", "F03", "F06"].map((id) => {
-  const item = itemsById[id];
-  if (item?.media?.kind !== "room") throw new Error("Missing lobby room " + id);
-  return { ...item, src: item.media.src, label: id === "F02" ? "Ice Cream" : item.name };
+  const room = rooms.find((entry) => entry.id === id);
+  if (!room) throw new Error("Missing lobby room " + id);
+  return room;
 });
+
+// Keep the ground floor and the lift's physical stops. Only the tenants change.
+export function shuffleRooms(current: typeof stops, random = Math.random) {
+  const available = rooms.filter((room) => !current.includes(room));
+  if (available.length < current.length - 1) return current;
+  return [current[0], ...current.slice(1).map(() =>
+    available.splice(Math.floor(random() * available.length), 1)[0]
+  )];
+}
 
 export const guests = wiki.items.flatMap((item) =>
   item.slot === "rider" && item.media?.kind === "portrait"
-    ? [{ name: item.name, src: item.media.src, color: wiki.traits.traits[item.traits[0]]?.color }]
+    ? [{ id: item.id, name: item.name, src: item.media.src, color: wiki.traits.traits[item.traits[0]]?.color }]
     : [],
 );
 

@@ -1,38 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 69" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 164 86" shape-rendering="crispEdges">
   <defs>
-    <linearGradient id="ivory" x2="0" y2="1">
-      <stop offset=".625" stop-color="#fff7d8"/><stop offset=".625" stop-color="#ffe6a6"/>
+    <linearGradient id="milk" x2="0" y2="1">
+      <stop stop-color="#fffef1"/><stop offset=".1" stop-color="#fffef1"/>
+      <stop offset=".1" stop-color="#fff5cd"/><stop offset=".58" stop-color="#fff5cd"/>
+      <stop offset=".58" stop-color="#ffe5a5"/><stop offset=".85" stop-color="#ffe5a5"/>
+      <stop offset=".85" stop-color="#ffce84"/>
     </linearGradient>
-    <linearGradient id="gold" x2="0" y2="1">
-      <stop offset=".625" stop-color="#ffdc74"/><stop offset=".625" stop-color="#ffb954"/>
+    <linearGradient id="honey" x2="0" y2="1">
+      <stop stop-color="#fff0a2"/><stop offset=".09" stop-color="#fff0a2"/>
+      <stop offset=".09" stop-color="#ffda63"/><stop offset=".54" stop-color="#ffda63"/>
+      <stop offset=".54" stop-color="#ffb446"/><stop offset=".86" stop-color="#ffb446"/>
+      <stop offset=".86" stop-color="#ff9741"/>
     </linearGradient>
-    <path id="O" fill-rule="evenodd" d="M3 0H15V4H18V28H15V32H3V28H0V4H3ZM6 8V24H12V8Z"/>
-    <path id="R" fill-rule="evenodd" d="M0 0H15V4H18V16H15V20H12V24H15V28H18V32H12V28H9V24H6V32H0ZM6 8V16H12V8Z"/>
-    <path id="E" d="M0 0H18V6H6V9H15V15H6V18H18V24H0Z"/>
+    <path id="o" fill-rule="evenodd" d="M4 0H17V2H19V4H21V28H19V30H17V32H4V30H2V28H0V4H2V2H4ZM8 7V25H13V7Z"/>
+    <path id="r" fill-rule="evenodd" d="M0 0H17V2H19V4H21V17H19V19H16V21H18V24H20V28H22V32H13V29H11V25H9V22H8V32H0ZM8 7V15H13V7Z"/>
+    <path id="e" d="M0 0H19V7H8V12H17V19H8V25H19V32H0Z"/>
     <g id="floor">
-      <path d="M0 0H18V8H6V12H15V20H6V32H0ZM21 0H27V24H39V32H21Z"/>
-      <use xlink:href="#O" x="42"/><use xlink:href="#O" x="63"/><use xlink:href="#R" x="84"/>
+      <path d="M0 0H20V7H8V13H18V20H8V32H0ZM23 0H31V25H42V32H23Z"/>
+      <use xlink:href="#o" x="45"/><use xlink:href="#o" x="69"/><use xlink:href="#r" x="93"/>
     </g>
-    <path id="by" fill-rule="evenodd" d="M0 0H4V6H10V9H12V21H10V24H0ZM4 12V18H8V12ZM14 6H18V15H22V6H26V21H24V24H14V21H22V18H16V15H14Z"/>
+    <path id="by" fill-rule="evenodd" d="M0 1H5V8H7V6H12V8H14V19H12V21H0ZM5 11V17H9V10H7V11ZM17 6H22V16H26V6H31V24H29V26H17V22H25V20H19V18H17Z"/>
     <g id="request">
-      <use xlink:href="#R" transform="scale(1 .75)"/>
-      <use xlink:href="#E" x="21"/>
-      <path fill-rule="evenodd" d="M45 0H57V3H60V18H57V21H60V24H54V21H51V24H45V21H42V3H45ZM48 6V18H51V15H54V6Z"/>
-      <path d="M63 0H69V18H75V0H81V21H78V24H66V21H63Z"/>
-      <use xlink:href="#E" x="84"/>
-      <path d="M108 0H123V6H111V9H120V12H123V21H120V24H105V18H117V15H108V12H105V3H108ZM126 0H144V6H138V24H132V6H126Z"/>
+      <use xlink:href="#r"/>
+      <use xlink:href="#e" x="24"/>
+      <use xlink:href="#o" x="46"/>
+      <path d="M57 23H62V26H65V29H68V34H61V32H59V29H57Z"/>
+      <path d="M70 0H78V25H83V0H91V28H89V30H87V32H74V30H72V28H70Z"/>
+      <use xlink:href="#e" x="94"/>
+      <path d="M120 0H136V7H124V12H132V14H134V16H136V28H134V30H132V32H116V25H128V20H120V18H118V16H116V4H118V2H120Z"/>
+      <path d="M138 0H159V7H153V32H145V7H138Z"/>
     </g>
     <g id="title">
-      <use xlink:href="#floor" x="3" y="2"/>
-      <use xlink:href="#by" x="114" y="9"/>
-      <use xlink:href="#request" x="3" y="40"/>
+      <use xlink:href="#floor" x="7" y="3"/>
+      <use xlink:href="#by" x="126" y="10"/>
+      <use xlink:href="#request" x="2.5" y="44"/>
     </g>
   </defs>
-  <g stroke="#201931" stroke-width="4" fill="#201931">
-    <use xlink:href="#title"/><use xlink:href="#title" y="3"/>
+  <g stroke="#211935" stroke-width="4" fill="#211935">
+    <use xlink:href="#title" y="6"/>
+    <use xlink:href="#title" y="3"/>
+    <use xlink:href="#title"/>
   </g>
-  <use xlink:href="#title" y="3" fill="#b95043"/>
-  <use xlink:href="#floor" x="3" y="2" fill="url(#ivory)"/>
-  <use xlink:href="#by" x="114" y="9" fill="#ffa864"/>
-  <use xlink:href="#request" x="3" y="40" fill="url(#gold)"/>
+  <use xlink:href="#title" y="5" fill="#96374b"/>
+  <use xlink:href="#title" y="3" fill="#df5640"/>
+  <use xlink:href="#title" y="1" fill="#fa884e"/>
+  <use xlink:href="#floor" x="7" y="3" fill="url(#milk)"/>
+  <use xlink:href="#by" x="126" y="10" fill="#ff9171"/>
+  <use xlink:href="#request" x="2.5" y="44" fill="url(#honey)"/>
+  <path fill="#fffadb" d="M2 0h2v3h2v2H4v3H2V5H0V3h2zm148 0h2v3h3v2h-3v3h-2V5h-3V3h3zM5 48h2v5H5zm0 6h2v2H5zm73-46h2v6h-2zm0 7h2v2h-2zm41 33h2v5h-2z"/>
 </svg>

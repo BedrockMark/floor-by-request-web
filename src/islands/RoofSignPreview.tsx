@@ -1,24 +1,23 @@
 import { useState } from "preact/hooks";
+import { itemsById } from "../lib/wikiData";
 
-/** Local-only rooftop sign preview. Draft lives strictly in component memory. */
+/** This draft stays in memory, even when the player follows the Discord link. */
 export default function RoofSignPreview() {
   const [draft, setDraft] = useState("");
-  const signText = draft.trim() || "+ Your floor here";
+  const label = draft.trim() || "+ Your floor here";
+  const example = itemsById.F06;
 
   return (
     <section class="roof-builder" aria-label="Rooftop sign preview">
       <div class="roof-preview-stage">
-        <div class="roof-sign-frame">
-          <div class="roof-sign-plate" aria-live="polite">
-            {signText}
-          </div>
+        <div class="roof-sign-plate" aria-live="polite" data-long={label.length > 18}>
+          {label}
         </div>
-        <div class="roof-cornice" aria-hidden="true" />
       </div>
 
-      <div class="roof-input-row needs-js">
-        <label for="suggest-roof-name">
-          Try a short floor name on the roof
+      <div class="roof-counter">
+        <div class="roof-input-row needs-js">
+          <label for="suggest-roof-name">What's upstairs?</label>
           <input
             id="suggest-roof-name"
             type="text"
@@ -28,22 +27,23 @@ export default function RoofSignPreview() {
             autoComplete="off"
             onInput={(event) => setDraft(event.currentTarget.value)}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && draft) {
-                event.preventDefault();
-                setDraft("");
-              }
+              if (event.key === "Escape") setDraft("");
             }}
           />
-        </label>
-        {draft && (
-          <button type="button" onClick={() => setDraft("")}>
-            Clear
-          </button>
+          {draft && (
+            <button type="button" onClick={() => setDraft("")}>Clear</button>
+          )}
+          <p>Name a floor to see it on the sign. Only you can see this draft.</p>
+        </div>
+        {example?.media?.kind === "room" && (
+          <a class="suggest-shipped" href={"/item/" + example.id}>
+            <img src={example.media.src} width="768" height="128" alt={example.name + " cutaway"} />
+            <span>How {example.name} works</span>
+            <q>{example.want}</q>
+            <p>{example.rule}</p>
+          </a>
         )}
       </div>
-      <p class="roof-privacy-note">
-        Draft stays in this tab only — never saved, logged, added to links, or sent anywhere.
-      </p>
     </section>
   );
 }

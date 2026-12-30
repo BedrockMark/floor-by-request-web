@@ -42,11 +42,16 @@
   --trait-robber: #5d6478;
 
   /* Crisp readable typography stacks (pixel font reserved for the game itself) */
-  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Public Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
-  --font-pixel: var(--font-sans);
+  --pixel: Monogram, monospace;
+  --font-pixel: var(--pixel);
+  --gold: #ffd16c;
+  --cream: #fff6db;
+  --night: #201e36;
+  --dusk: linear-gradient(#141936, #303971 26%, #6462a4 47%, #c16d9e 65%, #ff997f 76%, #ffd080 85%);
 
   /* Fluid layout metrics */
   --content-max-w: 1120px;
