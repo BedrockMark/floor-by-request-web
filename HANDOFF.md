@@ -1,5 +1,9 @@
 # Floor by Request — Onboarding & Wiki Website Handoff Plan
 
+> Start the page redesign with [Rooms beyond the lobby](docs/work/hotel-interiors.md).
+> Its layout and interaction proposals take precedence for this work.
+> Keep the data, licensing and privacy requirements below.
+
 This document is the complete implementation specification for building the standalone onboarding and wiki website for **Floor by Request** (`e:\GameDev\suggestions`) inside this sibling repository (`e:\GameDev\floor-by-request-web`).
 
 Execute this plan end-to-end without redesigning its core architecture unless a concrete technical constraint forces a change.
