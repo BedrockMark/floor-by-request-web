@@ -1,56 +1,17 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import LobbyDoors from "../islands/LobbyDoors";
-import { LEGACY_HASH_ROUTES, NAV_ITEMS } from "../lib/navigation";
-import { wiki } from "../lib/wikiData";
-
-const BADGES: Record<string, string> = {
-  "/training": "2 Interactive Labs",
-  "/guide": "Controls & Matrix",
-  "/wiki": `${wiki.meta.totalItems} Items`,
-  "/suggest": "Discord Pipeline",
-};
-
-const destinationItems = NAV_ITEMS.filter((item) => item.href !== "/");
+import Lobby from "../islands/Lobby";
+import { LEGACY_HASH_ROUTES } from "../lib/navigation";
+import "../styles/lobby.css";
 ---
 
 <TowerLayout
-  title="Floor by Request — Interactive Onboarding & Living Hotel Wiki"
-  description="Drive the only lift in a hotel where every floor is somebody's idea. Practice lift physics, test rider clashes, read the field manual, or browse the living wiki."
-  roofLabel={`HOTEL v${wiki.meta.latestVersion}`}
+  title="Floor by Request — Drive the hotel lift"
+  description="You drive the lift. Players dream up the floors. Meet the guests, play free in your browser, or suggest a new floor for the hotel."
 >
-  {/* SECTION 1 — LOBBY HERO */}
-  <section class="tower-floor">
-    <LobbyDoors client:load />
-  </section>
-
-  {/* SECTION 2 — 4-CARD DESTINATION GATEWAY */}
-  <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">EXPLORE</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 4px;">Pick where to start</h2>
-      </div>
-    </div>
-
-    <div class="directory-grid">
-      {destinationItems.map((item) => (
-        <a href={item.href} class="directory-card">
-          <div class="directory-card__top">
-            <span class="directory-card__title">{item.label}</span>
-            {BADGES[item.href] && <span class="slot-pill">{BADGES[item.href]}</span>}
-          </div>
-          <p class="directory-card__summary">{item.summary}</p>
-          <span class="directory-card__cta">Open {item.label} →</span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  {/* Redirect legacy single-page hash links (/#shaft, /#desk, etc.) to dedicated routes */}
   <script is:inline define:vars={{ legacyMap: LEGACY_HASH_ROUTES }}>
-    if (window.location.hash && legacyMap[window.location.hash]) {
-      window.location.replace(legacyMap[window.location.hash]);
-    }
+    const route = legacyMap[window.location.hash];
+    if (route) window.location.replace(route);
   </script>
+  <Lobby client:load />
 </TowerLayout>

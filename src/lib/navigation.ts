@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/",
     label: "Lobby",
     shortLabel: "Lobby",
-    summary: "Game overview, live screenshots, and quick play.",
+    summary: "Watch the hotel lift in action or play a shift.",
     matchPrefixes: [],
     chime: 0,
   },

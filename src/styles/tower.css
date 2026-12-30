@@ -370,62 +370,6 @@
   border-bottom: 1px solid var(--edge);
 }
 
-/* Home 4-card gateway grid */
-.directory-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-  gap: 16px;
-}
-
-.directory-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px;
-  background: var(--ink);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
-}
-
-.directory-card:hover {
-  background: var(--ink-hover);
-  border-color: var(--brass);
-  transform: translateY(-1px);
-}
-
-.directory-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.directory-card__title {
-  font-family: var(--font-sans);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--paper);
-}
-
-.directory-card__summary {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--dim);
-}
-
-.directory-card__cta {
-  margin-top: auto;
-  padding-top: 6px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--brass);
-}
-
 /* In-page Pagination Bar (Wiki, Floors, Office) */
 .px-pager {
   display: flex;

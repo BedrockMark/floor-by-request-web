@@ -20,6 +20,7 @@ const {
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+const lobby = currentPath === "/";
 const canonicalUrl = new URL(currentPath, Astro.site ?? "https://floor-by-request.vercel.app").toString();
 const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.vercel.app").toString();
 ---
@@ -44,21 +45,21 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
     <meta name="twitter:image" content={ogImageUrl} />
   </head>
   <body>
-    <div class="sky-stage">
-      <div class="sky-clouds" aria-hidden="true">
+    <div class={lobby ? "lobby-page" : "sky-stage"}>
+      {!lobby && <div class="sky-clouds" aria-hidden="true">
         <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--1" width="144" height="48" />
         <img src="/assets/made/sky/cloud_2.png" alt="" class="sky-cloud sky-cloud--2" width="176" height="54" />
         <img src="/assets/made/sky/cloud_3.png" alt="" class="sky-cloud sky-cloud--3" width="128" height="44" />
         <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--4" width="156" height="52" />
-      </div>
+      </div>}
 
-      <SiteNav client:load currentPath={currentPath} />
+      {!lobby && <SiteNav client:load currentPath={currentPath} />}
 
-      <main class="page-shell">
+      <main class={lobby ? "lobby" : "page-shell"}>
         <slot />
       </main>
 
-      <FooterCredits />
+      <FooterCredits lobby={lobby} />
     </div>
   </body>
 </html>

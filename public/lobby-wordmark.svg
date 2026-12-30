@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 69" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop offset=".625" stop-color="#fff7d8"/><stop offset=".625" stop-color="#ffe6a6"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop offset=".625" stop-color="#ffdc74"/><stop offset=".625" stop-color="#ffb954"/>
+    </linearGradient>
+    <path id="O" fill-rule="evenodd" d="M3 0H15V4H18V28H15V32H3V28H0V4H3ZM6 8V24H12V8Z"/>
+    <path id="R" fill-rule="evenodd" d="M0 0H15V4H18V16H15V20H12V24H15V28H18V32H12V28H9V24H6V32H0ZM6 8V16H12V8Z"/>
+    <path id="E" d="M0 0H18V6H6V9H15V15H6V18H18V24H0Z"/>
+    <g id="floor">
+      <path d="M0 0H18V8H6V12H15V20H6V32H0ZM21 0H27V24H39V32H21Z"/>
+      <use xlink:href="#O" x="42"/><use xlink:href="#O" x="63"/><use xlink:href="#R" x="84"/>
+    </g>
+    <path id="by" fill-rule="evenodd" d="M0 0H4V6H10V9H12V21H10V24H0ZM4 12V18H8V12ZM14 6H18V15H22V6H26V21H24V24H14V21H22V18H16V15H14Z"/>
+    <g id="request">
+      <use xlink:href="#R" transform="scale(1 .75)"/>
+      <use xlink:href="#E" x="21"/>
+      <path fill-rule="evenodd" d="M45 0H57V3H60V18H57V21H60V24H54V21H51V24H45V21H42V3H45ZM48 6V18H51V15H54V6Z"/>
+      <path d="M63 0H69V18H75V0H81V21H78V24H66V21H63Z"/>
+      <use xlink:href="#E" x="84"/>
+      <path d="M108 0H123V6H111V9H120V12H123V21H120V24H105V18H117V15H108V12H105V3H108ZM126 0H144V6H138V24H132V6H126Z"/>
+    </g>
+    <g id="title">
+      <use xlink:href="#floor" x="3" y="2"/>
+      <use xlink:href="#by" x="114" y="9"/>
+      <use xlink:href="#request" x="3" y="40"/>
+    </g>
+  </defs>
+  <g stroke="#201931" stroke-width="4" fill="#201931">
+    <use xlink:href="#title"/><use xlink:href="#title" y="3"/>
+  </g>
+  <use xlink:href="#title" y="3" fill="#b95043"/>
+  <use xlink:href="#floor" x="3" y="2" fill="url(#ivory)"/>
+  <use xlink:href="#by" x="114" y="9" fill="#ffa864"/>
+  <use xlink:href="#request" x="3" y="40" fill="url(#gold)"/>
+</svg>

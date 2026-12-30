@@ -1,6 +1,13 @@
 ---
 import { FOOTER_LINKS } from "../lib/navigation";
 import { wiki } from "../lib/wikiData";
+
+interface Props {
+  lobby?: boolean;
+}
+
+const { lobby = false } = Astro.props;
+const links = lobby ? FOOTER_LINKS.filter((link) => link.href !== "/wiki") : FOOTER_LINKS;
 ---
 
 <footer class="lawn-footer">
@@ -21,12 +28,13 @@ import { wiki } from "../lib/wikiData";
       </div>
     </div>
     <div style="display:flex; flex-direction:column; gap:12px;">
-      <div class="lawn-footer__links">
+      {!lobby && <div class="lawn-footer__links">
         <a class="px-btn px-btn--sm px-btn--brass" href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">Play on itch.io</a>
         <a class="px-btn px-btn--sm" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">Discord #suggestions</a>
-      </div>
+      </div>}
       <div class="lawn-footer__links">
-        {FOOTER_LINKS.map((item) => (
+        {lobby && <a class="footer-link" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">Discord</a>}
+        {links.map((item) => (
           <a class="footer-link" href={item.href}>
             {item.label}
           </a>
