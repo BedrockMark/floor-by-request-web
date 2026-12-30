@@ -2,10 +2,8 @@
 import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/tower.css";
-import CallPanel from "../islands/CallPanel";
-import FloorPager from "../components/FloorPager.astro";
+import SiteNav from "../islands/SiteNav";
 import FooterCredits from "../components/FooterCredits.astro";
-import { wiki } from "../lib/wikiData";
 
 interface Props {
   title: string;
@@ -19,8 +17,6 @@ const {
   title,
   description = "Drive the only lift in a hotel where every floor is somebody's idea. Interactive 30-second training shaft, living item wiki, clash lab, and Front Desk lookup.",
   ogImage = "/og-cover.png",
-  roofLabel = `TOWER v${wiki.meta.latestVersion}`,
-  showPager = true,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -56,31 +52,11 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://floor-by-request.verc
         <img src="/assets/made/sky/cloud_1.png" alt="" class="sky-cloud sky-cloud--4" width="156" height="52" />
       </div>
 
-      <div class="elevation-wrap">
-        <div class="call-panel-rail">
-          <CallPanel client:load currentPath={currentPath} />
-        </div>
+      <SiteNav client:load currentPath={currentPath} />
 
-        <div class="shaft-divider" aria-hidden="true">
-          <div class="shaft-divider__house"></div>
-          <div class="shaft-divider__cornice"></div>
-          <div class="shaft-divider__well">
-            <div class="shaft-divider__rail"></div>
-          </div>
-        </div>
-
-        <div class="tower-column">
-          <div class="tower-roof" aria-hidden="true">
-            <div class="tower-roof__house">{roofLabel}</div>
-            <div class="tower-roof__cornice"></div>
-          </div>
-
-          <main class="tower-body">
-            <slot />
-            {showPager && <FloorPager currentPath={currentPath} />}
-          </main>
-        </div>
-      </div>
+      <main class="page-shell">
+        <slot />
+      </main>
 
       <FooterCredits />
     </div>

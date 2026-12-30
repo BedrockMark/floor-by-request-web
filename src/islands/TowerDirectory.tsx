@@ -120,7 +120,7 @@ export default function TowerDirectory() {
                 )}
                 <span
                   class="brass-sign brass-sign--room"
-                  style={{ position: "absolute", top: "6px", right: "6px", fontSize: "18px" }}
+                  style={{ position: "absolute", top: "6px", right: "6px" }}
                 >
                   <span class="brass-sign__num">{floorNumber}</span>
                   <span>{floor.name}</span>

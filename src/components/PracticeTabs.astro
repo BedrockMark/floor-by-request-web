@@ -1,0 +1,27 @@
+---
+import { PRACTICE_TABS, normalizePath } from "../lib/navigation";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const activePath = normalizePath(currentPath);
+---
+
+<nav class="sub-tabs" aria-label="Practice labs">
+  {
+    PRACTICE_TABS.map((tab) => {
+      const isActive = activePath === normalizePath(tab.href);
+      return (
+        <a
+          href={tab.href}
+          class={`px-btn px-btn--sm ${isActive ? "px-btn--brass" : ""}`}
+          aria-current={isActive ? "page" : undefined}
+        >
+          {tab.label}
+        </a>
+      );
+    })
+  }
+</nav>

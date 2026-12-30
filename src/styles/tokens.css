@@ -1,18 +1,13 @@
-@font-face {
-  font-family: "monogram";
-  src: url("/assets/fonts/monogram.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  /* Core palette lifted verbatim from core/ui/theme.gd & core/view/shift_view.gd */
-  --ink: #2c2a42;
-  --ink-deep: #201e33;
-  --ink-hover: #3a3753;
-  --edge: #3e3a55;
-  --edge-light: #5a5577;
+  /* Soft twilight backdrop + authentic hotel palette */
+  --bg-canvas: #171625;
+  --bg-horizon: #242b47;
+  --ink: #222036;
+  --ink-deep: #1b192c;
+  --ink-hover: #2c2945;
+  --edge: rgba(179, 175, 201, 0.16);
+  --edge-solid: #3a3654;
+  --edge-light: rgba(179, 175, 201, 0.28);
   --cornice-hi: #8f8ba6;
   --shaft: #34324a;
   --rail: #54526e;
@@ -31,8 +26,8 @@
 
   /* Text & status */
   --paper: #ffecaa;
-  --white: #ffffff;
-  --dim: #a9a5c4;
+  --white: #f4f3fa;
+  --dim: #b4b0ca;
   --good: #7be08a;
   --warn: #ffc84a;
   --bad: #eb5046;
@@ -46,14 +41,18 @@
   --trait-chatty: #e8699c;
   --trait-robber: #5d6478;
 
-  /* Typography */
-  --font-pixel: "monogram", monospace;
-  --font-body: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Crisp readable typography stacks (pixel font reserved for the game itself) */
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-pixel: var(--font-sans);
 
-  /* Structural metrics */
-  --panel-w: 252px;
-  --shaft-trim-w: 24px;
-  --tower-max-w: 1240px;
-  --slab-h: 4px;
-  --mobile-dock-h: 86px;
+  /* Fluid layout metrics */
+  --content-max-w: 1120px;
+  --gutter-x: clamp(20px, 5vw, 56px);
+  --header-h: 64px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
 }

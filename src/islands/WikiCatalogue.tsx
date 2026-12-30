@@ -285,8 +285,8 @@ export default function WikiCatalogue() {
 
       {/* Results Header + Top Pagination */}
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-        <span class="px-font" style={{ fontSize: "20px", color: "var(--paper)" }}>
-          MATCHED {filtered.length} OF {wiki.items.length} ITEMS
+        <span class="px-font" style={{ fontSize: "15px", color: "var(--paper)" }}>
+          Matched {filtered.length} of {wiki.items.length} items
         </span>
         {(query || slot !== "all" || trait !== "all" || version !== "all") && (
           <button type="button" class="px-btn px-btn--sm" onClick={resetFilters}>
@@ -352,7 +352,7 @@ export default function WikiCatalogue() {
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                     <span class="slot-pill">{SLOT_LABELS[item.slot]}</span>
-                    <span class="px-font" style={{ fontSize: "24px", color: "var(--paper)" }}>
+                    <span class="px-font" style={{ fontSize: "16px", color: "var(--paper)" }}>
                       No. {item.id} {item.name}
                     </span>
                   </div>
@@ -376,7 +376,7 @@ export default function WikiCatalogue() {
                     />
                     <span
                       class="brass-sign brass-sign--room"
-                      style={{ position: "absolute", top: "6px", right: "6px", fontSize: "18px" }}
+                      style={{ position: "absolute", top: "6px", right: "6px" }}
                     >
                       <span class="brass-sign__num">{(item.chimeIndex ?? 0) + 1}</span>
                       <span>{item.name}</span>
@@ -419,7 +419,7 @@ export default function WikiCatalogue() {
                           );
                         })}
                       </div>
-                      <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+                      <p style={{ margin: 0, fontSize: "13.5px", color: "var(--white)" }}>{item.rule}</p>
                     </div>
                   </div>
                 )}
@@ -432,7 +432,8 @@ export default function WikiCatalogue() {
                         minHeight: "74px",
                         padding: "8px",
                         background: "var(--ink-deep)",
-                        border: "2px solid var(--edge)",
+                        border: "1px solid var(--edge)",
+                        borderRadius: "var(--radius-sm)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -451,7 +452,7 @@ export default function WikiCatalogue() {
                         alt={item.name}
                       />
                     </div>
-                    <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+                    <p style={{ margin: 0, fontSize: "13.5px", color: "var(--white)" }}>{item.rule}</p>
                   </div>
                 )}
 
@@ -465,28 +466,28 @@ export default function WikiCatalogue() {
                         height={128}
                         loading="lazy"
                         class="pixel-art"
-                        style={{ width: "100%", height: "auto", border: "2px solid var(--edge)" }}
+                        style={{ width: "100%", height: "auto", border: "1px solid var(--edge)" }}
                       />
                     )}
-                    <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+                    <p style={{ margin: 0, fontSize: "13.5px", color: "var(--white)" }}>{item.rule}</p>
                   </div>
                 )}
 
                 {isSound && (
                   <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                    <span class="px-panel--deep px-font" style={{ padding: "8px 12px", fontSize: "24px", color: "var(--brass)" }}>
+                    <span class="px-panel--deep code-font" style={{ padding: "8px 12px", fontSize: "15px", fontWeight: 700, color: "var(--brass)" }}>
                       ♪ WAV
                     </span>
-                    <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+                    <p style={{ margin: 0, fontSize: "13.5px", color: "var(--white)" }}>{item.rule}</p>
                   </div>
                 )}
 
                 {isFloor && (
-                  <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+                  <p style={{ margin: 0, fontSize: "13.5px", color: "var(--white)" }}>{item.rule}</p>
                 )}
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", borderTop: "1px solid var(--edge)", paddingTop: "6px", marginTop: "auto" }}>
-                  <span class="body-dim" style={{ fontSize: "12px" }}>{item.summary}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", borderTop: "1px solid var(--edge)", paddingTop: "8px", marginTop: "auto" }}>
+                  <span class="body-dim" style={{ fontSize: "13px" }}>{item.summary}</span>
                   <span class="px-label" style={{ color: "var(--brass)", flexShrink: 0 }}>
                     {formatCredit(item.credit)}
                   </span>

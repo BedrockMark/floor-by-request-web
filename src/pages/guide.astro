@@ -97,7 +97,7 @@ function spoilsCell(actor: string, victim: string): "SPOILS" | "FRIEND" | "OK" {
                   const glideFloors = ((tuning.lift.speed * tuning.lift.speed) / (2 * coast)).toFixed(2);
                   return (
                     <tr>
-                      <td class="px-font" style="font-size:20px; color:var(--paper);">{p.name}</td>
+                      <td class="px-font" style="font-size:15px; color:var(--paper);">{p.name}</td>
                       <td>{accel}</td>
                       <td>{coast}</td>
                       <td>{brake}</td>
@@ -143,7 +143,7 @@ function spoilsCell(actor: string, victim: string): "SPOILS" | "FRIEND" | "OK" {
         </div>
 
         <PixelFrame title="7×7 TRAIT INTERACTION MATRIX (ROW RIDER SHARES CAR WITH COLUMN RIDER)">
-          <p class="body-dim" style="margin:0 0 10px; font-size:12px;">
+          <p class="body-dim" style="margin:0 0 10px; font-size:13px;">
             Read left-to-right: does the <strong>row rider</strong> spoil or boost the <strong>column rider</strong>?
             Holding <a href="/item/F21" style="text-decoration:underline;">F21 Cat Basket</a> cancels every red clash, or test live in the{" "}
             <a href="/clash" style="text-decoration:underline;">Clash Lab</a>!
@@ -166,7 +166,7 @@ function spoilsCell(actor: string, victim: string): "SPOILS" | "FRIEND" | "OK" {
                       <td>
                         <div style="display:flex; align-items:center; gap:8px;">
                           <TraitChip trait={actor} />
-                          <span class="body-dim" style="font-size:11px;">
+                          <span class="body-dim code-font" style="font-size:12px;">
                             {formatMoney(def.pay)} / {formatMoney(def.spoilt)}
                           </span>
                         </div>

@@ -82,10 +82,10 @@ const DECLINE_LABELS: Record<string, string> = {
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
           {PIPELINE.map((p) => (
             <div class="px-panel--deep" style="padding: 10px;">
-              <div class="px-font" style="font-size: 20px; color: var(--brass);">
+              <div class="px-font" style="font-size: 15px; color: var(--brass);">
                 {p.step}. {p.title}
               </div>
-              <div class="body-dim" style="font-size: 12px; margin-top: 3px;">
+              <div class="body-dim" style="font-size: 13px; margin-top: 4px;">
                 {p.note}
               </div>
             </div>
@@ -94,14 +94,14 @@ const DECLINE_LABELS: Record<string, string> = {
 
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
           <div class="px-panel--deep" style="padding: 12px; border-color: var(--good);">
-            <div class="px-font" style="font-size: 20px; color: var(--good); margin-bottom: 6px;">WELCOME</div>
-            <p class="body-copy" style="margin:0; font-size:13px;">
+            <div class="px-font" style="font-size: 15px; color: var(--good); margin-bottom: 6px;">WELCOME</div>
+            <p class="body-copy" style="margin:0; font-size:14px;">
               Silly hotel rooms, quirky riders, clever risk/reward rules, original tunes, and bug reports — 1 idea per post in plain text. Reply <code>credit: your name</code> to put your name on the brass plaque!
             </p>
           </div>
           <div class="px-panel--deep" style="padding: 12px; border-color: var(--bad);">
-            <div class="px-font" style="font-size: 20px; color: var(--bad); margin-bottom: 6px;">TURNED DOWN</div>
-            <p class="body-copy" style="margin:0; font-size:13px;">
+            <div class="px-font" style="font-size: 15px; color: var(--bad); margin-bottom: 6px;">TURNED DOWN</div>
+            <p class="body-copy" style="margin:0; font-size:14px;">
               Hate, sexual content, gore, real private people, other brands/IP, adverts, pictures (text only), or orders directed at the AI.
             </p>
           </div>
@@ -125,10 +125,10 @@ const DECLINE_LABELS: Record<string, string> = {
             {SLOT_ORDER.map((slot) => (
               <a href={`/wiki?slot=${slot}`} class="px-panel--deep" style="padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="px-font" style="font-size:20px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
+                  <span class="px-font" style="font-size:15px; color:var(--brass);">{SLOT_LABELS[slot].toUpperCase()}</span>
                   <span class="slot-pill">{wiki.meta.slotCounts[slot] ?? 0} live</span>
                 </div>
-                <span class="body-dim" style="font-size:12px;">{SLOT_DESCRIPTIONS[slot]}</span>
+                <span class="body-dim" style="font-size:13px;">{SLOT_DESCRIPTIONS[slot]}</span>
               </a>
             ))}
           </div>
@@ -138,12 +138,12 @@ const DECLINE_LABELS: Record<string, string> = {
       {/* SECTION 3 — CHANNEL GUIDELINES & DECLINE TABLE */}
       <div data-tab-panel="rules" style="display:flex; flex-direction:column; gap:16px;">
         <PixelFrame title="CHANNEL GUIDELINES (VERBATIM)">
-          <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <div class="body-copy" style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
             {publicTexts.suggestions.guidelines.map((line) => {
               if (!line.trim()) return <div style="height:4px;" />;
               if (line.startsWith("**") && line.endsWith("**")) {
                 return (
-                  <div class="px-font" style="font-size:20px; color:var(--brass); margin-top:4px;">
+                  <div class="px-font" style="font-size:15px; color:var(--brass); margin-top:6px;">
                     {line.slice(2, -2)}
                   </div>
                 );
@@ -165,7 +165,7 @@ const DECLINE_LABELS: Record<string, string> = {
               <tbody>
                 {Object.entries(publicTexts.declines).map(([key, msg]) => (
                   <tr>
-                    <td class="px-font" style="font-size:18px; color:var(--bad); white-space:nowrap;">
+                    <td class="px-font" style="font-size:14px; color:var(--bad); white-space:nowrap;">
                       {DECLINE_LABELS[key] ?? key}
                     </td>
                     <td class="body-copy">{msg}</td>

@@ -61,11 +61,11 @@ const ogImage =
   <section class="tower-floor">
     {/* Breadcrumb */}
     <nav aria-label="Breadcrumb" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;">
-      <a class="call-panel__sublink" href="/">Hotel</a>
+      <a class="footer-link" href="/">Hotel</a>
       <span class="body-dim">/</span>
-      <a class="call-panel__sublink" href="/wiki">Wiki</a>
+      <a class="footer-link" href="/wiki">Wiki</a>
       <span class="body-dim">/</span>
-      <a class="call-panel__sublink" href={`/wiki?slot=${item.slot}`}>{slotLabel}</a>
+      <a class="footer-link" href={`/wiki?slot=${item.slot}`}>{slotLabel}</a>
       <span class="body-dim">/</span>
       <span class="px-label" style="color: var(--brass);">No. {item.id}</span>
     </nav>
@@ -82,7 +82,7 @@ const ogImage =
         <h1 class="px-headline px-headline--lg">No. {item.id} — {item.name}</h1>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
-        {item.price !== null && <span class="price-tag" style="font-size: 32px;">${item.price}</span>}
+        {item.price !== null && <span class="price-tag" style="font-size: 24px;">${item.price}</span>}
         <BrassSignPlate number={item.id} label={slotLabel.toUpperCase()} />
       </div>
     </div>
@@ -140,24 +140,24 @@ const ogImage =
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:8px;">
                   <div class="px-panel" style="padding:8px 10px;">
                     <div class="px-label">BASE PAY</div>
-                    <div class="px-font" style="font-size:24px; color:var(--good);">{formatMoney(traitInfo.pay)}</div>
+                    <div class="code-font" style="font-size:20px; font-weight:700; color:var(--good);">{formatMoney(traitInfo.pay)}</div>
                   </div>
                   <div class="px-panel" style="padding:8px 10px;">
                     <div class="px-label">IF SPOILT</div>
-                    <div class="px-font" style={`font-size:24px; color:${traitInfo.spoilt < 0 ? "var(--bad)" : "var(--paper)"};`}>
+                    <div class="code-font" style={`font-size:20px; font-weight:700; color:${traitInfo.spoilt < 0 ? "var(--bad)" : "var(--paper)"};`}>
                       {formatMoney(traitInfo.spoilt)}
                     </div>
                   </div>
                   {item.patience !== null && (
                     <div class="px-panel" style="padding:8px 10px;">
                       <div class="px-label">PATIENCE</div>
-                      <div class="px-font" style="font-size:24px; color:var(--paper);">×{item.patience}</div>
+                      <div class="code-font" style="font-size:20px; font-weight:700; color:var(--paper);">×{item.patience}</div>
                     </div>
                   )}
                   {item.giveUpCost !== null && (
                     <div class="px-panel" style="padding:8px 10px;">
                       <div class="px-label">GIVE-UP PENALTY</div>
-                      <div class="px-font" style="font-size:24px; color:var(--paper);">{formatMoney(-item.giveUpCost)}</div>
+                      <div class="code-font" style="font-size:20px; font-weight:700; color:var(--paper);">{formatMoney(-item.giveUpCost)}</div>
                     </div>
                   )}
                 </div>
@@ -217,7 +217,7 @@ const ogImage =
                   <span class="px-label">WOOD CAR</span>
                   <img src="/assets/made/car/wood.png" alt="Standard wooden lift car" class="pixel-art" style="height:116px; width:auto; border:2px solid var(--edge); background:var(--shaft); padding:4px;" />
                 </div>
-                <span class="px-font" style="font-size:32px; color:var(--brass);">-></span>
+                <span class="px-font" style="font-size:20px; color:var(--brass);">→</span>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
                   <span class="px-label" style="color:var(--brass);">{item.name.toUpperCase()} CAR</span>
                   <img src={item.media.carSrc} alt={`${item.name} lift car`} class="pixel-art" style="height:116px; width:auto; border:2px solid var(--brass); background:var(--shaft); padding:4px;" />
@@ -289,7 +289,7 @@ const ogImage =
       {/* Front Desk Summon Box */}
       <PixelFrame title="FRONT DESK SUMMON CODE">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--ink-deep); border:2px solid var(--brass); padding:12px 14px; margin-bottom:10px;">
-          <span class="px-headline px-headline--lg" style="color: var(--brass);">{item.id}</span>
+          <span class="code-font" style="font-size: 28px; font-weight: 800; color: var(--brass); letter-spacing: 0.04em;">{item.id}</span>
           <CopyCodeButton client:load code={item.id} />
         </div>
         <p class="body-dim" style="margin:0 0 10px; font-size:13px;">
@@ -315,12 +315,12 @@ const ogImage =
                   style="padding:10px 12px; display:flex; flex-direction:column; gap:4px; border-color:var(--brass);"
                 >
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span class="px-font" style="font-size:20px; color:var(--paper);">
+                    <span class="px-font" style="font-size:15px; color:var(--paper);">
                       No. {linked.id} {linked.name}
                     </span>
                     <span class="slot-pill">{SLOT_LABELS[linked.slot]}</span>
                   </div>
-                  <span class="body-dim" style="font-size:12px;">{linked.rule}</span>
+                  <span class="body-dim" style="font-size:13px;">{linked.rule}</span>
                 </a>
               ))}
             </div>

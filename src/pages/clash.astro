@@ -1,6 +1,7 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
 import BrassSignPlate from "../components/BrassSignPlate.astro";
+import PracticeTabs from "../components/PracticeTabs.astro";
 import ClashLab from "../islands/ClashLab";
 import { wiki } from "../lib/wikiData";
 ---
@@ -13,12 +14,13 @@ import { wiki } from "../lib/wikiData";
   <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 3 · ALL {wiki.meta.slotCounts.rider ?? 0} GUESTS &amp; INTERACTIVE CAR SIMULATOR</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">GUEST ROSTER &amp; CLASH LAB</h1>
+        <span class="px-label">PRACTICE LAB · INTERACTIVE SIMULATOR</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Rider Clash Lab</h1>
       </div>
-      <BrassSignPlate number="3" label="Clash Lab" />
+      <BrassSignPlate number="2" label={`${wiki.meta.slotCounts.rider ?? 0} Guests`} />
     </div>
-    <p class="body-copy" style="margin: 0 0 16px;">
+    <PracticeTabs currentPath={Astro.url.pathname} />
+    <p class="body-copy" style="margin: 0 0 18px;">
       Pick a preset combo or click any guest to board the wooden car. Toggle luggage and floor synergies to see exact fares and spoilt penalties live.
     </p>
     <ClashLab client:load />

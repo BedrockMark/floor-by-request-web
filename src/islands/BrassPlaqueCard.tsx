@@ -36,7 +36,7 @@ export default function BrassPlaqueCard({
           {slot && (
             <span
               class="brass-plaque__no"
-              style={{ fontSize: "16px", marginRight: 0, textTransform: "uppercase" }}
+              style={{ fontSize: "12px", marginRight: 0, textTransform: "uppercase" }}
             >
               {slot}
             </span>

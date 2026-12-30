@@ -2,6 +2,7 @@
 import TowerLayout from "../layouts/TowerLayout.astro";
 import BrassSignPlate from "../components/BrassSignPlate.astro";
 import WikiCatalogue from "../islands/WikiCatalogue";
+import { WIKI_SUBVIEWS } from "../lib/navigation";
 import { wiki } from "../lib/wikiData";
 ---
 
@@ -14,13 +15,25 @@ import { wiki } from "../lib/wikiData";
     <div class="tower-floor__head">
       <div>
         <span class="px-label">AUTO-SYNCED FROM GAME DATA · v{wiki.meta.latestVersion}</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">HOTEL CATALOGUE</h1>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Hotel Wiki</h1>
       </div>
-      <BrassSignPlate label={`${wiki.meta.totalItems} ITEMS`} />
+      <BrassSignPlate label={`${wiki.meta.totalItems} Items`} />
     </div>
+
+    <nav class="sub-tabs" aria-label="Wiki views">
+      <a href="/wiki" class="px-btn px-btn--sm px-btn--brass" aria-current="page">
+        All Items ({wiki.meta.totalItems})
+      </a>
+      {WIKI_SUBVIEWS.map((view) => (
+        <a href={view.href} class="px-btn px-btn--sm">
+          {view.label}
+        </a>
+      ))}
+    </nav>
+
     <p class="body-copy" style="margin: 0 0 18px;">
       Every floor, guest, luggage piece, lift part, shift event, and house rule exported directly from{" "}
-      <code>content/*/card.json</code>. Click any entry to open its riveted brass dossier and Front Desk summon code.
+      <code>content/*/card.json</code>. Click any entry to open its brass dossier and Front Desk summon code.
     </p>
     <WikiCatalogue client:load />
   </section>

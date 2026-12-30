@@ -145,7 +145,7 @@ export default function OfficeShowcase() {
                 />
               )}
               {item.media?.kind === "sound" && (
-                <span class="px-font" style={{ fontSize: "24px", color: "var(--brass)" }}>
+                <span class="code-font" style={{ fontSize: "15px", fontWeight: 700, color: "var(--brass)" }}>
                   ♪ WAV
                 </span>
               )}
@@ -164,20 +164,20 @@ export default function OfficeShowcase() {
             {/* Slot + Title + Rule */}
             <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "10px" }}>
-                <span class="px-font" style={{ fontSize: "18px", color: "var(--brass)", minWidth: "74px" }}>
+                <span class="slot-pill">
                   {SLOT_LABELS[item.slot].toUpperCase()}
                 </span>
-                <span class="px-font" style={{ fontSize: "24px", color: "var(--paper)" }}>
+                <span class="px-font" style={{ fontSize: "16px", color: "var(--paper)" }}>
                   No. {item.id} {item.name}
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: "13px", color: "var(--white)" }}>{item.rule}</p>
+              <p style={{ margin: 0, fontSize: "14px", color: "var(--white)" }}>{item.rule}</p>
             </div>
 
             {/* Right Price / Tag */}
             <div style={{ textAlign: "right", flexShrink: 0 }}>
               {item.price !== null ? (
-                <span class="price-tag" style={{ fontSize: "30px" }}>
+                <span class="price-tag" style={{ fontSize: "22px" }}>
                   ${item.price}
                 </span>
               ) : (

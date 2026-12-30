@@ -12,13 +12,16 @@ import FrontDeskKeypad from "../islands/FrontDeskKeypad";
   <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 4 · SUMMON ANY ITEM FROM SHIFT 1</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">FRONT DESK LOOKUP</h1>
+        <span class="px-label">HOTEL WIKI · SUMMON ANY ITEM FROM SHIFT 1</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Front Desk Lookup</h1>
       </div>
-      <BrassSignPlate number="4" label="Front Desk" />
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
+        <BrassSignPlate label="Front Desk" />
+      </div>
     </div>
-    <p class="body-copy" style="margin: 0 0 16px;">
-      Tap the pixel keypad or type directly on your keyboard (<code>0–9</code>, <code>F</code>, <code>Backspace</code>) to look up any founding or community item code.
+    <p class="body-copy" style="margin: 0 0 18px;">
+      Tap the keypad or type directly on your keyboard (<code>0–9</code>, <code>F</code>, <code>Backspace</code>) to look up any founding or community item code.
     </p>
     <FrontDeskKeypad client:load />
   </section>

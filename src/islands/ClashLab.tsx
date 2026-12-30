@@ -144,13 +144,14 @@ export default function ClashLab() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-              <span class="px-font" style={{ fontSize: "22px", color: "var(--paper)" }}>
-                LIFT CAR ({report.riders.length}/{capacity})
+              <span class="px-font" style={{ fontSize: "16px", color: "var(--paper)" }}>
+                Lift Car ({report.riders.length}/{capacity})
               </span>
               <span
-                class="px-font"
+                class="code-font"
                 style={{
-                  fontSize: "28px",
+                  fontSize: "20px",
+                  fontWeight: 700,
                   color: report.totalPay < 0 ? "var(--bad)" : "var(--good)",
                 }}
               >
@@ -193,8 +194,9 @@ export default function ClashLab() {
                           alignItems: "center",
                           justifyContent: "center",
                           color: "var(--dim)",
-                          fontFamily: "var(--font-pixel)",
-                          fontSize: "16px",
+                          fontFamily: "var(--font-sans)",
+                          fontSize: "12px",
+                          fontWeight: 700,
                         }}
                       >
                         SLOT {slotIdx + 1}
@@ -232,16 +234,17 @@ export default function ClashLab() {
                         />
                       )}
                       <span
-                        class="px-font"
+                        class="code-font"
                         style={{
-                          fontSize: "18px",
-                          lineHeight: 1,
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          lineHeight: 1.2,
                           color: outcome.spoilt ? "#ffffff" : "var(--good)",
                         }}
                       >
                         {formatMoney(outcome.finalPay)}
                       </span>
-                      <span class="px-label" style={{ fontSize: "13px", color: outcome.spoilt ? "#ffffff" : "var(--dim)" }}>
+                      <span class="px-label" style={{ fontSize: "10.5px", color: outcome.spoilt ? "#ffffff" : "var(--dim)" }}>
                         {outcome.spoilt ? "SPOILT!" : "REMOVE"}
                       </span>
                     </button>
@@ -311,8 +314,8 @@ export default function ClashLab() {
                         {r.name} ({TRAIT_LABELS[r.trait] ?? r.trait}){r.spoilt ? " — SPOILT!" : ""}
                       </span>
                       <span
-                        class="px-font"
-                        style={{ fontSize: "20px", color: r.spoilt ? "var(--bad)" : "var(--good)" }}
+                        class="code-font"
+                        style={{ fontSize: "16px", fontWeight: 700, color: r.spoilt ? "var(--bad)" : "var(--good)" }}
                       >
                         {r.spoilt ? `${formatMoney(r.basePay)} -> ${formatMoney(r.finalPay)}` : formatMoney(r.finalPay)}
                       </span>
@@ -400,7 +403,7 @@ export default function ClashLab() {
                     <a
                       href={`/item/${rider.id}`}
                       class="px-font"
-                      style={{ fontSize: "19px", lineHeight: 1, color: "var(--paper)" }}
+                      style={{ fontSize: "15px", lineHeight: 1.25, color: "var(--paper)" }}
                     >
                       {rider.name}
                     </a>
@@ -419,7 +422,7 @@ export default function ClashLab() {
                     </span>
                   </div>
                 </div>
-                <p class="body-dim" style={{ margin: 0, fontSize: "11px", lineHeight: 1.4 }}>
+                <p class="body-dim" style={{ margin: 0, fontSize: "12.5px", lineHeight: 1.45 }}>
                   {rider.rule}
                 </p>
                 <button

@@ -12,10 +12,13 @@ import OfficeShowcase from "../islands/OfficeShowcase";
   <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 6 · UPGRADES, SHIFT TWISTS, HOUSE RULES &amp; TUNES</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">THE OFFICE</h1>
+        <span class="px-label">HOTEL WIKI · UPGRADES, SHIFT TWISTS, HOUSE RULES &amp; TUNES</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">The Office &amp; Jukebox</h1>
       </div>
-      <BrassSignPlate number="6" label="The Office" />
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
+        <BrassSignPlate label="The Office" />
+      </div>
     </div>
     <OfficeShowcase client:load />
   </section>

@@ -81,7 +81,7 @@ export default function FrontDeskKeypad() {
           }}
         >
           <span class="px-label">CODE</span>
-          <span class="px-headline px-headline--lg" style={{ color: "var(--paper)", letterSpacing: "0.08em" }}>
+          <span class="code-font" style={{ fontSize: "28px", fontWeight: 800, color: "var(--paper)", letterSpacing: "0.08em" }}>
             {typed || "-"}
           </span>
           <button
@@ -101,8 +101,8 @@ export default function FrontDeskKeypad() {
             <button
               key={k}
               type="button"
-              class="px-btn"
-              style={{ padding: "10px 0", fontSize: "26px" }}
+              class="px-btn code-font"
+              style={{ padding: "12px 0", fontSize: "18px", fontWeight: 700 }}
               onClick={() => pressKey(k)}
               aria-label={k === "<" ? "Backspace" : `Key ${k}`}
             >
@@ -175,7 +175,7 @@ export default function FrontDeskKeypad() {
           </>
         ) : (
           <div class="px-panel--deep" style={{ padding: "18px 14px" }}>
-            <div class="px-font" style={{ fontSize: "24px", color: "var(--dim)", marginBottom: "6px" }}>
+            <div class="px-font" style={{ fontSize: "18px", color: "var(--dim)", marginBottom: "6px" }}>
               {typed ? "Nothing with this number yet." : "Type a suggestion code."}
             </div>
             <p class="body-dim" style={{ margin: 0, fontSize: "13px" }}>

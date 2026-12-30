@@ -310,7 +310,7 @@ export default function TrainingShaft() {
         // Floor brass sign plate in top right
         const isGoal = i === targetRef.current;
         const signText = `${i + 1} ${FLOORS[i].name}`;
-        ctx.font = "16px monogram, monospace";
+        ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
         const tw = Math.ceil(ctx.measureText(signText).width) + 10;
         const sx = ROOM_X + ROOM_W - tw - 4;
         const sy = y - FLOOR_H + 4;
@@ -331,7 +331,7 @@ export default function TrainingShaft() {
           ctx.lineWidth = 1;
           ctx.strokeRect(ROOM_X + 8.5, y - 23.5, 61, 15);
           ctx.fillStyle = "#7be08a";
-          ctx.font = "16px monogram, monospace";
+          ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("STOP HERE", ROOM_X + 12, y - 12);
         }
       }
@@ -407,8 +407,8 @@ export default function TrainingShaft() {
         ctx.fill();
       }
 
-      // Floating pixel plates (PERFECT / X.X px high)
-      ctx.font = "16px monogram, monospace";
+      // Floating readable plates (PERFECT / X.X px high)
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
       for (const p of popsRef.current) {
         const alpha = Math.min(1, (p.life / p.maxLife) * 2);
         const tw = Math.ceil(ctx.measureText(p.text).width) + 8;
@@ -487,11 +487,12 @@ export default function TrainingShaft() {
               />
             </div>
             <div
-              class="px-font"
+              class="code-font"
               style={{
                 background: "#ffffff",
-                color: "var(--edge)",
-                fontSize: "26px",
+                color: "#1f1c30",
+                fontSize: "20px",
+                fontWeight: 800,
                 lineHeight: "24px",
                 textAlign: "center",
               }}
@@ -503,9 +504,9 @@ export default function TrainingShaft() {
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "13px" }}>
-            <span class="px-font" style={{ fontSize: "20px", color: "var(--brass)" }}>
-              READ EVERY RIDER TAG IN 1 SECOND:
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "14px" }}>
+            <span class="px-font" style={{ fontSize: "15px", color: "var(--brass)" }}>
+              Read every rider tag in 1 second:
             </span>
             <span>
               <strong style={{ color: "var(--trait-vip)" }}>Top color &amp; icon</strong> = trait (who clashes with whom)
@@ -550,7 +551,7 @@ export default function TrainingShaft() {
             <button
               type="button"
               class={`px-btn ${activeDir === 1 ? "px-btn--brass" : ""}`}
-              style={{ touchAction: "none", padding: "12px 8px", fontSize: "20px", whiteSpace: "nowrap" }}
+              style={{ touchAction: "none", padding: "12px 10px", fontSize: "14px", whiteSpace: "nowrap" }}
               onPointerDown={(e) => {
                 e.preventDefault();
                 containerRef.current?.focus();
@@ -565,7 +566,7 @@ export default function TrainingShaft() {
             <button
               type="button"
               class={`px-btn ${activeDir === -1 ? "px-btn--brass" : ""}`}
-              style={{ touchAction: "none", padding: "12px 8px", fontSize: "20px", whiteSpace: "nowrap" }}
+              style={{ touchAction: "none", padding: "12px 10px", fontSize: "14px", whiteSpace: "nowrap" }}
               onPointerDown={(e) => {
                 e.preventDefault();
                 containerRef.current?.focus();
@@ -603,21 +604,21 @@ export default function TrainingShaft() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
-            <div class="px-panel--deep" style={{ padding: "8px 10px" }}>
+            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
               <div class="px-label">PERFECTS</div>
-              <div class="px-font" style={{ fontSize: "28px", color: "var(--good)" }}>
+              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--good)" }}>
                 {perfectCount}
               </div>
             </div>
-            <div class="px-panel--deep" style={{ padding: "8px 10px" }}>
+            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
               <div class="px-label">STOPS</div>
-              <div class="px-font" style={{ fontSize: "28px", color: "var(--paper)" }}>
+              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--paper)" }}>
                 {stopCount}
               </div>
             </div>
-            <div class="px-panel--deep" style={{ padding: "8px 10px" }}>
+            <div class="px-panel--deep" style={{ padding: "10px 12px" }}>
               <div class="px-label">BEST MISS</div>
-              <div class="px-font" style={{ fontSize: "28px", color: "var(--brass)" }}>
+              <div class="code-font" style={{ fontSize: "22px", fontWeight: 700, color: "var(--brass)" }}>
                 {bestMissPx !== null ? `${bestMissPx.toFixed(1)}px` : "—"}
               </div>
             </div>
@@ -669,7 +670,7 @@ export default function TrainingShaft() {
               </button>
             </div>
 
-            <p class="body-dim" style={{ margin: 0, fontSize: "12px" }}>
+            <p class="body-dim" style={{ margin: 0, fontSize: "13px" }}>
               Tip: Watch the white triangle beside the shaft. When it hits the green floor band, let go — the cab coasts to rest within ±3 px for a fast 0.12 s door snap and +$2 bonus!
             </p>
           </div>

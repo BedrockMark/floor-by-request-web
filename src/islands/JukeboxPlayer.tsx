@@ -18,8 +18,8 @@ export default function JukeboxPlayer({ tunes = DEFAULT_TUNES }: Props) {
   return (
     <div class="px-panel--deep" style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-        <span class="px-font" style={{ fontSize: "20px", color: "var(--brass)" }}>
-          HOTEL JUKEBOX (STREAMS ON CLICK)
+        <span class="px-font" style={{ fontSize: "15px", color: "var(--brass)" }}>
+          Hotel Jukebox (streams on click)
         </span>
         {state.playingTune && (
           <button
@@ -47,7 +47,7 @@ export default function JukeboxPlayer({ tunes = DEFAULT_TUNES }: Props) {
           );
         })}
       </div>
-      <div class="body-dim" style={{ fontSize: "12px" }}>
+      <div class="body-dim" style={{ fontSize: "13px" }}>
         Procedural WAV loops synthesized by script; never preloaded until you press Play, and paused automatically if you switch tabs.
       </div>
     </div>

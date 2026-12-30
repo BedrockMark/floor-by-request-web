@@ -28,7 +28,7 @@ function formatDate(iso: string | null): string {
       {releases.map((rel) => (
         <PixelFrame title={`VERSION ${rel.version} — ${formatDate(rel.published ?? rel.prepared)} (${rel.itemCount} ITEMS LIVE)`}>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
-            <span class="body-dim" style="font-size:12px;">
+            <span class="body-dim" style="font-size:13px;">
               Prepared {formatDate(rel.prepared)} · {rel.published ? `Published ${formatDate(rel.published)}` : "Prepared locally"}
             </span>
             <span class="slot-pill" style="color: var(--good); border-color: var(--good);">
@@ -43,7 +43,7 @@ function formatDate(iso: string | null): string {
                 <a
                   href={`/item/${item.id}`}
                   class="brass-sign"
-                  style="font-size:18px; text-decoration:none;"
+                  style="font-size:13px; text-decoration:none;"
                   title={`${item.name} (${SLOT_LABELS[item.slot]}): ${item.rule}`}
                 >
                   <span class="brass-sign__num">{item.id}</span>

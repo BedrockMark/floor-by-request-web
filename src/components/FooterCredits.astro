@@ -1,18 +1,18 @@
 ---
-import { NAV_ITEMS } from "../lib/navigation";
+import { FOOTER_LINKS } from "../lib/navigation";
 import { wiki } from "../lib/wikiData";
 ---
 
 <footer class="lawn-footer">
   <div class="lawn-footer__inner">
     <div class="lawn-footer__credits">
-      <div class="px-font" style="font-size: 22px; color: var(--paper);">
-        FLOOR BY REQUEST — v{wiki.meta.latestVersion}
+      <div style="font-size: 15px; font-weight: 700; color: var(--paper);">
+        Floor by Request — v{wiki.meta.latestVersion}
       </div>
       <div>
         <strong>Art credits:</strong> Modern Interiors, Modern Exteriors, and Modern Farm by{" "}
         <a href="https://limezu.itch.io" target="_blank" rel="noopener noreferrer">LimeZu</a>.
-        Pixel display font <strong>monogram</strong> by datagoblin (CC0). Engine:{" "}
+        In-game pixel font <strong>monogram</strong> by datagoblin (CC0). Engine:{" "}
         <a href="https://godotengine.org/license" target="_blank" rel="noopener noreferrer">Godot Engine</a> (MIT).
         Procedural sounds, elevator skins, and small signs made for this game by script.
       </div>
@@ -20,15 +20,15 @@ import { wiki } from "../lib/wikiData";
         <strong>AI disclosure:</strong> Game, code, and generated sounds built with Claude; every version is played and approved by a human.
       </div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; flex-direction:column; gap:12px;">
       <div class="lawn-footer__links">
         <a class="px-btn px-btn--sm px-btn--brass" href={wiki.meta.gameUrl} target="_blank" rel="noopener noreferrer">Play on itch.io</a>
         <a class="px-btn px-btn--sm" href={wiki.meta.discordUrl} target="_blank" rel="noopener noreferrer">Discord #suggestions</a>
       </div>
       <div class="lawn-footer__links">
-        {NAV_ITEMS.filter((item) => item.href !== "/").map((item) => (
-          <a class="call-panel__sublink" href={item.href}>
-            {item.shortLabel}
+        {FOOTER_LINKS.map((item) => (
+          <a class="footer-link" href={item.href}>
+            {item.label}
           </a>
         ))}
       </div>

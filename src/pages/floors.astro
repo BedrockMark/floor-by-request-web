@@ -13,10 +13,13 @@ import { wiki } from "../lib/wikiData";
   <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">FLOOR 5 · ALL {wiki.meta.slotCounts.floor ?? 0} ROOM CUTAWAYS</span>
-        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">FLOOR CUTAWAYS</h1>
+        <span class="px-label">HOTEL WIKI · {wiki.meta.slotCounts.floor ?? 0} ROOM CUTAWAYS</span>
+        <h1 class="px-headline px-headline--lg" style="margin-top: 4px;">Floor Cutaways</h1>
       </div>
-      <BrassSignPlate number="5" label="Floors" />
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a class="px-btn px-btn--sm" href="/wiki">← Back to Wiki</a>
+        <BrassSignPlate label="Floors" />
+      </div>
     </div>
     <TowerDirectory client:load />
   </section>

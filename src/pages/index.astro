@@ -1,89 +1,48 @@
 ---
 import TowerLayout from "../layouts/TowerLayout.astro";
-import BrassSignPlate from "../components/BrassSignPlate.astro";
 import LobbyDoors from "../islands/LobbyDoors";
-import { LEGACY_HASH_ROUTES, getGroupedNav } from "../lib/navigation";
-import { releases, wiki } from "../lib/wikiData";
-
-const floorCount = wiki.meta.slotCounts.floor ?? 0;
-const riderCount = wiki.meta.slotCounts.rider ?? 0;
-const officeCount = wiki.items.filter((i) =>
-  ["luggage", "part", "event", "rule", "look", "sound", "fix"].includes(i.slot),
-).length;
+import { LEGACY_HASH_ROUTES, NAV_ITEMS } from "../lib/navigation";
+import { wiki } from "../lib/wikiData";
 
 const BADGES: Record<string, string> = {
-  "/training": "30s Interactive",
-  "/clash": `${riderCount} Guests`,
-  "/front-desk": `F01–F${wiki.meta.totalItems}`,
-  "/floors": `${floorCount} Cutaways`,
-  "/office": `${officeCount} Items + Audio`,
-  "/wiki": `${wiki.meta.totalItems} Total`,
-  "/guide": "3 Sections",
-  "/suggest": "9 Item Slots",
-  "/changelog": `${releases.length} Release${releases.length === 1 ? "" : "s"}`,
-  "/privacy": "Public Policy",
+  "/training": "2 Interactive Labs",
+  "/guide": "Controls & Matrix",
+  "/wiki": `${wiki.meta.totalItems} Items`,
+  "/suggest": "Discord Pipeline",
 };
 
-const directoryGroups = getGroupedNav().map(({ group, items }) => ({
-  group,
-  items: items.filter((item) => item.href !== "/"),
-}));
+const destinationItems = NAV_ITEMS.filter((item) => item.href !== "/");
 ---
 
 <TowerLayout
   title="Floor by Request — Interactive Onboarding & Living Hotel Wiki"
-  description="Drive the only lift in a hotel where every floor is somebody's idea. Choose a floor to practice lift physics, test rider clashes, browse room cutaways, or search the living wiki."
+  description="Drive the only lift in a hotel where every floor is somebody's idea. Practice lift physics, test rider clashes, read the field manual, or browse the living wiki."
   roofLabel={`HOTEL v${wiki.meta.latestVersion}`}
 >
   {/* SECTION 1 — LOBBY HERO */}
   <section class="tower-floor">
-    <div class="tower-floor__head">
-      <div>
-        <span class="px-label">FLOOR 1 · CHECK-IN DESK</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">THE LOBBY</h2>
-      </div>
-      <BrassSignPlate number="1" label="Lobby" />
-    </div>
     <LobbyDoors client:load />
   </section>
 
-  {/* SECTION 2 — CLEAN HOTEL DIRECTORY */}
-  <section class="tower-floor tower-floor--alt">
+  {/* SECTION 2 — 4-CARD DESTINATION GATEWAY */}
+  <section class="tower-floor">
     <div class="tower-floor__head">
       <div>
-        <span class="px-label">HOTEL DIRECTORY · CHOOSE YOUR DESTINATION</span>
-        <h2 class="px-headline px-headline--md" style="margin-top: 2px;">WHERE WOULD YOU LIKE TO GO?</h2>
+        <span class="px-label">EXPLORE</span>
+        <h2 class="px-headline px-headline--md" style="margin-top: 4px;">Pick where to start</h2>
       </div>
-      <BrassSignPlate label="DIRECTORY" />
     </div>
 
-    <div class="directory-groups">
-      {directoryGroups.map(({ group, items }) => (
-        <div>
-          <div class="directory-group__head">
-            <span class="px-font" style="font-size: 22px; color: var(--brass);">
-              {group.label.toUpperCase()}
-            </span>
-            <span class="body-dim" style="font-size: 12px;">
-              {group.description}
-            </span>
+    <div class="directory-grid">
+      {destinationItems.map((item) => (
+        <a href={item.href} class="directory-card">
+          <div class="directory-card__top">
+            <span class="directory-card__title">{item.label}</span>
+            {BADGES[item.href] && <span class="slot-pill">{BADGES[item.href]}</span>}
           </div>
-          <div class="directory-grid">
-            {items.map((item) => (
-              <a href={item.href} class="directory-card">
-                <div class="directory-card__top">
-                  <div class="directory-card__title-wrap">
-                    <span class="directory-card__code">{item.code}</span>
-                    <span class="directory-card__title">{item.label}</span>
-                  </div>
-                  {BADGES[item.href] && <span class="slot-pill">{BADGES[item.href]}</span>}
-                </div>
-                <p class="directory-card__summary">{item.summary}</p>
-                <span class="directory-card__cta">OPEN {item.shortLabel.toUpperCase()} →</span>
-              </a>
-            ))}
-          </div>
-        </div>
+          <p class="directory-card__summary">{item.summary}</p>
+          <span class="directory-card__cta">Open {item.label} →</span>
+        </a>
       ))}
     </div>
   </section>

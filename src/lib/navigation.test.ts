@@ -1,50 +1,47 @@
 import { describe, expect, it } from "vitest";
 import {
   NAV_ITEMS,
-  getAdjacentNavItems,
   getActiveNavItem,
-  getGroupedNav,
   isNavItemActive,
   normalizePath,
 } from "./navigation";
 import { paginateItems } from "./pagination";
 
 describe("Navigation directory & route matching", () => {
+  it("defines exactly 5 distinct top-level navigation items", () => {
+    expect(NAV_ITEMS.length).toBe(5);
+    const hrefs = NAV_ITEMS.map((item) => item.href);
+    expect(hrefs).toEqual(["/", "/training", "/guide", "/wiki", "/suggest"]);
+    expect(new Set(hrefs).size).toBe(5);
+  });
+
   it("normalizes trailing slashes consistently", () => {
     expect(normalizePath("/")).toBe("/");
     expect(normalizePath("/wiki/")).toBe("/wiki");
     expect(normalizePath("/front-desk///")).toBe("/front-desk");
   });
 
-  it("matches exact routes and maps /item/* under Full Wiki", () => {
+  it("matches exact routes and groups related sub-routes under single entries", () => {
     expect(isNavItemActive("/", "/")).toBe(true);
     expect(isNavItemActive("/training", "/")).toBe(false);
-    expect(isNavItemActive("/item/F06", "/wiki")).toBe(true);
-    expect(isNavItemActive("/item/F06/", "/wiki")).toBe(true);
-    expect(getActiveNavItem("/item/F21")?.href).toBe("/wiki");
+
+    expect(getActiveNavItem("/")?.label).toBe("Lobby");
+    expect(getActiveNavItem("/training")?.label).toBe("Practice");
+    expect(getActiveNavItem("/clash")?.label).toBe("Practice");
+    expect(getActiveNavItem("/guide")?.label).toBe("Guide");
+
+    expect(getActiveNavItem("/wiki")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/item/F06")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/item/F06/")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/floors")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/office")?.label).toBe("Wiki");
+    expect(getActiveNavItem("/front-desk")?.label).toBe("Wiki");
+
+    expect(getActiveNavItem("/suggest")?.label).toBe("Suggest");
+
+    expect(getActiveNavItem("/changelog")).toBeNull();
+    expect(getActiveNavItem("/privacy")).toBeNull();
     expect(getActiveNavItem("/404")).toBeNull();
-  });
-
-  it("groups every navigation item without loss or duplication", () => {
-    const grouped = getGroupedNav();
-    const flattened = grouped.flatMap((g) => g.items);
-    expect(flattened.length).toBe(NAV_ITEMS.length);
-    const uniqueHrefs = new Set(flattened.map((i) => i.href));
-    expect(uniqueHrefs.size).toBe(NAV_ITEMS.length);
-  });
-
-  it("computes sequential prev/next floor pagination cleanly", () => {
-    const first = getAdjacentNavItems("/");
-    expect(first.prev).toBeNull();
-    expect(first.next?.href).toBe("/training");
-
-    const middle = getAdjacentNavItems("/floors");
-    expect(middle.prev?.href).toBe("/front-desk");
-    expect(middle.next?.href).toBe("/office");
-
-    const last = getAdjacentNavItems("/privacy");
-    expect(last.prev?.href).toBe("/changelog");
-    expect(last.next).toBeNull();
   });
 });
 

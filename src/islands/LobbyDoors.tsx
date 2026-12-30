@@ -67,12 +67,12 @@ export default function LobbyDoors() {
   const shot = SHOTS[activeShot];
 
   return (
-    <div style={{ position: "relative", overflow: "hidden", border: "2px solid var(--edge)", background: "var(--ink-deep)" }}>
+    <div style={{ position: "relative", overflow: "hidden", border: "1px solid var(--edge)", borderRadius: "var(--radius-md)", background: "var(--ink)" }}>
       {/* Hero Content behind the brushed-steel doors */}
-      <div style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "18px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
           <div style={{ maxWidth: "560px" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "8px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "10px" }}>
               <span class="slot-pill" style={{ color: "var(--good)", borderColor: "var(--good)" }}>
                 FREE IN BROWSER
               </span>
@@ -80,9 +80,9 @@ export default function LobbyDoors() {
               <span class="slot-pill">{wiki.meta.totalItems} ITEMS LIVE</span>
             </div>
             <h1 class="px-headline px-headline--xl" style={{ marginBottom: "10px" }}>
-              FLOOR BY REQUEST
+              Floor by Request
             </h1>
-            <p class="body-copy" style={{ margin: 0, fontSize: "15px", color: "var(--paper)" }}>
+            <p class="body-copy" style={{ margin: 0, fontSize: "16px", color: "var(--paper)" }}>
               Drive the only lift in a hotel where every floor is somebody’s idea.
             </p>
           </div>
@@ -92,12 +92,12 @@ export default function LobbyDoors() {
             onClick={replayDoors}
             title="Shut and replay the lobby lift doors"
           >
-            CLOSE DOORS
+            Close doors
           </button>
         </div>
 
         {/* Live Gameplay Screenshot Switcher */}
-        <div style={{ border: "2px solid var(--edge)", background: "var(--ink)" }}>
+        <div style={{ border: "1px solid var(--edge)", borderRadius: "var(--radius-sm)", overflow: "hidden", background: "var(--ink-deep)" }}>
           <img
             src={shot.src}
             alt={`Floor by Request gameplay — ${shot.label}`}
@@ -112,9 +112,9 @@ export default function LobbyDoors() {
               flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "6px",
-              padding: "8px 10px",
-              borderTop: "2px solid var(--edge)",
+              gap: "8px",
+              padding: "10px 12px",
+              borderTop: "1px solid var(--edge)",
               background: "var(--ink-deep)",
             }}
           >
@@ -165,28 +165,28 @@ export default function LobbyDoors() {
         </div>
 
         {/* 3-Badge Hotel Facts Strip */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "8px" }}>
-          <div class="px-panel" style={{ padding: "8px 10px" }}>
-            <div class="px-font" style={{ fontSize: "22px", color: "var(--brass)" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" }}>
+          <div class="px-panel--deep" style={{ padding: "12px 14px" }}>
+            <div class="px-font" style={{ fontSize: "16px", color: "var(--brass)" }}>
               {wiki.meta.totalItems} Founding Items
             </div>
-            <div class="body-dim" style={{ fontSize: "12px" }}>
+            <div class="body-dim" style={{ fontSize: "13px", marginTop: "2px" }}>
               11 floors, 8 riders, luggage, parts &amp; shift twists
             </div>
           </div>
-          <div class="px-panel" style={{ padding: "8px 10px" }}>
-            <div class="px-font" style={{ fontSize: "22px", color: "var(--good)" }}>
+          <div class="px-panel--deep" style={{ padding: "12px 14px" }}>
+            <div class="px-font" style={{ fontSize: "16px", color: "var(--good)" }}>
               5-Shift Runs ($80 → $170)
             </div>
-            <div class="body-dim" style={{ fontSize: "12px" }}>
+            <div class="body-dim" style={{ fontSize: "13px", marginTop: "2px" }}>
               75 s shifts, floor drafting, Office upgrades
             </div>
           </div>
-          <div class="px-panel" style={{ padding: "8px 10px" }}>
-            <div class="px-font" style={{ fontSize: "22px", color: "var(--paper)" }}>
+          <div class="px-panel--deep" style={{ padding: "12px 14px" }}>
+            <div class="px-font" style={{ fontSize: "16px", color: "var(--paper)" }}>
               Built from Discord Wishes
             </div>
-            <div class="body-dim" style={{ fontSize: "12px" }}>
+            <div class="body-dim" style={{ fontSize: "13px", marginTop: "2px" }}>
               Every safe post gets a brass plaque &amp; code
             </div>
           </div>
@@ -223,8 +223,8 @@ export default function LobbyDoors() {
             }}
           >
             <span class="px-label">ELEVATOR LOBBY</span>
-            <span class="px-headline px-headline--lg" style={{ textAlign: "center" }}>
-              FLOOR BY REQUEST
+            <span class="px-headline px-headline--md" style={{ textAlign: "center" }}>
+              Floor by Request
             </span>
             <span class="px-label">v{wiki.meta.latestVersion}</span>
           </div>
@@ -272,15 +272,15 @@ export default function LobbyDoors() {
                 <div
                   class="px-panel"
                   style={{
-                    padding: "12px 18px",
+                    padding: "16px 22px",
                     textAlign: "center",
                     borderColor: "var(--brass)",
                   }}
                 >
-                  <div class="px-font" style={{ fontSize: "24px", color: "var(--paper)", marginBottom: "6px" }}>
-                    DOORS CLOSED — STEP INSIDE
+                  <div class="px-font" style={{ fontSize: "18px", color: "var(--paper)", marginBottom: "6px" }}>
+                    Doors closed — step inside
                   </div>
-                  <div class="body-dim" style={{ fontSize: "12px", marginBottom: "10px" }}>
+                  <div class="body-dim" style={{ fontSize: "13px", marginBottom: "12px" }}>
                     Click anywhere or press Enter to part the doors
                   </div>
                   <button
